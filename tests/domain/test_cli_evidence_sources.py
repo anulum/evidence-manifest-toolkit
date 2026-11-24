@@ -13,10 +13,10 @@ import hashlib
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+from tests.conftest import source_python
 
 _FIXTURES = Path(__file__).parent / "fixtures/evidence-command-sources"
 _REPOSITORY = Path(__file__).resolve().parents[2]
@@ -63,15 +63,9 @@ def test_broken_stdout_retains_complete_publication_and_distinct_recovery(
     os.close(reader)
     try:
         failed = subprocess.run(
-            [
-                sys.executable,
-                "-B",
-                "-m",
-                "evidence_manifest_toolkit",
-                *arguments,
-                flag,
-                str(destination),
-            ],
+            source_python(
+                "-B", "-m", "evidence_manifest_toolkit", *arguments, flag, str(destination)
+            ),
             cwd=_REPOSITORY / "src",
             env=environment,
             stdout=writer,
@@ -223,7 +217,7 @@ def _run(arguments: list[str], directory: Path) -> subprocess.CompletedProcess[b
         PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(directory), TMP=str(directory), TEMP=str(directory)
     )
     return subprocess.run(
-        [sys.executable, "-B", "-m", "evidence_manifest_toolkit", *arguments],
+        source_python("-B", "-m", "evidence_manifest_toolkit", *arguments),
         cwd=_REPOSITORY / "src",
         env=environment,
         capture_output=True,
@@ -414,15 +408,14 @@ def test_unsigned_seal_two_real_writers_preserve_the_complete_winner(tmp_path: P
         for _ in range(2):
             processes.append(
                 subprocess.Popen(
-                    [
-                        sys.executable,
+                    source_python(
                         "-B",
                         "-m",
                         "evidence_manifest_toolkit",
                         *arguments,
                         "--output",
                         str(destination),
-                    ],
+                    ),
                     cwd=_REPOSITORY / "src",
                     env=environment,
                     stdout=subprocess.PIPE,

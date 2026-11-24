@@ -12,8 +12,9 @@ import hashlib
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
+
+from tests.conftest import source_python
 
 
 def _object(value: object) -> dict[str, object]:
@@ -81,7 +82,7 @@ def test_original_signed_cli_empty_installation_before_sign_and_publication(tmp_
         PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp_path), TMP=str(tmp_path), TEMP=str(tmp_path)
     )
     actual = subprocess.run(
-        [sys.executable, "-B", "-m", "evidence_manifest_toolkit", *arguments],
+        source_python("-B", "-m", "evidence_manifest_toolkit", *arguments),
         cwd=Path(__file__).resolve().parents[2] / "src",
         env=environment,
         capture_output=True,

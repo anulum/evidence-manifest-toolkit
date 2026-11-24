@@ -12,12 +12,12 @@ import hashlib
 import json
 import os
 import subprocess
-import sys
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import cast
 
 import pytest
+from tests.conftest import source_python
 from tests.domain.test_signature_provider_sources import _original
 from tests.domain.test_verification_report_sources import (
     _array,
@@ -267,7 +267,7 @@ def test_native_cli_exhaustion_precedes_unreadable_policy_and_whole_recovery(
         with pytest.raises(PermissionError):
             target.read_bytes()
         exhausted = subprocess.run(
-            [sys.executable, "-B", "-m", "evidence_manifest_toolkit", *arguments],
+            source_python("-B", "-m", "evidence_manifest_toolkit", *arguments),
             cwd=Path(__file__).resolve().parents[2] / "src",
             env=environment,
             capture_output=True,
@@ -290,7 +290,7 @@ def test_native_cli_exhaustion_precedes_unreadable_policy_and_whole_recovery(
         assert not list((tmp_path / "out").iterdir())
         limits_path.write_bytes(original_limits)
         unreadable = subprocess.run(
-            [sys.executable, "-B", "-m", "evidence_manifest_toolkit", *arguments],
+            source_python("-B", "-m", "evidence_manifest_toolkit", *arguments),
             cwd=Path(__file__).resolve().parents[2] / "src",
             env=environment,
             capture_output=True,
@@ -316,7 +316,7 @@ def test_native_cli_exhaustion_precedes_unreadable_policy_and_whole_recovery(
         limits_path.write_bytes(original_limits)
     arguments[arguments.index("--report") + 1] = str(tmp_path / "out/recovered-budget.json")
     recovered = subprocess.run(
-        [sys.executable, "-B", "-m", "evidence_manifest_toolkit", *arguments],
+        source_python("-B", "-m", "evidence_manifest_toolkit", *arguments),
         cwd=Path(__file__).resolve().parents[2] / "src",
         env=environment,
         capture_output=True,

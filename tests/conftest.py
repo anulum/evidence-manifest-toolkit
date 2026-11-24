@@ -75,7 +75,8 @@ root=pathlib.Path(configuration).parent
 settings=Coverage(config_file=configuration)
 names=settings.get_option('run:source')
 data_file=os.environ.get('COVERAGE_FILE') or str(root/settings.get_option('run:data_file'))
-copies={pathlib.Path.cwd().resolve()}
+directory=pathlib.Path.cwd().resolve()
+copies=set() if directory.is_relative_to(root) and not directory.is_relative_to(root/'.tool-cache') else {directory}
 if arguments[0]!='-m':
     script=pathlib.Path(arguments[0]).resolve()
     copies.update(p for p in script.parents if (p/'pyproject.toml').is_file())

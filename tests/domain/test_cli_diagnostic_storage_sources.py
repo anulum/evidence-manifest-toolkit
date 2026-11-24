@@ -11,11 +11,11 @@
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 from typing import Literal, TypedDict
 
 import pytest
+from tests.conftest import source_python
 
 
 class _Case(TypedDict):
@@ -61,7 +61,7 @@ def _run(argv: list[str], directory: Path) -> subprocess.CompletedProcess[bytes]
         TEMP=str(directory),
     )
     return subprocess.run(
-        [sys.executable, "-m", "evidence_manifest_toolkit", *argv],
+        source_python("-m", "evidence_manifest_toolkit", *argv),
         cwd=directory,
         env=environment,
         capture_output=True,
