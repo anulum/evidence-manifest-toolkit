@@ -26,7 +26,7 @@ from local_scaffold.bootstrap_bindings import SOURCE_PINS
 from local_scaffold.bootstrap_inputs import verify
 from local_scaffold.maintained_dependency import MAINTAINED_SOURCE_INPUTS
 from local_scaffold.reports import Fault
-from tests.conftest import SOURCE
+from tests.conftest import SOURCE, source_python
 
 INPUTS = Path(
     os.environ.get("EMT_TEST_ENVIRONMENT_ARTIFACTS", str(SOURCE / ".tool-cache/environment-inputs"))
@@ -37,11 +37,6 @@ UNSUPPORTED_PYTHON = os.environ.get(
 )
 
 SOURCE_INPUTS = Path(os.environ.get("EMT_TEST_ENVIRONMENT_SOURCE", str(SOURCE)))
-COVERAGE_OUTPUT = os.environ.get("EMT_BOOTSTRAP_COVERAGE", "")
-COVERAGE_SOURCES = (
-    "local_scaffold.bootstrap_inputs,local_scaffold.bootstrap_cli,"
-    "local_scaffold.bootstrap_bindings,check_environment_inputs"
-)
 
 
 @dataclass(frozen=True)
@@ -122,22 +117,14 @@ def arguments(inputs: EnvironmentInputs) -> list[str]:
 def invoke(
     inputs: EnvironmentInputs, *extra: str, instrument: bool = True, python: str = sys.executable
 ) -> subprocess.CompletedProcess[bytes]:
-    """Run the real public script, retaining separate native child coverage when requested."""
-    command = [python, "-B"]
-    if instrument and COVERAGE_OUTPUT:
-        command += [
-            "-m",
-            "coverage",
-            "run",
-            "--branch",
-            "--parallel-mode",
-            "--source=" + COVERAGE_SOURCES,
-            "--data-file=" + COVERAGE_OUTPUT,
-        ]
+    """Run the real public script under ``python``, measured as an owned child unless not instrumented."""
+    script = [str(SOURCE / "tools/check_environment_inputs.py"), *arguments(inputs), *extra]
+    if instrument:
+        command = source_python("-B", "-I", *script, executable=python)
     else:
-        command += ["-I"]
+        command = [python, "-B", "-I", *script]
     return subprocess.run(
-        [*command, str(SOURCE / "tools/check_environment_inputs.py"), *arguments(inputs), *extra],
+        command,
         cwd=SOURCE,
         capture_output=True,
         timeout=30,
