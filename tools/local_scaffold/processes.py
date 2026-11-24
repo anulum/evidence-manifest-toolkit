@@ -15,15 +15,20 @@ import ctypes
 import math
 import os
 import signal
+import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import cast
+from types import FrameType
+from typing import Any, Final, cast
 
 from .policy import LEAF_SECONDS, MAX_CAPTURE, MAX_TREE
 from .reports import Fault
+
+INTERRUPTS: Final = (signal.SIGINT, signal.SIGTERM)
+"""Signals that interrupt a process operation; its own loop receives them while it runs."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +73,25 @@ class ProcessObservation:
     stderr: bytearray = field(default_factory=bytearray)
     native_exit: int | None = None
     native_completed_at: datetime | None = None
+
+
+@dataclass(slots=True)
+class Interruption:
+    """Hold one operation's first interruption and whether it may still cancel the operation.
+
+    Attributes
+    ----------
+    received : int | None
+        First SIGINT or SIGTERM received while the operation's loop owned them, or None.
+    owner : asyncio.Task[Any] | None
+        Task running the operation, once it has started.
+    cleaning : bool
+        True once the operation's cleanup began; an interruption then waits for its completion.
+    """
+
+    received: int | None = None
+    owner: asyncio.Task[Any] | None = None
+    cleaning: bool = False
 
 
 async def observe_exit(child: asyncio.subprocess.Process, observation: ProcessObservation) -> int:
@@ -178,6 +202,8 @@ async def execute(
     observation: ProcessObservation,
     environment: Mapping[str, str] | None = None,
     max_capture_bytes: int = MAX_CAPTURE,
+    *,
+    interruption: Interruption | None = None,
 ) -> ProcessResult:
     """Own an exec-only child, both readers and inclusive deadline-bounded cleanup.
 
@@ -197,6 +223,8 @@ async def execute(
         Explicit trusted child environment, or inherited environment when None; original five-argument calls remain supported.
     max_capture_bytes : int
         Independently selected per-pipe ceiling, checked before every buffered append.
+    interruption : Interruption | None
+        The caller's interruption record; its cleanup marker is set before any owned cleanup begins.
 
     Returns
     -------
@@ -237,6 +265,8 @@ async def execute(
     except TimeoutError as error:
         raise Fault("tool_timeout", exit_code=3) from error
     finally:
+        if interruption is not None:
+            interruption.cleaning = True
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
@@ -246,6 +276,100 @@ async def execute(
             observation.native_exit = child.returncode
             if child.returncode is not None and observation.native_completed_at is None:
                 observation.native_completed_at = datetime.now(UTC)
+
+
+def run_interruptible(
+    runner: asyncio.Runner,
+    start: Callable[[], Coroutine[Any, Any, ProcessResult]],
+    interruption: Interruption,
+    previous_mask: set[int | signal.Signals],
+) -> ProcessResult:
+    """Run one operation while its own loop receives every interruption at an await.
+
+    A handler that raises runs at whichever instruction is current, which inside the loop
+    can be asyncio's own transport, pipe or child-watcher code: that code is then left
+    half-connected, an unretrieved task exception reaches stderr, or the child's exit is
+    never observed and the call waits for its deadline. Here SIGINT and SIGTERM only record
+    the first interruption and cancel the operation at its next await, so its cleanup still
+    terminates and reaps the owned group. A signal before the operation starts prevents it;
+    one during cleanup or after completion does not cut the cleanup short.
+
+    Parameters
+    ----------
+    runner : asyncio.Runner
+        Fresh runner owned by this call, created while SIGINT and SIGTERM are blocked.
+    start : Callable[[], Coroutine[Any, Any, ProcessResult]]
+        Creates the operation only when no interruption preceded it.
+    interruption : Interruption
+        Fresh record shared with the operation's cleanup.
+    previous_mask : set[int | signal.Signals]
+        Caller's signal mask, restored for the loop and every child once the handlers are installed.
+
+    Returns
+    -------
+    ProcessResult
+        Result of an operation no interruption reached.
+
+    Raises
+    ------
+    KeyboardInterrupt
+        Raised after the operation's cleanup when SIGINT or SIGTERM arrived, with the signals
+        blocked again and the caller's handlers restored.
+    """
+    loop = runner.get_loop()
+
+    def cancel() -> None:
+        """Cancel the started operation at its current await unless its cleanup began."""
+        if interruption.owner is not None and not interruption.cleaning:
+            interruption.owner.cancel()
+
+    def receive(signum: int, frame: FrameType | None) -> None:
+        """Record the first interruption and schedule its cancellation, raising nothing.
+
+        Parameters
+        ----------
+        signum : int
+            Received SIGINT or SIGTERM.
+        frame : FrameType | None
+            Interrupted frame, unused.
+        """
+        if interruption.received is None:
+            interruption.received = signum
+            loop.call_soon_threadsafe(cancel)
+
+    async def operation() -> ProcessResult:
+        """Start the operation in this task unless an interruption already arrived.
+
+        Returns
+        -------
+        ProcessResult
+            The operation's result.
+
+        Raises
+        ------
+        asyncio.CancelledError
+            Raised before the operation is created when an interruption preceded it.
+        """
+        interruption.owner = asyncio.current_task()
+        if interruption.received is not None:
+            raise asyncio.CancelledError
+        return await start()
+
+    previous = {signum: signal.signal(signum, receive) for signum in INTERRUPTS}
+    try:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+        try:
+            result = runner.run(operation())
+        except asyncio.CancelledError:
+            raise KeyboardInterrupt from None
+        finally:
+            signal.pthread_sigmask(signal.SIG_BLOCK, INTERRUPTS)
+        if interruption.received is not None:
+            raise KeyboardInterrupt
+        return result
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
 
 
 def run_process(
@@ -264,7 +388,9 @@ def run_process(
     without claiming tool acceptance. Linux supplies owned descendant reaping.
     The synchronous API owns its event loop and all resources until actual exit.
     Startup defers interruption until the loop belongs to its cleanup context;
-    the caller's signal mask is restored before any child is started.
+    the caller's signal mask is restored before any child is started. On the main
+    thread the loop receives SIGINT and SIGTERM while it runs (see run_interruptible),
+    and an interruption reaches the caller as KeyboardInterrupt after cleanup.
 
     Parameters
     ----------
@@ -291,6 +417,8 @@ def run_process(
     ------
     Fault
         Raised for invalid budget/evidence reuse, unavailable Linux/subreaper/exec, timeout or capture overflow.
+    KeyboardInterrupt
+        Raised after owned cleanup when SIGINT or SIGTERM interrupted the operation.
     """
     if (
         not command
@@ -317,14 +445,37 @@ def run_process(
     libc = ctypes.CDLL(None, use_errno=True)
     if libc.prctl(36, 1, 0, 0, 0) != 0:
         raise Fault("tool_unavailable", exit_code=3)
-    previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT, signal.SIGTERM})
+    previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, INTERRUPTS)
     try:
         with asyncio.Runner() as runner:
-            signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
-            return runner.run(
-                execute(
-                    command, root, total_deadline, cleanup, observed, environment, max_capture_bytes
+            if threading.current_thread() is not threading.main_thread():
+                signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+                return runner.run(
+                    execute(
+                        command,
+                        root,
+                        total_deadline,
+                        cleanup,
+                        observed,
+                        environment,
+                        max_capture_bytes,
+                    )
                 )
+            interruption = Interruption()
+            return run_interruptible(
+                runner,
+                lambda: execute(
+                    command,
+                    root,
+                    total_deadline,
+                    cleanup,
+                    observed,
+                    environment,
+                    max_capture_bytes,
+                    interruption=interruption,
+                ),
+                interruption,
+                previous_mask,
             )
     finally:
         signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
