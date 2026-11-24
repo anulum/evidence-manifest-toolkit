@@ -94,7 +94,10 @@ def test_complete_qpu_construction_refuses_missing_or_changed_installed_binding(
             cwd=parent,
             env=environment,
             capture_output=True,
-            timeout=30,
+            # Each child compiles the whole copied package without bytecode under coverage, about
+            # 21 s on an idle 24-thread host; 120 s is the bound the repository gives whole
+            # public-process runs (run_guard), so host load cannot turn a fault test into a timeout.
+            timeout=120,
             check=False,
         )
         assert result.stderr == b""
