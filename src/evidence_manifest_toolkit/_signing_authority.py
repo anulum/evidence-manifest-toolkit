@@ -145,7 +145,11 @@ def signing_public_key(
         raise InputRefused(selected.observation.reasons[0])
     certificate_ref, certificate_document = selected.reference, selected.document
     if certificate_ref is None or certificate_document is None:
-        raise refuse("/group_certificate_digest")
+        # acquire_control_link leaves either one None only together with a missing digest or a
+        # recorded reason, both refused just above;
+        # test_group_certificate_reference_must_name_a_present_certificate reaches those two.
+        # This stays as the typed guard for the narrowing below.
+        raise refuse("/group_certificate_digest")  # pragma: no cover
     current_value = cast(dict[str, JsonValue], state.history.nodes[0].document.value)
     delegated = [
         decode_reference(
@@ -177,7 +181,13 @@ def signing_public_key(
         verifier=verifier,
     )
     if authentication.reasons:
-        raise InputRefused(authentication.reasons[0])
+        # The current snapshot lists this certificate (checked above), and the control state
+        # validation already authenticated every listed certificate with these same arguments,
+        # so a failure is refused earlier through state.reasons;
+        # test_a_listed_certificate_without_its_root_signature_is_refused and
+        # test_a_certificate_issued_under_another_root_is_refused reach that refusal.
+        # This stays as a second guard before the signer is invoked.
+        raise InputRefused(authentication.reasons[0])  # pragma: no cover
     if statement["signer_key_id"] != certificate["subject_key_id"]:
         raise refuse("/signer_key_id")
     if statement["purpose"] not in cast(list[str], certificate["allowed_purposes"]):

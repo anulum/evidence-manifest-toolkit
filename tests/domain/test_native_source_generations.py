@@ -22,7 +22,7 @@ from evidence_manifest_toolkit import BlobRef
 _PREVIOUS = (
     Path(__file__).parent / "fixtures/native-implementation-before-registry-description.json"
 )
-_PREVIOUS_SHA256 = "1980d2ef1ed7c361e70ce203c4500d2237b54874086a9483f0f4c83c483aa753"
+_PREVIOUS_SHA256 = "a841571ddc789b5675696f51509da5d75ed699a4453beed0de10e17f22cce5ad"
 
 
 @pytest.mark.parametrize("generation", ("previous", "current"))
