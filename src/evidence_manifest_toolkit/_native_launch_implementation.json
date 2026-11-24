@@ -690,12 +690,12 @@
     {
       "filename": "_signing_authority.py",
       "byte_length": "8118",
-      "sha256": "6c6e8e8758e6618881de18a32071e0cf64a2c33ef20eedf2759bffd7c5248ca9"
+      "sha256": "2195ac092ee11e3536b38571539165cd6c0b0514f0ba4127d004540ada14581e"
     },
     {
       "filename": "_signing_request.py",
       "byte_length": "5558",
-      "sha256": "4e71fb2d40ef2ca6f5f9b2894627fd25c81eddc78165dbce14fac83af88b96f2"
+      "sha256": "e7caf5bc84c8aed756451e6296f1ea377a39550159909155b963d911e5f0c75f"
     },
     {
       "filename": "_snapshot_history.py",

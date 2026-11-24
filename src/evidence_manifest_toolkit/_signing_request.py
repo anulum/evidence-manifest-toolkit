@@ -60,10 +60,7 @@ def validate_signing_request(signing: SigningRequest, *, limits: Limits) -> dict
         raise configuration_refusal("/signing/statement_fields")
     original = common_schema("signed_statement", limits=limits)
     if isinstance(original, bool):
-        # The packaged signed_statement schema is an object schema, which
-        # test_the_packaged_signed_statement_schema_is_an_object_schema asserts; this stays as
-        # the typed guard for the schema copy below.
-        raise configuration_refusal("/registry/entries")  # pragma: no cover
+        raise configuration_refusal("/registry/entries")
     schema = deepcopy(dict(original))
     properties = cast(dict[str, Schema], schema["properties"])
     for name in _COMPUTED:
