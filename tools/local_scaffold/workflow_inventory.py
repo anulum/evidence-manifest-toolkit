@@ -58,18 +58,18 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
     "workflow_inputs_sha256": {
         "ci.yml": {"sha256": "64445a0ef5fe296928ae6f30370aaf2626703dfe06bc2d8c8f8f17500b45baaa"},
         "codeql.yml": {
-            "sha256": "b2362efac2b35c8fc8257108b60970237e12b9a7c827433e94e3268ecfd4cb89"
+            "sha256": "3d72af96b7eda26eb404d94aed9a4d03e61854671628438a25f12f2ec0779131"
         },
-        "docs.yml": {"sha256": "303bb0e5fd0fbc7e4d4774c4d12a37b2ad8f367b74ec4e29d2dbec56a8fe235b"},
+        "docs.yml": {"sha256": "597d976e9e4c6e1feccb56cfe11bf1d57d5bfd9391bac4baf2d8cadf1a8688be"},
         "pre-commit.yml": {
-            "sha256": "8365069582d289a9be22d8cdf3fea0b5821a64aabeb394fc93e2e78dbf9fd5ac"
+            "sha256": "b075fc991e0cea66ade52a0a2f55289eca5248af60b0cc3119bf7aa3e60c953c"
         },
-        "sbom.yml": {"sha256": "9b701faa7bf00c526ab1a8c153af5d986acd3afb81308610f31b2d790a2fbb3f"},
+        "sbom.yml": {"sha256": "900424e2f79173fe8f6262fbd21788c0b96a3dd3930571e84379f1f548b0175f"},
         "scorecard.yml": {
-            "sha256": "53e4ae8f558338d32437287edbf6a9ee20c49b6554e1c6bf870f10d41a2501b8"
+            "sha256": "ee07d493d3241f85036494ac92492c45ecf5efe4ae4ad9f88b622175198303d0"
         },
         "security-audit.yml": {
-            "sha256": "96067e119d27255c33241574d3df40958a39cf25c69c2c70f380b48ba566eb70"
+            "sha256": "65cf32b51d6cf5dba460afa6aa4fb19d9d5cab60dadb8a10ae087ccab036de35"
         },
     },
     "platform": "github.com",
@@ -78,34 +78,34 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "27a8d67d28e7c37496270963292e378b2f9afa3bafdf3f98948e101a0851c1aa"
         },
         "codeql.yml/analysis": {
-            "sha256": "5a952105403e67e8098cad4af05a99517e5eacab9a5c5784d60656dacba84fad"
+            "sha256": "5300daffa1d898fdc862745f3c461d8849019db291bd08571cf518c2c4a6bb37"
         },
         "docs.yml/render": {
-            "sha256": "c8682675b183eae2b0bf26949ee6bbcacfcbaadcf56487f59853db0fb7fdbe34"
+            "sha256": "0424e10468f0e170bf708893879b6d5ced83f7030cf77bf7f707edfde85363b4"
         },
         "pre-commit.yml/quality": {
-            "sha256": "e176f493f00dd17432220c750d94920b24f4e99e2862e6b0b1c2d52682e36d8d"
+            "sha256": "dd1bb9a7108f1605c3cebf8baf7134b4c3f6643feedc485b8483ec3024a7a237"
         },
         "pre-commit.yml/tests": {
-            "sha256": "82084c228041aa8854a7c97ce3699fabdd50b3072bd49f1410c3ccf09c5fef2e"
+            "sha256": "ff11956332ff174c59ad8c5f4f21c3370e8544084c0ccf02099e01edb8cbbc5b"
         },
         "sbom.yml/inventory": {
-            "sha256": "ae638eab92e33a12f46b694029c6e3aa6d4d4e6bb8b7c8b0b95965e88c67a9d3"
+            "sha256": "bdb9bf5ac2f809bc34fd9536617aaca0351897996dfcb7b3375c51f2cf8789f3"
         },
         "scorecard.yml/configuration": {
-            "sha256": "374b74e8689289a2272f469f0b0a4852e54b9db4618efbb199351b9619a3ff4a"
+            "sha256": "5f213607b6292be4823930ffa884edc9b58924bcb10f9b8a0f03c1510094bd94"
         },
         "security-audit.yml/dependency": {
-            "sha256": "c06a5231cbd6a38cb4d0868cdaefd23963c9b20e7aa25e40ddd962299dc3bb47"
+            "sha256": "6fc06a209be4740da625c3141e72239e475cd445535041ed09b6cf25072a7257"
         },
         "security-audit.yml/secrets": {
-            "sha256": "8fb0a9025c09a506a1b3ccedf86bb1076b5fea0711b09518978e1edcff80fac1"
+            "sha256": "562f28d5fcbbefce67099fcb16f1a7ecf1ce21da53a623bde7af3a32013844ba"
         },
         "security-audit.yml/static": {
-            "sha256": "94c6097477fe89193eafc04538cbd27964435b275841fa370a61d453c843258e"
+            "sha256": "6e0217fabfa9953ebfd80de2a140421d27259b3789301043142ee3b5aff91879"
         },
         "security-audit.yml/workflow": {
-            "sha256": "4c0e7312e3880afe37fd0bd30559bfb0a8bc54d573584275283edabfc9a07b21"
+            "sha256": "0b4b534811ded9174c1bc9acd9e8de82ed8b01d8994cb7dcf0571fa05151c416"
         },
     },
     "schema_revision": "emt.local-workflow-policy.v1",
@@ -244,9 +244,9 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
     },
     "actions": {
         "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-        "actions/setup-python": "5fda3b95a4ea91299a34e894583c3862153e4b97",
-        "github/codeql-action/init": "2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2",
-        "github/codeql-action/analyze": "2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2",
+        "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "github/codeql-action/init": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
+        "github/codeql-action/analyze": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
     },
     "python_version": "3.13.18",
     "job_timeout_minutes": 20,
