@@ -25,7 +25,14 @@ import pytest
 from check_static_security import main
 from local_scaffold.reports import Fault, Report
 from local_scaffold.static_security import inspect_findings, verify
-from tests.conftest import SOURCE, payload, run_guard, snapshots, source_python
+from tests.conftest import (
+    SOURCE,
+    admission_lease,
+    payload,
+    run_guard,
+    snapshots,
+    source_python,
+)
 from tests.conftest import actual_strace as actual_strace
 
 _SIGNATURE = "src/evidence_manifest_toolkit/_native_signature.py"
@@ -295,9 +302,16 @@ raise SystemExit(report.exit_code)
     ]
     acted = False
     started = time.monotonic()
-    with subprocess.Popen(
-        command, cwd=SOURCE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True
-    ) as child:
+    with (
+        admission_lease(exclusive=True),
+        subprocess.Popen(
+            command,
+            cwd=SOURCE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        ) as child,
+    ):
         try:
             while child.poll() is None:
                 assert time.monotonic() - started < 50

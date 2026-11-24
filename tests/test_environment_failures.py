@@ -24,7 +24,7 @@ from typing import cast
 
 import pytest
 
-from tests.conftest import SOURCE, payload, snapshots, source_python
+from tests.conftest import SOURCE, admission_lease, payload, snapshots, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -350,18 +350,19 @@ def test_actual_complete_producer_graph_refusals(
                 metadata.write_bytes(altered)
             else:
                 shutil.copytree(packaging, site / "packaging-duplicate.dist-info")
-            result = subprocess.run(
-                source_python(
-                    str(SOURCE / "tools/check_dependency_alignment.py"),
-                    "--root",
-                    str(root),
-                    "--json",
-                    executable=str(genuine_graph_python),
-                ),
-                cwd=SOURCE,
-                capture_output=True,
-                timeout=120,
-            )
+            with admission_lease(exclusive=False):
+                result = subprocess.run(
+                    source_python(
+                        str(SOURCE / "tools/check_dependency_alignment.py"),
+                        "--root",
+                        str(root),
+                        "--json",
+                        executable=str(genuine_graph_python),
+                    ),
+                    cwd=SOURCE,
+                    capture_output=True,
+                    timeout=120,
+                )
             record = payload(result, expected)
             reasons = record["reasons"]
             assert isinstance(reasons, list)
@@ -394,7 +395,7 @@ def test_actual_producer_metadata_disappears_after_graph_read(
 ) -> None:
     """A real post-discovery metadata loss stays refused and restores the actual producer."""
     prefix = genuine_graph_python.parents[1]
-    with genuine_graph_lock(prefix.parent):
+    with genuine_graph_lock(prefix.parent), admission_lease(exclusive=False):
         qualify_complete_graph(genuine_graph_python)
         metadata = prefix / "lib/python3.13/site-packages/zizmor-1.30.1.dist-info/METADATA"
         original = metadata.read_bytes()
@@ -508,18 +509,19 @@ def actual_unsupported_python(request: pytest.FixtureRequest) -> Path:
 
 def test_actual_unsupported_interpreter(root: Path, actual_unsupported_python: Path) -> None:
     """Actual unsupported versions refuse before incomplete producer-graph handling."""
-    result = subprocess.run(
-        source_python(
-            str(SOURCE / "tools/check_dependency_alignment.py"),
-            "--root",
-            str(root),
-            "--json",
-            executable=str(actual_unsupported_python),
-        ),
-        cwd=SOURCE,
-        capture_output=True,
-        timeout=120,
-    )
+    with admission_lease(exclusive=False):
+        result = subprocess.run(
+            source_python(
+                str(SOURCE / "tools/check_dependency_alignment.py"),
+                "--root",
+                str(root),
+                "--json",
+                executable=str(actual_unsupported_python),
+            ),
+            cwd=SOURCE,
+            capture_output=True,
+            timeout=120,
+        )
     record = payload(result, 2)
     assert record["reasons"] == [
         {

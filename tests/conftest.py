@@ -10,12 +10,15 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from pathlib import Path
 from typing import cast
 
@@ -25,6 +28,8 @@ from coverage import Coverage
 from local_scaffold.inputs import Json
 
 SOURCE = Path(__file__).resolve().parents[1]
+_ADMISSION_PUBLISHERS = frozenset({"static_security"})
+_ADMISSION_READERS = frozenset({"dependency_alignment", "preflight"})
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
@@ -147,21 +152,72 @@ def root(tmp_path: Path) -> Path:
     return target
 
 
+@contextmanager
+def admission_lease(*, exclusive: bool) -> Iterator[None]:
+    """Serialise this checkout's trusted admission store between test workers.
+
+    Guards run from this checkout share its one admission store, whose own lease never
+    waits: a publication while another process reads or publishes refuses as unavailable,
+    by design. A test that runs such a guard first holds this blocking lease, exclusive for
+    a publication and shared for a reading, so no test meets another test's store lease.
+
+    Parameters
+    ----------
+    exclusive : bool
+        Whether the guard publishes to the store rather than only reading it.
+
+    Yields
+    ------
+    None
+        While the lease is held.
+    """
+    lock = SOURCE / ".tool-cache/security-admission-tests.lock"
+    assert not lock.is_symlink()
+    with lock.open("a+b") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+        try:
+            yield
+        finally:
+            fcntl.flock(stream, fcntl.LOCK_UN)
+
+
+def guard_lease(gate: str) -> AbstractContextManager[None]:
+    """Return the admission lease that a run of one of this checkout's guards needs.
+
+    Parameters
+    ----------
+    gate : str
+        The guard.
+
+    Returns
+    -------
+    AbstractContextManager
+        An exclusive lease for a publishing guard, a shared one for a reading guard, and
+        none for a guard that never opens the store.
+    """
+    if gate in _ADMISSION_PUBLISHERS:
+        return admission_lease(exclusive=True)
+    if gate in _ADMISSION_READERS:
+        return admission_lease(exclusive=False)
+    return nullcontext()
+
+
 def run_guard(gate: str, root: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]:
     """Invoke the actual fixed public script with real native process semantics."""
     filename = "preflight.py" if gate == "preflight" else "check_" + gate + ".py"
-    return subprocess.run(
-        source_python(
-            str(SOURCE / "tools" / filename),
-            "--root",
-            str(root),
-            "--json",
-            *arguments,
-        ),
-        cwd=SOURCE,
-        capture_output=True,
-        timeout=120,
-    )
+    with guard_lease(gate):
+        return subprocess.run(
+            source_python(
+                str(SOURCE / "tools" / filename),
+                "--root",
+                str(root),
+                "--json",
+                *arguments,
+            ),
+            cwd=SOURCE,
+            capture_output=True,
+            timeout=120,
+        )
 
 
 def payload(result: subprocess.CompletedProcess[bytes], expected: int) -> dict[str, Json]:

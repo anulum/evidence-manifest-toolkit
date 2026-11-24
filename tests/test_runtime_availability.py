@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.reports import validate_child
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import SOURCE, admission_lease, payload, source_python
 
 
 @pytest.fixture(scope="module")
@@ -122,18 +122,19 @@ def test_actual_partial_tool_preflight(
             (root / ("unlicensed-" + str(index) + ".py")).write_text(
                 '"""Unlicensed actual input."""\n'
             )
-    result = subprocess.run(
-        source_python(
-            str(SOURCE / "tools/preflight.py"),
-            "--root",
-            str(root),
-            "--json",
-            executable=str(partial_tool_python),
-        ),
-        cwd=SOURCE,
-        capture_output=True,
-        timeout=120,
-    )
+    with admission_lease(exclusive=False):
+        result = subprocess.run(
+            source_python(
+                str(SOURCE / "tools/preflight.py"),
+                "--root",
+                str(root),
+                "--json",
+                executable=str(partial_tool_python),
+            ),
+            cwd=SOURCE,
+            capture_output=True,
+            timeout=120,
+        )
     report = validate_child(payload(result, 3), "preflight", result.returncode)
     checks = report["checks"]
     assert isinstance(checks, list) and len(checks) == 17
