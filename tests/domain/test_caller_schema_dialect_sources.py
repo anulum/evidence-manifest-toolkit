@@ -1,0 +1,293 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# EVIDENCE-MANIFEST-TOOLKIT — caller schema documents and their resources
+
+"""Refuse a caller schema outside its dialect or resources, and admit what the dialect allows.
+
+A caller registry entry carries one schema per case and the public ``seal`` seals a small
+record under it. A schema that is no object or boolean, names another dialect or requires an
+unknown vocabulary is refused at its bytes, as is one whose property or applicator
+member is no schema. A reference to an undeclared resource, a
+dependency named with a fragment, and a dependency that claims the schema's own identity
+are refused at the dependencies. An optional unknown vocabulary and a repeated identical
+dependency are admitted. A record value that the UTC format check refuses is refused at
+its position with that check's reason.
+"""
+
+import json
+
+import pytest
+from tests.domain.test_registry_configuration_sources import (
+    _CUSTOM,
+    _custom,
+    _entry,
+    _extended,
+    _schema,
+    _schema_ref,
+)
+from tests.domain.test_signed_sealing_sources import _MANIFEST, _Fixture
+from tests.domain.test_signed_sealing_sources import fixture as fixture
+from tests.domain.test_verification_report_sources import _FileResolver
+
+from evidence_manifest_toolkit import (
+    ConfigurationError,
+    InputRefused,
+    SchemaDependency,
+    SchemaRegistry,
+    seal,
+)
+
+_DIALECT = "https://json-schema.org/draft/2020-12/schema"
+
+
+def _bytes(value: object) -> bytes:
+    """Return compact sorted JSON bytes.
+
+    Parameters
+    ----------
+    value : object
+        The value.
+
+    Returns
+    -------
+    bytes
+        Its bytes.
+    """
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
+
+
+def _registry(
+    fixture: _Fixture, schema: bytes, dependencies: tuple[SchemaDependency, ...] = ()
+) -> SchemaRegistry:
+    """Return the registry extended by a caller entry with the given schema bytes.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    schema : bytes
+        The entry's schema bytes.
+    dependencies : tuple of SchemaDependency
+        The entry's declared dependencies.
+
+    Returns
+    -------
+    SchemaRegistry
+        The extended registry.
+    """
+    entry = _custom(
+        fixture.registry,
+        schema_bytes=schema,
+        schema_ref=_schema_ref(schema),
+        schema_dependencies=dependencies,
+    )
+    return _extended(fixture.registry, entry)
+
+
+def _seal(fixture: _Fixture, registry: SchemaRegistry, record: bytes = b"{}") -> bytes:
+    """Seal a record of the caller schema, unsigned.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    registry : SchemaRegistry
+        The extended registry.
+    record : bytes
+        The record.
+
+    Returns
+    -------
+    bytes
+        The sealed canonical content.
+    """
+    result = seal(
+        record,
+        schema_id=_CUSTOM,
+        registry=registry,
+        resolver=_FileResolver(fixture.population),
+        limits=fixture.limits,
+    )
+    return result.canonical_content
+
+
+def _manifest_dependency(fixture: _Fixture, uri: str) -> SchemaDependency:
+    """Return a dependency on the toolkit's manifest schema under the given URI.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    uri : str
+        The dependency's URI.
+
+    Returns
+    -------
+    SchemaDependency
+        The dependency.
+    """
+    return SchemaDependency(uri, _entry(fixture.registry, _MANIFEST).schema_ref)
+
+
+def _manifest_id(fixture: _Fixture) -> str:
+    """Return the toolkit manifest schema's ``$id``.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+
+    Returns
+    -------
+    str
+        The identifier.
+    """
+    identifier: str = json.loads(_entry(fixture.registry, _MANIFEST).schema_bytes)["$id"]
+    return identifier
+
+
+@pytest.mark.parametrize(
+    "schema",
+    (
+        [],
+        3,
+        {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "$id": "urn:x",
+            "type": "object",
+        },
+        {"$schema": _DIALECT, "$id": "urn:x", "$vocabulary": [], "type": "object"},
+        {"$schema": _DIALECT, "$id": "urn:x", "$vocabulary": {"urn:other": True}, "type": "object"},
+        {"$schema": _DIALECT, "$id": "urn:x", "type": "object", "properties": {"x": 3}},
+        {"$schema": _DIALECT, "$id": "urn:x", "allOf": [3]},
+    ),
+    ids=(
+        "an-array",
+        "a-number",
+        "another-dialect",
+        "vocabularies-not-an-object",
+        "an-unknown-required-vocabulary",
+        "a-property-that-is-no-schema",
+        "an-applicator-member-that-is-no-schema",
+    ),
+)
+def test_a_schema_outside_its_dialect_is_refused_at_its_bytes(
+    fixture: _Fixture, schema: object
+) -> None:
+    """A schema that is no object or boolean, is outside its dialect or holds a non-schema is refused.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    schema : object
+        The schema document.
+    """
+    with pytest.raises(ConfigurationError) as refused:
+        _seal(fixture, _registry(fixture, _bytes(schema)))
+    assert refused.value.reason.pointer == "/registry/entries/8/schema_bytes"
+
+
+def test_an_optional_unknown_vocabulary_is_admitted(fixture: _Fixture) -> None:
+    """A vocabulary the schema declares as optional does not need to be known.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    """
+    schema = {
+        "$schema": _DIALECT,
+        "$id": "urn:x",
+        "$vocabulary": {"urn:other": False},
+        "type": "object",
+    }
+    assert _seal(fixture, _registry(fixture, _bytes(schema))) == b"{}"
+
+
+def test_a_reference_to_an_undeclared_resource_is_refused(fixture: _Fixture) -> None:
+    """A schema reference to a resource that no dependency declares is refused.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    """
+    schema = {"$schema": _DIALECT, "$id": "urn:x", "$ref": "urn:other#/x"}
+    with pytest.raises(ConfigurationError) as refused:
+        _seal(fixture, _registry(fixture, _bytes(schema)))
+    assert refused.value.reason.pointer == "/registry/entries/8/schema_dependencies"
+
+
+@pytest.mark.parametrize(
+    ("case", "pointer"),
+    (
+        ("uri-with-a-fragment", "/registry/entries/8/schema_dependencies/0"),
+        ("uri-is-the-schema-identity", "/registry/entries/8/schema_dependencies"),
+    ),
+)
+def test_a_malformed_dependency_is_refused(fixture: _Fixture, case: str, pointer: str) -> None:
+    """A dependency named with a fragment, or under the schema's own identity, is refused.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    case : str
+        The malformed dependency.
+    pointer : str
+        Expected configuration pointer.
+    """
+    identifier = _manifest_id(fixture)
+    if case == "uri-with-a-fragment":
+        schema = _schema("urn:fixture-tool:custom-record")
+        dependency = _manifest_dependency(fixture, identifier + "#fragment")
+    else:
+        schema = _bytes({"$schema": _DIALECT, "$id": identifier, "type": "object"})
+        dependency = _manifest_dependency(fixture, identifier)
+    with pytest.raises(ConfigurationError) as refused:
+        _seal(fixture, _registry(fixture, schema, (dependency,)))
+    assert refused.value.reason.pointer == pointer
+
+
+def test_a_repeated_identical_dependency_is_admitted(fixture: _Fixture) -> None:
+    """The same dependency declared twice is admitted once.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    """
+    dependency = _manifest_dependency(fixture, _manifest_id(fixture))
+    registry = _registry(
+        fixture, _schema("urn:fixture-tool:custom-record"), (dependency, dependency)
+    )
+    assert _seal(fixture, registry) == b"{}"
+
+
+def test_a_value_the_utc_format_refuses_is_refused_at_its_position(fixture: _Fixture) -> None:
+    """A date-time value with impossible calendar fields is refused by the UTC format check.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    """
+    schema = {
+        "$schema": _DIALECT,
+        "$id": "urn:x",
+        "type": "object",
+        "properties": {"at": {"type": "string", "format": "date-time"}},
+    }
+    with pytest.raises(InputRefused) as refused:
+        _seal(fixture, _registry(fixture, _bytes(schema)), _bytes({"at": "2026-13-40T99:00:00Z"}))
+    reason = refused.value.reason
+    assert (reason.code, reason.pointer, reason.detail) == (
+        "invalid_schema",
+        "/at",
+        "Invalid UTC calendar fields.",
+    )
