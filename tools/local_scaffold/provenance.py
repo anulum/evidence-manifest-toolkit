@@ -186,7 +186,10 @@ def verify(root: Path, report: Report) -> None:
     files = owned_tree(root, report)
     for name in files:
         if name.startswith("docs/internal/"):
-            continue
+            # owned_tree already excludes the exact private document directory, so no name
+            # reaches this point; test_private_documentation_is_outside_provenance_scope covers
+            # that exclusion. This stays as a second guard for the private documents.
+            continue  # pragma: no cover
         try:
             if check_source_material(root, name, report):
                 continue

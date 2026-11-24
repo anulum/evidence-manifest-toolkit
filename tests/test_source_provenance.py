@@ -465,3 +465,24 @@ def test_real_undecodable_owned_provenance_is_refused(root: Path) -> None:
         for reason in reasons
     )
     assert snapshots(root) == before
+
+
+def test_json_record_with_a_conflicting_licence_identifier_is_refused(root: Path) -> None:
+    """A published JSON record that declares another SPDX licence is refused by provenance.
+
+    Parameters
+    ----------
+    root : Path
+        Owned repository copy given one extra JSON record with an attributed sidecar.
+    """
+    sidecar = (root / "capability-inventory.json.license").read_text()
+    (root / "conflicting-licence.json").write_text('{"SPDX-License-Identifier": "MIT"}\n')
+    (root / "conflicting-licence.json.license").write_text(sidecar)
+    value = payload(run_guard("source_provenance", root), 2)
+    reasons = value["reasons"]
+    assert isinstance(reasons, list)
+    assert {
+        "code": "source_provenance.conflicting-spdx",
+        "location": "conflicting-licence.json",
+        "detail": "Required local infrastructure condition failed: source_provenance.conflicting-spdx.",
+    } in reasons

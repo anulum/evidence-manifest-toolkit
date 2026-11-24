@@ -13,7 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import payload, run_guard, snapshots
+from local_scaffold.maintained_dependency import check_maintained_dependency
+from local_scaffold.reports import Report
+from tests.conftest import SOURCE, payload, run_guard, snapshots
 from tests.test_package_metadata import package_root as package_root
 
 _FILES = (
@@ -137,3 +139,19 @@ def test_complete_maintained_artifact_descriptor_refusal_and_recovery(
         baseline.stderr,
     )
     assert snapshots(package_root) == before
+
+
+def test_lock_without_the_maintained_wheel_hash_is_refused() -> None:
+    """A lock that no longer carries the maintained wheel's hash refuses as missing-hash."""
+    lock = (SOURCE / "requirements-dev.txt").read_text()
+    provenance = json.loads((SOURCE / "dependency-provenance.json").read_text())
+    (record,) = (row for row in provenance["packages"] if row["name"] == "rfc8785")
+    artifact = record["source_artifact"]
+    digest = artifact["sha256"]
+    assert "--hash=sha256:" + digest in lock
+    report = Report("dependency_alignment")
+    check_maintained_dependency(SOURCE, artifact, lock.replace(digest, "0" * 64), report)
+    assert [(reason["code"], reason["location"]) for reason in report.reasons] == [
+        ("dependency_alignment.missing-hash", "requirements-dev.txt")
+    ]
+    assert report.exit_code == 2
