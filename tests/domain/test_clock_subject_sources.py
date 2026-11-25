@@ -41,6 +41,7 @@ from tests.domain.method_rule_inputs import method_rule_inputs
 from tests.domain.native_installation_inputs import NATIVE_INSTALLATION_CASES
 from tests.domain.native_possession_method_inputs import possession_registry_input
 from tests.domain.native_rule_binding_inputs import NATIVE_BINDING_CASES, native_binding_input
+from tests.domain.ntp_sample_precondition import usable_host_sample
 from tests.domain.protected_control_inputs import protected_control_inputs
 from tests.domain.protected_math_inputs import (
     PROTECTED_MATH_CASES,
@@ -199,6 +200,7 @@ def _synchronization(directory: Path, *, exchange_after_us: int = 0) -> tuple[Bl
         Entire original reply reference and exact signed reported offset in nanoseconds.
         Source authorization, installed mapping and physical bounds remain unqualified.
     """
+    usable_host_sample()
     result = subprocess.run(
         [
             "busctl",
