@@ -13,13 +13,15 @@ documented edit and passes it to the toolkit's timesyncd parser and estimate. A 
 not ASCII, has another shape or ignored flag, writes an integer with a leading zero, exceeds
 a field's wire width or carries a timestamp beyond the unambiguous era is refused as the
 evaluation-time qualification being unavailable. Bytes that differ from their declared
-reference keep the reference's own mismatch.
+reference keep the reference's own mismatch. The test precondition refuses exactly the recorded
+replies, from both modules, that the parser and the estimate refuse.
 """
 
 import dataclasses
 
 import pytest
-from tests.domain.test_ntp_sample_precondition import _USABLE, _variant
+from tests.domain.ntp_sample_precondition import ntp_reply_problem
+from tests.domain.test_ntp_sample_precondition import _REPLIES, _USABLE, _variant
 from tests.domain.test_signed_sealing_sources import _Fixture
 from tests.domain.test_signed_sealing_sources import fixture as fixture
 
@@ -137,3 +139,28 @@ def test_the_recorded_reply_is_estimated(fixture: _Fixture) -> None:
         Original library inputs.
     """
     _estimate(fixture, _USABLE, _reference(fixture, _USABLE))
+
+
+_ALL_REPLIES = {**{name: reply for name, (reply, _) in _REPLIES.items()}, **_EDITS}
+
+
+@pytest.mark.parametrize("name", sorted(_ALL_REPLIES))
+def test_the_precondition_agrees_with_the_timesyncd_estimate(fixture: _Fixture, name: str) -> None:
+    """The test precondition refuses exactly the recorded replies the toolkit refuses.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    name : str
+        The recorded reply, from the precondition's tests or from this module.
+    """
+    reply = _ALL_REPLIES[name]
+    try:
+        _estimate(fixture, reply, _reference(fixture, reply))
+    except InputRefused as refused:
+        assert refused.reason.code == "policy_unavailable"
+        toolkit_refuses = True
+    else:
+        toolkit_refuses = False
+    assert toolkit_refuses == (ntp_reply_problem(reply) is not None)

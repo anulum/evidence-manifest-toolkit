@@ -26,10 +26,26 @@ import pytest
 from coverage import Coverage
 
 from local_scaffold.inputs import Json
+from tests.domain.ntp_sample_precondition import gate_session
 
 SOURCE = Path(__file__).resolve().parents[1]
 _ADMISSION_PUBLISHERS = frozenset({"static_security"})
 _ADMISSION_READERS = frozenset({"dependency_alignment", "preflight"})
+
+
+def pytest_collection_finish(session: pytest.Session) -> None:
+    """Wait once for a usable host NTP sample when this process collected modules needing one.
+
+    An xdist worker never waits or exits here: its controller does, before any test runs.
+    """
+    if not hasattr(session.config, "workerinput"):
+        gate_session(Path(str(item.path)) for item in session.items)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_node_collection_finished(node: object, ids: list[str]) -> None:
+    """On the xdist controller, wait once for a usable host NTP sample for the collected tests."""
+    gate_session(SOURCE / nodeid.split("::", 1)[0] for nodeid in ids)
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:

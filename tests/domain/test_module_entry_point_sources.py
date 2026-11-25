@@ -10,23 +10,47 @@
 
 ``python -m evidence_manifest_toolkit`` runs the command through ``__main__``. Importing that
 module by name instead, as a tool that inspects the package does, must run nothing: it exits
-nowhere, prints nothing and exposes the command's own ``main``, named by its module.
+nowhere, prints nothing and exposes the command's own ``main``, named by its module. The
+import runs in a fresh process, so no earlier import in the test session can satisfy it.
 """
 
-import importlib
+import os
+import subprocess
+from pathlib import Path
 
-import pytest
+from tests.conftest import source_python
+
+_SOURCE = Path(__file__).resolve().parents[2] / "src"
 
 
-def test_importing_the_entry_point_runs_nothing(capsys: pytest.CaptureFixture[str]) -> None:
-    """Importing ``evidence_manifest_toolkit.__main__`` runs no command and prints nothing.
+def test_importing_the_entry_point_runs_nothing(tmp_path: Path) -> None:
+    """A fresh process importing ``evidence_manifest_toolkit.__main__`` runs no command.
 
     Parameters
     ----------
-    capsys : pytest.CaptureFixture
-        Captured standard streams.
+    tmp_path : Path
+        Owned temporary directory for the process.
     """
-    module = importlib.import_module("evidence_manifest_toolkit.__main__")
-    assert callable(module.main)
-    assert module.main.__module__ == "evidence_manifest_toolkit._cli"
-    assert capsys.readouterr() == ("", "")
+    environment = os.environ.copy()
+    for key in ("PYTHONPATH", "MYPYPATH"):
+        environment.pop(key, None)
+    environment.update(PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp_path))
+    program = (
+        "import sys\n"
+        "assert 'evidence_manifest_toolkit.__main__' not in sys.modules\n"
+        "import evidence_manifest_toolkit.__main__ as entry\n"
+        "print(entry.main.__module__)\n"
+    )
+    result = subprocess.run(
+        source_python("-B", "-c", program),
+        cwd=_SOURCE,
+        env=environment,
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    assert (result.returncode, result.stdout, result.stderr) == (
+        0,
+        b"evidence_manifest_toolkit._cli\n",
+        b"",
+    )

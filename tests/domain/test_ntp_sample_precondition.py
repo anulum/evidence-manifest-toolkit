@@ -6,36 +6,37 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — tests of the host NTP sample precondition
 
-"""Pin the recorded NTP replies, and check the precondition against them and the real host.
+"""Pin the recorded NTP replies, and check the precondition against them, the host and pytest.
 
 The usable reply below is real: ``busctl --system get-property org.freedesktop.timesync1
 /org/freedesktop/timesync1 org.freedesktop.timesync1.Manager NTPMessage`` on a Linux x86_64
 host running systemd 255 (255.4-1ubuntu8.18), captured at 2026-11-25T01:26:32Z (``date -u``).
 Each unusable variant replaces exactly one of its space-separated tokens: the ignored flag
 (token 17) by ``true``, the leap indicator (token 1) by ``3``, the stratum (token 4) by
-``16``, or the packet count (token 18) by ``0``. Every reply is pinned by its SHA-256. The
-precondition must refuse exactly the replies the toolkit's own timesyncd estimate refuses.
+``16``, or the packet count (token 18) by ``0``. Every reply is pinned by its SHA-256.
+
+A session that collects a module using the host sample waits once, in the collecting process,
+and ends with status 3 and the diagnosis when no usable reply arrives; with xdist workers that
+process is the controller, so the diagnosis reaches the operator instead of a worker crash.
 """
 
 import hashlib
+import os
+import subprocess
+from pathlib import Path
 
 import pytest
+from tests.conftest import source_python
 from tests.domain.ntp_sample_precondition import (
     DEFAULT_DEADLINE_SECONDS,
     await_usable_reply,
     deadline_seconds,
+    gate_session,
+    host_sample,
     ntp_reply_problem,
-    usable_host_sample,
 )
-from tests.domain.test_signed_sealing_sources import _Fixture
-from tests.domain.test_signed_sealing_sources import fixture as fixture
 
-from evidence_manifest_toolkit import InputRefused, reference_bytes
-from evidence_manifest_toolkit._budget import ReferenceBudget
-from evidence_manifest_toolkit._clock_bounds import AdditionalNtpBounds
-from evidence_manifest_toolkit._timesyncd_estimate import derive_timesyncd_estimate
-from evidence_manifest_toolkit._timesyncd_message import parse_timesyncd_message
-
+_REPOSITORY = Path(__file__).resolve().parents[2]
 _USABLE = (
     b"(uuuuittayttttbtt) 0 4 4 2 -25 7064 503 4 29 88 99 4 1795569897727824 "
     b"1795569897761392 1795569897761403 1795569897771786 false 651 7589\n"
@@ -101,78 +102,49 @@ def test_each_recorded_reply_is_pinned(name: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "problem"),
+    ("reply", "problem"),
     (
-        ("usable", None),
-        ("ignored", "timesyncd ignored the last exchange"),
-        ("leap-unsynchronised", "the leap indicator reports an unsynchronised clock"),
-        ("stratum-16", "the stratum is outside 1 to 15"),
-        ("no-packets", "no packet has been received"),
+        (_USABLE, None),
+        (_REPLIES["ignored"][0], "timesyncd ignored the last exchange (leap "),
+        (_REPLIES["leap-unsynchronised"][0], "the leap indicator reports an unsynchronised clock"),
+        (_REPLIES["stratum-16"][0], "the stratum is outside 1 to 15"),
+        (_REPLIES["no-packets"][0], "no packet has been received"),
+        (b"(t) 2048000000\n", "the reply is not a timesyncd NTPMessage"),
+        (_USABLE.replace(b"false", b"f\xe4lse"), "the reply is not ASCII"),
+        (_variant(6, "07064"), "field 6 is not a canonical integer"),
+        (_variant(6, "x"), "field 6 is not a canonical integer"),
+        (_variant(4, "4294967296"), "field 4 exceeds its 32-bit width"),
+        (_variant(13, "2085978496000000"), "a timestamp is outside the unambiguous era"),
+    ),
+    ids=(
+        "usable",
+        "ignored",
+        "leap-unsynchronised",
+        "stratum-16",
+        "no-packets",
+        "another-shape",
+        "not-ascii",
+        "leading-zero",
+        "not-an-integer",
+        "beyond-the-width",
+        "beyond-the-era",
     ),
 )
-def test_the_precondition_names_why_a_reply_is_unusable(name: str, problem: str | None) -> None:
-    """Each unusable recorded reply is named by its failing condition and its fields.
+def test_the_precondition_names_why_a_reply_is_unusable(reply: bytes, problem: str | None) -> None:
+    """Each reply is usable, or named by its first failing condition without raising.
 
     Parameters
     ----------
-    name : str
-        The recorded reply.
+    reply : bytes
+        The reply.
     problem : str or None
-        Expected condition, None for the usable reply.
+        Expected start of the condition, None for the usable reply.
     """
-    found = ntp_reply_problem(_REPLIES[name][0])
+    found = ntp_reply_problem(reply)
     if problem is None:
         assert found is None
     else:
-        assert found is not None and found.startswith(problem + " (leap ")
-
-
-def test_a_reply_of_another_shape_is_unusable() -> None:
-    """Output that is no NTPMessage reply is unusable."""
-    assert ntp_reply_problem(b"(t) 2048000000\n") == "the reply is not a timesyncd NTPMessage"
-
-
-@pytest.mark.parametrize("name", sorted(_REPLIES))
-def test_the_precondition_agrees_with_the_timesyncd_estimate(fixture: _Fixture, name: str) -> None:
-    """The precondition refuses exactly the recorded replies the toolkit's estimate refuses.
-
-    Parameters
-    ----------
-    fixture : _Fixture
-        Original library inputs, for their limits.
-    name : str
-        The recorded reply.
-    """
-    reply = _REPLIES[name][0]
-    reference = reference_bytes(
-        reply,
-        media_type="text/plain",
-        digest_basis="raw_bytes",
-        schema_id=None,
-        limits=fixture.limits,
-    )
-    message = parse_timesyncd_message(
-        reply,
-        reference=reference,
-        budget=ReferenceBudget(fixture.limits),
-        subject=reference.digest,
-        pointer="/clock",
-    )
-    additional = AdditionalNtpBounds(6_000, 0, 0, reference, reference, reference)
-    try:
-        derive_timesyncd_estimate(
-            message,
-            mapping_rule_ref=reference,
-            additional=additional,
-            subject=reference.digest,
-            pointer="/clock",
-        )
-    except InputRefused as refused:
-        assert refused.reason.code == "policy_unavailable"
-        estimate_refuses = True
-    else:
-        estimate_refuses = False
-    assert estimate_refuses == (ntp_reply_problem(reply) is not None)
+        assert found is not None and found.startswith(problem)
 
 
 def test_the_waiter_returns_the_first_usable_reply() -> None:
@@ -187,20 +159,40 @@ def test_the_waiter_returns_the_first_usable_reply() -> None:
     assert reply == _USABLE
 
 
-def test_the_waiter_ends_the_session_once_with_the_fields() -> None:
-    """Without a usable reply by the deadline, the session ends with status 3 and the fields."""
-    replies = iter([_REPLIES["ignored"][0]])
-    with pytest.raises(pytest.exit.Exception) as ended:
-        await_usable_reply(
-            lambda: next(replies),
-            deadline_seconds=0.0,
-            interval_seconds=0.0,
-            poll_interval_us=_POLL_INTERVAL_US,
-        )
-    assert ended.value.returncode == 3
-    message = str(ended.value)
-    assert "timesyncd ignored the last exchange (leap 0, stratum 2, ignored true" in message
-    assert "the 2048 s poll interval exceeds the deadline" in message
+@pytest.mark.parametrize(
+    ("reply", "expected"),
+    (
+        (
+            _variant(17, "true"),
+            "timesyncd ignored the last exchange (leap 0, stratum 2, ignored true",
+        ),
+        (
+            b"(t) 2048000000\n",
+            "the reply is not a timesyncd NTPMessage; the sample is of unknown age",
+        ),
+    ),
+    ids=("ignored", "another-shape"),
+)
+def test_the_waiter_diagnoses_a_reply_still_unusable_at_the_deadline(
+    reply: bytes, expected: str
+) -> None:
+    """At the deadline the waiter returns the diagnosis, for any reply shape.
+
+    Parameters
+    ----------
+    reply : bytes
+        The reply that never becomes usable.
+    expected : str
+        Expected part of the diagnosis.
+    """
+    diagnosis = await_usable_reply(
+        lambda: reply,
+        deadline_seconds=0.0,
+        interval_seconds=0.0,
+        poll_interval_us=_POLL_INTERVAL_US,
+    )
+    assert isinstance(diagnosis, str) and expected in diagnosis
+    assert "the 2048 s poll interval exceeds the deadline" in diagnosis
 
 
 @pytest.mark.parametrize(
@@ -235,4 +227,91 @@ def test_an_invalid_deadline_is_refused(text: str) -> None:
 
 def test_the_actual_host_sample_is_usable() -> None:
     """The real host path returns a reply the precondition finds usable."""
-    assert ntp_reply_problem(usable_host_sample()) is None
+    sample = host_sample()
+    assert isinstance(sample, bytes) and ntp_reply_problem(sample) is None
+
+
+def test_a_session_without_sample_users_is_not_gated() -> None:
+    """Collecting only modules that never use the host sample reads nothing and passes."""
+    gate_session([_REPOSITORY / "tests/domain/test_module_entry_point_sources.py"])
+
+
+def test_a_session_with_sample_users_passes_on_a_usable_host() -> None:
+    """Collecting the clock subject module waits for, and here finds, a usable host sample."""
+    gate_session([_REPOSITORY / "tests/domain/test_clock_subject_sources.py"])
+
+
+def _ignored_busctl(directory: Path) -> Path:
+    """Create a ``busctl`` stand-in that answers with the recorded ignored reply.
+
+    Parameters
+    ----------
+    directory : Path
+        Directory for the stand-in.
+
+    Returns
+    -------
+    Path
+        The directory to put first on ``PATH``.
+    """
+    directory.mkdir()
+    script = directory / "busctl"
+    ignored = _REPLIES["ignored"][0].decode("ascii").removesuffix("\n")
+    script.write_text(
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        f"  *PollIntervalUSec*) echo 't {_POLL_INTERVAL_US}' ;;\n"
+        f"  *NTPMessage*) echo '{ignored}' ;;\n"
+        "esac\n",
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    return directory
+
+
+@pytest.mark.parametrize("workers", ("2", "0"))
+def test_an_unusable_host_sample_ends_the_session_once_with_the_diagnosis(
+    tmp_path: Path, workers: str
+) -> None:
+    """With or without xdist workers, the session ends with status 3 and one diagnosis.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned directory for the stand-in and the inner session.
+    workers : str
+        The inner session's xdist worker count, as ``make test`` passes it.
+    """
+    standin = _ignored_busctl(tmp_path / "standin")
+    environment = os.environ.copy()
+    for key in ("PYTHONPATH", "MYPYPATH", "PYTEST_ADDOPTS", "PYTEST_XDIST_WORKER"):
+        environment.pop(key, None)
+    environment.update(
+        PATH=str(standin) + os.pathsep + environment["PATH"],
+        EMT_NTP_SAMPLE_DEADLINE_SECONDS="0",
+        PYTHONDONTWRITEBYTECODE="1",
+    )
+    result = subprocess.run(
+        source_python(
+            "-B",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-q",
+            "-n",
+            workers,
+            "--dist=worksteal",
+            f"--basetemp={tmp_path / 'inner'}",
+            "tests/domain/test_ntp_sample_precondition.py::test_the_actual_host_sample_is_usable",
+        ),
+        cwd=_REPOSITORY,
+        env=environment,
+        capture_output=True,
+        timeout=120,
+        check=False,
+    )
+    output = (result.stdout + result.stderr).decode("utf-8", errors="replace")
+    assert result.returncode == 3, output
+    assert "INTERNALERROR" not in output
+    assert output.count("No usable host NTP sample within 0 s: timesyncd ignored") == 1
