@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,10 @@ from tests.conftest import source_python
 
 _FIXTURES = Path(__file__).parent / "fixtures/evidence-command-sources"
 _REPOSITORY = Path(__file__).resolve().parents[2]
+# Each toolkit child runs a whole command from source under coverage: measured alone at
+# 29-35 s per child on ML350 at load 29. 120 s is the bound the repository gives whole
+# public-process runs (run_guard), so host load cannot turn a fault test into a timeout.
+_CHILD_SECONDS = 120.0
 _VERIFICATION_CASES = (
     "verify-current-whole-fixture",
     "verify-historical-whole-fixture",
@@ -208,8 +213,36 @@ def _inputs(source: dict[str, object], directory: Path) -> list[str]:
     return arguments
 
 
-def _run(arguments: list[str], directory: Path) -> subprocess.CompletedProcess[bytes]:
-    """Invoke genuine source-module processes without Python or typing overlays."""
+def _run(
+    arguments: list[str],
+    directory: Path,
+    *,
+    prefix: Sequence[str] = (),
+    timeout: float = _CHILD_SECONDS,
+) -> subprocess.CompletedProcess[bytes]:
+    """Invoke genuine source-module processes without Python or typing overlays.
+
+    Parameters
+    ----------
+    arguments : list of str
+        The command line after ``python -m evidence_manifest_toolkit``.
+    directory : Path
+        Owned temporary directory, also the child's temporary-file directory.
+    prefix : Sequence of str
+        Program and options that run in front of the toolkit command, or nothing.
+    timeout : float
+        Seconds before the child is killed; the whole-process bound by default.
+
+    Returns
+    -------
+    subprocess.CompletedProcess
+        The completed child, with its captured output.
+
+    Raises
+    ------
+    subprocess.TimeoutExpired
+        If the child has not ended within ``timeout``; it is killed first.
+    """
     environment = os.environ.copy()
     for key in ("PYTHONPATH", "MYPYPATH"):
         environment.pop(key, None)
@@ -217,11 +250,11 @@ def _run(arguments: list[str], directory: Path) -> subprocess.CompletedProcess[b
         PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(directory), TMP=str(directory), TEMP=str(directory)
     )
     return subprocess.run(
-        source_python("-B", "-m", "evidence_manifest_toolkit", *arguments),
+        [*prefix, *source_python("-B", "-m", "evidence_manifest_toolkit", *arguments)],
         cwd=_REPOSITORY / "src",
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=timeout,
         check=False,
     )
 
