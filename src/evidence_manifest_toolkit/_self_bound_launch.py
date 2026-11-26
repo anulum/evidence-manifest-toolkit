@@ -277,7 +277,8 @@ def identity_sources(
     Raises
     ------
     ConfigurationError
-        The native entry method is unavailable on this host.
+        The native entry method is unavailable on this host, or its packaged description
+        cannot be read; the latter refuses at the method reference it would fill.
     """
     if not isinstance(observation, NativeEntryObservation):
         raise ConfigurationError(
@@ -289,7 +290,14 @@ def identity_sources(
                 "The native entry identity of this process is unavailable.",
             )
         )
-    method = files("evidence_manifest_toolkit").joinpath("_native_entry_method.json").read_bytes()
+    try:
+        method = (
+            files("evidence_manifest_toolkit").joinpath("_native_entry_method.json").read_bytes()
+        )
+    except OSError as error:
+        raise configuration_refusal(
+            "/trust/clock_entry_binding/entry_observation_method_ref"
+        ) from error
     return IdentitySources(
         store.raw(observation.environment_json, "application/json"),
         store.raw(observation.boot_bytes, "text/plain"),

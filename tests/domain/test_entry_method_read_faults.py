@@ -15,9 +15,9 @@ implementation files, and the native entry binding reads it last. Under the pinn
 exactly one of those ``openat`` calls fails with ``EACCES``. The command then exits with status
 4 and one configuration reason, writes nothing to standard error and leaves no report:
 
-- the launch's own read reports that the local operation implementation is unavailable;
+- the launch's own read refuses at the method reference that its trust context fills;
 - the installation check refuses at ``/implementation_ref``;
-- the entry binding refuses at its method reference.
+- the entry binding refuses at the same method reference.
 
 The same launch without a fault exits 0, so each refusal is its fault's.
 """
@@ -38,14 +38,11 @@ from evidence_manifest_toolkit._clock_verdict import CHECK_IDS
 _SOURCE_ROOT = Path(__file__).resolve().parents[2] / "src"
 _METHOD = _SOURCE_ROOT / "evidence_manifest_toolkit" / "_native_entry_method.json"
 _QUALIFIED = Fraction(15, 1_000_000)
+_METHOD_REF = "/trust/clock_entry_binding/entry_observation_method_ref"
 _FAULTS = {
-    "launch": ("1", None, "Local operation implementation is unavailable."),
+    "launch": ("1", _METHOD_REF, "Invalid local configuration."),
     "installation": ("2", "/implementation_ref", "Invalid local configuration."),
-    "entry_binding": (
-        "3",
-        "/trust/clock_entry_binding/entry_observation_method_ref",
-        "Invalid local configuration.",
-    ),
+    "entry_binding": ("3", _METHOD_REF, "Invalid local configuration."),
 }
 
 
