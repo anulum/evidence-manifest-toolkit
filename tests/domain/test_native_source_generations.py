@@ -8,10 +8,13 @@
 
 """Keep an entire prior descriptor distinct from the actual current installation."""
 
+import base64
 import hashlib
 import json
+from dataclasses import dataclass, replace
 from importlib.resources import files
 from pathlib import Path
+from typing import Final
 
 import pytest
 from tests.domain.test_clock_subject_sources import assert_whole_clock_source_workflow
@@ -22,7 +25,85 @@ from evidence_manifest_toolkit import BlobRef
 _PREVIOUS = (
     Path(__file__).parent / "fixtures/native-implementation-before-registry-description.json"
 )
-_PREVIOUS_SHA256 = "1980d2ef1ed7c361e70ce203c4500d2237b54874086a9483f0f4c83c483aa753"
+
+
+@dataclass(frozen=True, slots=True)
+class _FrozenPin:
+    """Exact length and SHA-256 of a file that never changes, held as one pair.
+
+    Attributes
+    ----------
+    byte_length : int
+        Exact length of the file in bytes.
+    sha256_base64 : str
+        Standard base64 of the file's SHA-256 digest.
+
+    Notes
+    -----
+    The digest is held in base64, not hexadecimal, on purpose. A re-pin tool that
+    replaces a changed file's 64-character hexadecimal digest wherever the repository
+    holds it once rewrote the previous generation's descriptor and its hexadecimal pin
+    here together, so the pin moved with the file and caught nothing; such a tool cannot
+    find this form. The pin does not protect against a deliberate edit of both the file
+    and this pair: review refuses that, because the previous generation's descriptor
+    never changes. Length and digest are one constant and are checked together, so
+    neither can be updated without the other.
+    """
+
+    byte_length: int
+    sha256_base64: str
+
+
+_PREVIOUS_PIN: Final = _FrozenPin(25286, "GYDS7x7Xw2HnDOIDxFANIje1SHQIapSD8PTIPEg6p1M=")
+
+
+def _frozen_pin_mismatches(data: bytes, pin: _FrozenPin) -> list[str]:
+    """Name each field of a frozen pin that the given bytes do not match.
+
+    Parameters
+    ----------
+    data : bytes
+        Exact bytes of the pinned file.
+    pin : _FrozenPin
+        The file's length and base64 digest pair.
+
+    Returns
+    -------
+    list[str]
+        ``"byte_length"`` and then ``"sha256_base64"``, each only when that field
+        differs; empty when the bytes match the whole pair.
+    """
+    digest = base64.b64encode(hashlib.sha256(data).digest()).decode("ascii")
+    checks = (
+        ("byte_length", len(data) == pin.byte_length),
+        ("sha256_base64", digest == pin.sha256_base64),
+    )
+    return [name for name, matches in checks if not matches]
+
+
+def test_the_frozen_pin_checks_length_and_digest_from_one_pair() -> None:
+    """Check the previous descriptor's length and base64 digest together, from one pair.
+
+    Notes
+    -----
+    Each field of the pair is consulted on its own: a pair with only its length or only
+    its digest changed is refused for that field; bytes that differ in one bit at the
+    same length are refused for the digest, and one appended byte for both. The frozen
+    file's hexadecimal digest appears nowhere in this module, so a re-pin tool that
+    replaces hexadecimal digests has nothing here to rewrite.
+    """
+    previous = _PREVIOUS.read_bytes()
+    assert _frozen_pin_mismatches(previous, _PREVIOUS_PIN) == []
+    longer = replace(_PREVIOUS_PIN, byte_length=_PREVIOUS_PIN.byte_length + 1)
+    assert _frozen_pin_mismatches(previous, longer) == ["byte_length"]
+    empty = base64.b64encode(hashlib.sha256(b"").digest()).decode("ascii")
+    other = replace(_PREVIOUS_PIN, sha256_base64=empty)
+    assert _frozen_pin_mismatches(previous, other) == ["sha256_base64"]
+    flipped = previous[:-1] + bytes([previous[-1] ^ 1])
+    assert _frozen_pin_mismatches(flipped, _PREVIOUS_PIN) == ["sha256_base64"]
+    appended = previous + b"\n"
+    assert _frozen_pin_mismatches(appended, _PREVIOUS_PIN) == ["byte_length", "sha256_base64"]
+    assert hashlib.sha256(previous).hexdigest() not in Path(__file__).read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("generation", ("previous", "current"))
@@ -48,7 +129,7 @@ def test_entire_native_descriptor_generation_through_public_verification(
     V2 state refusal; it supplies no qualified Clock, method, authority or class.
     """
     previous = _PREVIOUS.read_bytes()
-    assert len(previous) == 25286 and hashlib.sha256(previous).hexdigest() == _PREVIOUS_SHA256
+    assert _frozen_pin_mismatches(previous, _PREVIOUS_PIN) == []
     package = files("evidence_manifest_toolkit")
     current = package.joinpath("_native_launch_implementation.json").read_bytes()
     old = _object(json.loads(previous))
