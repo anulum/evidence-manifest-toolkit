@@ -14,6 +14,13 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
 
+The native implementation descriptor now lists `offline.py`. The
+module was added without its row, so an installed self-bound launch,
+which matches the installed package against the descriptor, refused
+the installation. A new test holds the descriptor to the package's
+actual Python and JSON files, with their lengths and digests, and needs
+no native environment.
+
 The module `evidence_manifest_toolkit.offline` makes public, unchanged,
 the objects the Toolkit itself uses to read local evidence: the
 `OfflineStore` resolver over a flat digest-named directory, the

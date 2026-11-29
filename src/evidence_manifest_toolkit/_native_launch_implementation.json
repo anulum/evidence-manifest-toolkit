@@ -833,6 +833,11 @@
       "sha256": "c16ff99215f648f8d97186612febd613caa9350c1138213b77eb5ac7e1dbc5ac"
     },
     {
+      "filename": "offline.py",
+      "byte_length": "1562",
+      "sha256": "50aef674ad586b8243070a2c7520910f6f991fbbd239e1754f922405b13675b0"
+    },
+    {
       "filename": "self_bound.py",
       "byte_length": "1056",
       "sha256": "95f1f15554168422d72a5881f2e82b304712242d67050aa2eede26d4ca120fba"
