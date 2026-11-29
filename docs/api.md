@@ -100,6 +100,7 @@ The module `evidence_manifest_toolkit.offline` exports, unchanged, the objects t
 | `decode_registry` | Reads a `SchemaRegistry` from its parsed JSON wire form under explicit `limits`. |
 | `decode_policy` | Reads a `VerificationPolicy` from its parsed JSON wire form. |
 | `decode_trust` | Reads the caller trust from its parsed JSON wire form. |
+| `decode_limits` | Reads the six exact positive operation bounds, as `Limits`, from an acquired configuration document. |
 | `acquire_document` | Acquires bounded strict JSON bytes under explicit `limits` and keeps the original numeric tokens beside their binary64 interpretation. |
 | `AcquiredDocument` | The result of `acquire_document`. |
 

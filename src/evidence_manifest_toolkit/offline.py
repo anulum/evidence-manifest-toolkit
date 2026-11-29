@@ -14,14 +14,15 @@ imports a private module and never re-implements a contract the Toolkit defines:
 - ``OfflineStore`` is the Toolkit's ``Resolver`` over one caller-selected flat directory of
   files named by their digest; it refuses symlinks and special files.
 - ``decode_registry``, ``decode_policy`` and ``decode_trust`` read the schema registry, the
-  verification policy and the caller trust from their parsed JSON wire form.
+  verification policy and the caller trust from their parsed JSON wire form, and
+  ``decode_limits`` reads the six operation bounds from an acquired configuration document.
 - ``acquire_document`` acquires bounded strict JSON and keeps its original numeric tokens, and
   ``AcquiredDocument`` is its result.
 
 They are not among the package's six pure operations, and the package root does not export them.
 """
 
-from ._configuration_wire import decode_policy, decode_registry, decode_trust
+from ._configuration_wire import decode_limits, decode_policy, decode_registry, decode_trust
 from ._json import AcquiredDocument, acquire_document
 from ._offline_store import OfflineStore
 
@@ -29,6 +30,7 @@ __all__ = [
     "AcquiredDocument",
     "OfflineStore",
     "acquire_document",
+    "decode_limits",
     "decode_policy",
     "decode_registry",
     "decode_trust",

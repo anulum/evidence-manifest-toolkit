@@ -834,8 +834,8 @@
     },
     {
       "filename": "offline.py",
-      "byte_length": "1562",
-      "sha256": "50aef674ad586b8243070a2c7520910f6f991fbbd239e1754f922405b13675b0"
+      "byte_length": "1694",
+      "sha256": "d0a42c787270323504d8a0847b794ebc0218b36a0359f86e4892aebaa26e2b2a"
     },
     {
       "filename": "self_bound.py",

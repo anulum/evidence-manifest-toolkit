@@ -11,6 +11,7 @@
 import evidence_manifest_toolkit as toolkit
 from evidence_manifest_toolkit import offline
 from evidence_manifest_toolkit._configuration_wire import (
+    decode_limits,
     decode_policy,
     decode_registry,
     decode_trust,
@@ -20,11 +21,12 @@ from evidence_manifest_toolkit._offline_store import OfflineStore
 
 
 def test_the_submodule_exports_exactly_the_store_decoders_and_acquisition() -> None:
-    """Its six names are the store, the three decoders and document acquisition with its result."""
+    """Its seven names are the store, the four decoders and document acquisition with its result."""
     assert tuple(offline.__all__) == (
         "AcquiredDocument",
         "OfflineStore",
         "acquire_document",
+        "decode_limits",
         "decode_policy",
         "decode_registry",
         "decode_trust",
@@ -38,6 +40,7 @@ def test_each_name_is_the_identical_private_object() -> None:
     assert offline.OfflineStore is OfflineStore
     assert offline.AcquiredDocument is AcquiredDocument
     assert offline.acquire_document is acquire_document
+    assert offline.decode_limits is decode_limits
     assert offline.decode_policy is decode_policy
     assert offline.decode_registry is decode_registry
     assert offline.decode_trust is decode_trust

@@ -14,6 +14,11 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
 
+The module `evidence_manifest_toolkit.offline` also exports
+`decode_limits`, the decoder of the six operation bounds from an acquired
+configuration document, as the identical object, and the native
+implementation descriptor lists the module's new digest.
+
 The native implementation descriptor now lists `offline.py`. The
 module was added without its row, so an installed self-bound launch,
 which matches the installed package against the descriptor, refused
