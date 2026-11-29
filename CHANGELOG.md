@@ -14,6 +14,17 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
 
+The module `evidence_manifest_toolkit.offline` makes public, unchanged,
+the objects the Toolkit itself uses to read local evidence: the
+`OfflineStore` resolver over a flat digest-named directory, the
+`decode_registry`, `decode_policy` and `decode_trust` configuration
+decoders, and `acquire_document` with its `AcquiredDocument` result.
+A consumer imports them from this module instead of from a private one.
+Each name is the identical private object, and a surface test pins the
+six names and that identity. The package root keeps its 39 names and
+its six pure operations. The Python API documentation describes the
+module.
+
 `emt verify-self-bound` is the command a launcher starts as the child
 that is verified. It takes the declaration, the content and the
 configurations, the object store, a fresh `--request` directory and a

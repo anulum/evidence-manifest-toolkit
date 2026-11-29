@@ -214,8 +214,9 @@ def test_the_exported_names_are_the_pinned_thirty_nine() -> None:
 
     Notes
     -----
-    An imported submodule becomes an attribute of the package; it is not an export. The only
-    public submodule is ``self_bound``, whose own surface ``test_self_bound_surface`` pins.
+    An imported submodule becomes an attribute of the package; it is not an export. The public
+    submodules are ``offline`` and ``self_bound``, whose own surfaces ``test_offline_surface`` and
+    ``test_self_bound_surface`` pin.
     """
     assert tuple(toolkit.__all__) == _EXPORTED
     assert len(set(_EXPORTED)) == 39
@@ -224,11 +225,12 @@ def test_the_exported_names_are_the_pinned_thirty_nine() -> None:
     public = {name for name, value in attributes.items() if not isinstance(value, ModuleType)}
     assert public == set(_EXPORTED)
     assert {name for name, value in attributes.items() if isinstance(value, ModuleType)} <= {
-        "self_bound"
+        "offline",
+        "self_bound",
     }
     assert toolkit.__file__ is not None
     package = Path(toolkit.__file__).parent
-    assert sorted(path.stem for path in package.glob("[!_]*.py")) == ["self_bound"]
+    assert sorted(path.stem for path in package.glob("[!_]*.py")) == ["offline", "self_bound"]
 
 
 def test_the_operations_are_the_six_functions() -> None:

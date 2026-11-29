@@ -90,6 +90,21 @@ The complete selected V2 identity and validation method rules are acquired after
 
 
 
+## The offline submodule: the store, configuration decoders and document acquisition
+
+The module `evidence_manifest_toolkit.offline` exports, unchanged, the objects the Toolkit itself uses to read local evidence. A consumer imports them from here instead of from a private module. The package root does not export them, and they are not among the six pure operations.
+
+| Name | What it is |
+|---|---|
+| `OfflineStore` | The Toolkit's `Resolver` over one caller-selected flat directory of files named by the 64 lowercase hex digits of their digest. It pins the directory without following a symlink, refuses symlinks and special files, and is closed as a context manager. |
+| `decode_registry` | Reads a `SchemaRegistry` from its parsed JSON wire form under explicit `limits`. |
+| `decode_policy` | Reads a `VerificationPolicy` from its parsed JSON wire form. |
+| `decode_trust` | Reads the caller trust from its parsed JSON wire form. |
+| `acquire_document` | Acquires bounded strict JSON bytes under explicit `limits` and keeps the original numeric tokens beside their binary64 interpretation. |
+| `AcquiredDocument` | The result of `acquire_document`. |
+
+Each name is the identical object from its private module, so behaviour, refusals and bounds are those of the Toolkit operations that use them.
+
 ## The self-bound launch: a route that reads the host and writes files
 
 The module `evidence_manifest_toolkit.self_bound` holds `verify_self_bound` and its result `SelfBoundRequest`. The package root does not export them. **This is not one of the six pure operations above.** Those take bytes and a resolver; this route reads the host and writes files:
