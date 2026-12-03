@@ -14,6 +14,34 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
 
+Canonical JSON identity is now injective on numeric values. A number
+spelling is admitted only when its exact decimal value equals that of
+the shortest spelling which reads back as the same binary64 value.
+Before, `9007199254740993` was canonicalised as `9007199254740992` and
+`1e-400` as `0`, so documents with different values shared one content
+digest. Such spellings are now refused as
+`unsupported_canonical_number` at acquisition, before any consumer
+compares values, and the refusal no longer depends on the caller's
+decimal context. Exact spellings are unchanged, including every
+published RFC 8785 number vector, and canonical output is itself
+admitted with the same bytes. The native implementation descriptor
+lists the module's new length and digest.
+
+This is evidence-core contract version 2. Version 1 is frozen, and its
+page, conformance packs and contract test keep their recorded bytes.
+The new page `docs/contracts/evidence-core-v2.md` states the rule, the
+examples E10 and E11, the change from version 1 and the consumers it
+affects: SPIKE-LOG, SPIKE-FORMAT-BRIDGE, configuration documents read
+by `decode_limits` and the other decoders, native launch sources, and
+the schema-only readers. Conformance pack version 2
+(`conformance/evidence-core/v2/vectors.json`) keeps version 1's
+reference group, adds E10 and E11, and adds a number exactness group
+on both sides of 2^53. The package version becomes `0.0.0.dev1`, which
+implements version 2; `0.0.0.dev0`, from commit `da9e904b`, implements
+version 1 and stays the release for consumers pinned to it. A native
+launch size of `9007199254740993` is now refused at acquisition, and
+`9007199254740994` is still read exactly.
+
 The module `evidence_manifest_toolkit.offline` also exports
 `decode_limits`, the decoder of the six operation bounds from an acquired
 configuration document, as the identical object, and the native

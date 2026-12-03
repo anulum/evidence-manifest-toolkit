@@ -44,6 +44,7 @@ NATIVE_LAUNCH_CASES = tuple(
         "file_size_negative_zero",
         "image_size_fraction",
         "large_integer",
+        "exact_large_integer",
         "numeric_string",
         "boolean_pid",
         "fractional_pid",
@@ -150,7 +151,7 @@ def native_launch_input(
         "file_unavailable",
         "process_image_null",
         "historical_paths",
-        "large_integer",
+        "exact_large_integer",
         "year_zero",
     }
     if case.endswith("_extra"):
@@ -283,6 +284,7 @@ def native_launch_input(
         "file_size_negative_zero": ("size", "-0", "/executable/size"),
         "image_size_fraction": ("size", "1.0", "/process/image/size"),
         "large_integer": ("size", "9007199254740993", "/executable/size"),
+        "exact_large_integer": ("size", "9007199254740994", "/executable/size"),
     }
     if case in lexical:
         field, token, pointer = lexical[case]
@@ -304,6 +306,10 @@ def native_launch_input(
             + raw[offset + len(needle) :]
         )
         detail = "Native launch integer token is invalid."
+    if case == "large_integer":
+        # evidence-core v2, stage 5: 9007199254740993 reads back as 9007199254740992, so acquisition refuses
+        # the document before the native decoder sees the token.
+        code, pointer, detail = "unsupported_canonical_number", "", "JSON input refused."
     if case in {"invalid_json", "duplicate_name", "invalid_utf8"}:
         raw = (
             b"{"

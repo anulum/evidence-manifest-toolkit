@@ -20,7 +20,7 @@ from .reports import Fault, Report
 
 _PROJECT = {
     "name": "evidence-manifest-toolkit",
-    "version": "0.0.0.dev0",
+    "version": "0.0.0.dev1",
     "description": "Explicit offline evidence references, detached statements and common verification",
     "readme": "README.md",
     "requires-python": ">=3.13.18,<3.14",

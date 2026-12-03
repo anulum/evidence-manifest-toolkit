@@ -8,6 +8,7 @@
 
 """Acquire strict JSON before canonicalizing its admitted binary64 values."""
 
+import decimal
 import json
 import math
 from collections.abc import Mapping
@@ -24,6 +25,12 @@ type JsonValue = None | bool | float | str | list[JsonValue] | dict[str, JsonVal
 
 class _NumberToken(str):
     """Keep a decoded numeric lexeme distinct from an actual JSON string."""
+
+
+# Exact token comparison never depends on the caller's thread-local decimal context.
+_EXACT_DECIMAL = decimal.Context(
+    Emin=decimal.MIN_EMIN, Emax=decimal.MAX_EMAX, traps=[decimal.InvalidOperation]
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,7 +113,12 @@ def _refuse(code: str) -> InputRefused:
 
 
 def _number(token: str) -> float:
-    """Interpret an original numeric token under the finite binary64 common profile.
+    """Interpret an original numeric token under the exact finite binary64 common profile.
+
+    A token is admitted only when its exact decimal value equals the shortest
+    round-trip spelling of the binary64 value it reads as. Numerically different
+    tokens therefore never share a common value or canonical bytes, and every
+    canonical number spelling is itself admitted with the same value.
 
     Parameters
     ----------
@@ -121,10 +133,16 @@ def _number(token: str) -> float:
     Raises
     ------
     InputRefused
-        The token does not admit a finite common number.
+        The token is nonfinite, outside the exact decimal range, or differs in
+        value from the shortest spelling of its binary64 reading.
     """
-    value = float(token)
-    if not math.isfinite(value):
+    try:
+        with decimal.localcontext(_EXACT_DECIMAL):
+            value = float(token)
+            exact = math.isfinite(value) and decimal.Decimal(token) == decimal.Decimal(repr(value))
+    except (ValueError, ArithmeticError) as error:
+        raise _refuse("unsupported_canonical_number") from error
+    if not exact:
         raise _refuse("unsupported_canonical_number")
     return value
 
