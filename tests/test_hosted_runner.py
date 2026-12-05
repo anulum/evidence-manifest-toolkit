@@ -37,26 +37,26 @@ def _mapping(value: object) -> dict[str, object]:
 
 
 def test_hosted_tests_hold_one_clock_sample_and_use_every_processor() -> None:
-    """Provide the clock tests' host sample before the suite, which runs on four workers.
+    """Provide the clock tests' host sample before each shard, which runs on four workers.
 
     The whole-workflow Clock tests read the host's live systemd-timesyncd sample and
-    fail without one that is not ignored. The hosted tests job installs the daemon,
+    fail without one that is not ignored. Every hosted test shard installs the daemon,
     keeps its next exchange further away than the job's own bound and waits for such
-    a sample before ``make test``, which runs one worker per hosted processor.
+    a sample before ``make test-shard``, which runs one worker per hosted processor.
     """
     workflow = _mapping(yaml.safe_load((SOURCE / ".github/workflows/pre-commit.yml").read_bytes()))
-    job = _mapping(_mapping(workflow["jobs"])["tests"])
+    job = _mapping(_mapping(workflow["jobs"])["test-shard"])
     steps = [_mapping(step) for step in cast(list[object], job["steps"])]
     runs = [str(step.get("run", "")) for step in steps]
     clocks = [index for index, run in enumerate(runs) if "systemd-timesyncd" in run]
     assert len(clocks) == 1, "no step provides the host clock sample"
-    clock, suite = clocks[0], runs.index("make test")
+    clock, suite = clocks[0], runs.index("make test-shard")
     assert clock < suite
     poll = dict(_POLL.findall(runs[clock]))
     assert set(poll) == {"Min", "Max"} and poll["Min"] == poll["Max"]
     assert int(poll["Min"]) > 60 * cast(int, job["timeout-minutes"])
     assert '[ "${sample[17]}" = false ]' in runs[clock]
-    assert steps[suite].get("env") == {"TEST_WORKERS": "4"}
+    assert steps[suite].get("env") == {"TEST_WORKERS": "4", "SHARD": "${{ matrix.shard }}"}
 
 
 def test_every_dependabot_lane_can_resolve_its_manifest() -> None:

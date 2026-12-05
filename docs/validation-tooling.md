@@ -215,10 +215,27 @@ Prepared workflow definitions select the same interpreter and run
 job acquires the pinned artifacts itself. No first-party artifact download
 URL or hosted execution result is implied by these definitions.
 
-The hosted tests job provides the host clock sample that the whole-workflow
-Clock tests read: it installs systemd-timesyncd, sets its poll interval to
-2048 seconds so no exchange replaces the sample during the job, and waits for a
-sample that is not ignored. It then runs `make test` with `TEST_WORKERS=4`.
+The hosted suite runs in ten duration-balanced shards. One plan job assigns
+every test module under `tests/` to exactly one shard (`make test-plan`, which
+runs `tools/ci_test_shards.py`). It assigns the longest modules first to the
+least-loaded shard, using the module durations recorded by the last successful
+run on main; a module without a record weighs the median, and without any record
+the plan is a deterministic round robin and says so. The plan also checks that
+the workflow's shard matrix has exactly the planned count, and it warns when the
+projected longest shard exceeds ten minutes of test time. Durations order the
+assignment only; they never add, drop or select a module.
+
+Each shard job provides the host clock sample that the whole-workflow Clock tests
+read: it installs systemd-timesyncd, sets its poll interval to 2048 seconds so no
+exchange replaces the sample during the job, and waits for a sample that is not
+ignored. It then runs `make test-shard` with `TEST_WORKERS=4`, which verifies the
+plan, runs the shard's modules with coverage and records each executed module's
+duration through the `ci_shard_timings` pytest plugin. The `Infrastructure tests`
+job requires every shard to have run exactly its planned modules, combines all
+coverage data and applies the 100% threshold once (`make test-coverage`). Only a
+push to main saves the new duration record, in the Actions cache; pull requests
+read it but never write it. `make test` still runs the whole suite in one process
+for local use.
 
 Dependabot updates the pinned GitHub Actions only. The development lock pins
 the maintained RFC wheel by a local version that the public registry does not

@@ -14,6 +14,15 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
 
+The hosted suite now runs in ten duration-balanced shards instead of one
+job that outgrew its 20-minute bound. A plan job assigns every test module to
+exactly one shard, longest first by the durations recorded on main, and checks
+the workflow matrix against the planned count; each shard records its executed
+modules and their durations; the `Infrastructure tests` job requires every shard
+to have run its plan, combines the coverage data and applies the 100% threshold
+once. The workflow policy admits the new jobs and the pinned cache and artifact
+actions.
+
 Canonical JSON identity is now injective on numeric values. A number
 spelling is admitted only when its exact decimal value equals that of
 the shortest spelling which reads back as the same binary64 value.

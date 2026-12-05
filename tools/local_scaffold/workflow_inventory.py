@@ -62,7 +62,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         },
         "docs.yml": {"sha256": "597d976e9e4c6e1feccb56cfe11bf1d57d5bfd9391bac4baf2d8cadf1a8688be"},
         "pre-commit.yml": {
-            "sha256": "b075fc991e0cea66ade52a0a2f55289eca5248af60b0cc3119bf7aa3e60c953c"
+            "sha256": "ac104c71a1985859661ed0775427838f7dd966b9f8f58ddf145e6020266c0b6c"
         },
         "sbom.yml": {"sha256": "900424e2f79173fe8f6262fbd21788c0b96a3dd3930571e84379f1f548b0175f"},
         "scorecard.yml": {
@@ -86,8 +86,14 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         "pre-commit.yml/quality": {
             "sha256": "dd1bb9a7108f1605c3cebf8baf7134b4c3f6643feedc485b8483ec3024a7a237"
         },
+        "pre-commit.yml/test-plan": {
+            "sha256": "1eabc98774deb10a3c127eb8c61b296d676456465d457d8c6484b67973619cd5"
+        },
+        "pre-commit.yml/test-shard": {
+            "sha256": "904913b73408af08e54391193b637e45128e07b36f1801eb297567351bcc0d02"
+        },
         "pre-commit.yml/tests": {
-            "sha256": "ff11956332ff174c59ad8c5f4f21c3370e8544084c0ccf02099e01edb8cbbc5b"
+            "sha256": "e3a8576cbf028e4f65619bf2f27b179e2fbe70c20c57dff1af1461144b94d62b"
         },
         "sbom.yml/inventory": {
             "sha256": "bdb9bf5ac2f809bc34fd9536617aaca0351897996dfcb7b3375c51f2cf8789f3"
@@ -112,7 +118,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
     "workflows": {
         "pre-commit.yml": {
             "triggers": ["workflow_call", "workflow_dispatch"],
-            "jobs": ["quality", "tests"],
+            "jobs": ["quality", "test-plan", "test-shard", "tests"],
         },
         "docs.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["render"]},
         "codeql.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["analysis"]},
@@ -145,11 +151,23 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "needs": [],
             "command": "make quality",
         },
-        "pre-commit.yml/tests": {
+        "pre-commit.yml/test-plan": {
             "owner": "local-validation-maintainer",
             "category": 4,
             "needs": [],
-            "command": "make test",
+            "command": "make test-plan",
+        },
+        "pre-commit.yml/test-shard": {
+            "owner": "local-validation-maintainer",
+            "category": 4,
+            "needs": ["test-plan"],
+            "command": "make test-shard",
+        },
+        "pre-commit.yml/tests": {
+            "owner": "local-validation-maintainer",
+            "category": 4,
+            "needs": ["test-shard"],
+            "command": "make test-coverage",
         },
         "docs.yml/render": {
             "owner": "local-validation-maintainer",
@@ -243,8 +261,12 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         },
     },
     "actions": {
+        "actions/cache/restore": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "actions/cache/save": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
         "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
         "github/codeql-action/init": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
         "github/codeql-action/analyze": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
     },

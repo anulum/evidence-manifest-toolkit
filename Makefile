@@ -14,8 +14,14 @@ ENVIRONMENT_INPUT_BYTES ?= 134217728
 UV := .tool-cache/bootstrap-uv/uv
 UV_CACHE ?= .tool-cache/uv-cache
 TEST_WORKERS ?= 0
+TEST_SHARDS := 10
+SHARD ?=
+SHARD_PLAN := .tool-cache/shard-plan
+SHARD_TIMINGS := .tool-cache/shard-timings/timings.json
+SHARD_REPORTS := .tool-cache/shard-reports
+SHARD_COVERAGE := .tool-cache/shard-coverage
 
-.PHONY: quality test docs preflight inventory-generate inventory source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
+.PHONY: quality test test-plan test-shard test-coverage docs preflight inventory-generate inventory source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check src tools tests
@@ -25,6 +31,21 @@ quality:
 
 test:
 	nice -n 10 $(PYTHON) -m pytest -n $(TEST_WORKERS) --dist=worksteal --basetemp=.tool-cache/tests --cov=tools --cov=evidence_manifest_toolkit --cov-branch --cov-fail-under=100 --cov-report=term-missing tests
+
+test-plan:
+	$(PYTHON) tools/ci_test_shards.py plan --count $(TEST_SHARDS) --timings $(SHARD_TIMINGS) --output $(SHARD_PLAN)
+	$(PYTHON) tools/ci_test_shards.py verify-matrix --workflow .github/workflows/pre-commit.yml --job test-shard --count $(TEST_SHARDS)
+
+test-shard:
+	test -n "$(SHARD)"
+	$(PYTHON) tools/ci_test_shards.py verify --plan $(SHARD_PLAN) --count $(TEST_SHARDS)
+	mkdir -p $(SHARD_COVERAGE) $(SHARD_REPORTS)
+	COVERAGE_FILE=$(CURDIR)/$(SHARD_COVERAGE)/data.shard-$(SHARD) EMT_SHARD_REPORT=$(CURDIR)/$(SHARD_REPORTS)/shard-$(SHARD).json nice -n 10 $(PYTHON) -m pytest -p ci_shard_timings -n $(TEST_WORKERS) --dist=worksteal --basetemp=.tool-cache/tests --cov=tools --cov=evidence_manifest_toolkit --cov-branch --cov-report= $$(cat $(SHARD_PLAN)/shard-$(SHARD).txt)
+
+test-coverage:
+	$(PYTHON) tools/ci_test_shards.py record --plan $(SHARD_PLAN) --reports $(SHARD_REPORTS) --count $(TEST_SHARDS) --previous $(SHARD_PLAN)/timings-used.json --output $(SHARD_TIMINGS)
+	COVERAGE_FILE=$(CURDIR)/.tool-cache/coverage/data $(PYTHON) -m coverage combine --keep $(SHARD_COVERAGE)
+	COVERAGE_FILE=$(CURDIR)/.tool-cache/coverage/data $(PYTHON) -m coverage report --fail-under=100
 
 docs:
 	$(PYTHON) tools/check_documentation.py --root . --json
