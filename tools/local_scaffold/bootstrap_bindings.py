@@ -15,7 +15,7 @@ MAX_ARTIFACT_BYTES: Final = 20_000_000
 
 SOURCE_PINS: Final = {
     "requirements-dev.in": "4befc8e16f07989488cad8cfd56c2a34122563c45bfb5a72d69a5eec2880c692",
-    "requirements-dev.txt": "87b4805b45eeb78dd61745f7dabd39759c5e3f474c10a7acfd109051f42f05f5",
+    "requirements-dev.txt": "de9f7ca912bd05b77ae99a29385981ab73318c84fbf92b52002e3f34b30e8105",
     "requirements-runtime.txt": "77447e22a0ed70905472e26ee12dd3eb0af4e7f447deff5faa7e550353c66845",
-    "dependency-provenance.json": "9ab2cc6dab04fa6f3627bbdc1f6711eeb507e973da5445dab424e7e53fb8ab45",
+    "dependency-provenance.json": "d7bd9ffc433b2ca78c4319ae035c1b04fbc42dd17f0dd4884fad468c7c28bd26",
 }

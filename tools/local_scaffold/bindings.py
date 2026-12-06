@@ -39,10 +39,10 @@ SCHEMA_SHA256: Final = "038175bda8e8dba802d3d3def54d891aee48dd070cce24c8523fc806
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "9ab2cc6dab04fa6f3627bbdc1f6711eeb507e973da5445dab424e7e53fb8ab45"
+PROVENANCE_SHA256: Final = "d7bd9ffc433b2ca78c4319ae035c1b04fbc42dd17f0dd4884fad468c7c28bd26"
 
 
-LOCK_SHA256: Final = "87b4805b45eeb78dd61745f7dabd39759c5e3f474c10a7acfd109051f42f05f5"
+LOCK_SHA256: Final = "de9f7ca912bd05b77ae99a29385981ab73318c84fbf92b52002e3f34b30e8105"
 
 
 EXPECTED_GRAPH: Final = {
@@ -65,7 +65,7 @@ EXPECTED_GRAPH: Final = {
     "defusedxml": "0.7.1",
     "distlib": "0.4.3",
     "execnet": "2.1.2",
-    "filelock": "4.2.9",
+    "filelock": "4.3.0",
     "fqdn": "1.6.0",
     "ghp-import": "2.1.0",
     "griffelib": "2.3.0",

@@ -14,6 +14,16 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
 
+The development lock moves filelock from 4.2.9 to 4.3.0, the release
+that fixes the open filelock security advisories Dependabot reports
+(medium and low; filelock is a development tool dependency). Only
+filelock moves. The record is the one SPIKE-LOG's provenance generator
+derives from the same wheel, and the 4.2.9 records of both receipts were
+identical: `official_metadata_sha256` binds the raw PyPI response for
+filelock 4.3.0, which SPIKE-LOG retains byte for byte in
+`vendor/provenance-inputs/registry/filelock.json`. The lock, receipt and
+installed-graph bindings follow.
+
 The hosted suite now runs in ten duration-balanced shards instead of one
 job that outgrew its 20-minute bound. A plan job assigns every test module to
 exactly one shard, longest first by the durations recorded on main, and checks
