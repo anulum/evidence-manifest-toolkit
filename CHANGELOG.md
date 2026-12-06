@@ -14,6 +14,10 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
 
+The archive metadata titles the record "SC NEUROMORPHIC COMPUTING
+SYSTEMS Evidence Manifest Toolkit", so it names the group the repository
+belongs to; only the title changes.
+
 The source provenance check no longer carries a second, unreachable skip
 of `docs/internal/` names that was excluded from coverage: the
 owned-tree walk never enters that directory and reports it when it is
