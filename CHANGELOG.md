@@ -14,6 +14,12 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
 
+The source provenance check no longer carries a second, unreachable skip
+of `docs/internal/` names that was excluded from coverage: the
+owned-tree walk never enters that directory and reports it when it is
+not one, and the existing test of private documentation covers that
+exclusion. No exclusion marker remains in the repository.
+
 The development lock moves filelock from 4.2.9 to 4.3.0, the release
 that fixes the open filelock security advisories Dependabot reports
 (medium and low; filelock is a development tool dependency). Only
