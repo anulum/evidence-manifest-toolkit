@@ -170,7 +170,10 @@ It has no domain verdict.
 
 - **Added:** section 5, the operation `admit_detached_assertion`, and the schemas `signed_statement.v2`,
   `assertion_policy.v1`, `assertion_grant.v1` and `admission_receipt.v1`.
-- **Unchanged:** sections 1 to 4 and every version 1 and version 2 artefact.
+- **Unchanged:** sections 1 to 4 and every version 1 and version 2 artefact, except one release check of the
+  version 2 contract test (erratum R1). That check required the live package version to be `0.0.0.dev1`, which no
+  later release can satisfy; it now checks the historical statement, and restoring the frozen line gives back the
+  frozen bytes.
 
 **Releases.** Package `0.0.0.dev2` implements version 3; `0.0.0.dev1` implements version 2, and `0.0.0.dev0` version 1.
 

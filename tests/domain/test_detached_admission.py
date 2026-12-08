@@ -218,15 +218,16 @@ def _receipt(
     key: Any = COUNTER,
     key_id: str = COUNTER_ID,
     trusted_time: str = "2026-12-02T09:00:00Z",
+    descending: bool = False,
 ) -> bytes:
-    """Return a countersigned admission receipt binding the given rows."""
+    """Return a countersigned admission receipt binding the given rows, sorted unless asked otherwise."""
     body = {
         "schema_id": "evidence_manifest_toolkit.admission_receipt.v1",
         "assertion_digest": _sha(envelope),
         "key_id": PLANNER_ID,
         "principal": principal,
         "policy_digest": _sha(rfc8785.dumps(policy)),
-        "eligible_row_digests": sorted(_row_digest(r) for r in rows),
+        "eligible_row_digests": sorted((_row_digest(r) for r in rows), reverse=descending),
         "countersigner": countersigner,
         "countersigner_key_id": key_id,
         "trusted_time": trusted_time,
@@ -631,6 +632,18 @@ def _policy_defect(change: str) -> dict[str, Any]:
         "countersigner key": lambda: policy["countersigners"][0].update(
             key_id="ed25519:" + "0" * 64
         ),
+        "extra policy member": lambda: policy.update(extra_policy_field="x"),
+        "extra profile member": lambda: policy["profiles"][0].update(extra_profile_field="x"),
+        "extra row member": lambda: row.update(unknown_restriction="staging-only"),
+        "missing row member": lambda: row.pop("role"),
+        "extra countersigner member": lambda: policy["countersigners"][0].update(extra_cs="x"),
+        "relative kind pointer": lambda: policy["profiles"][0].update(kind_pointer="kind"),
+        "relative principal pointer": lambda: policy["profiles"][0].update(
+            principal_pointer="issuer_id"
+        ),
+        "relative pointer on an unused profile": lambda: policy["profiles"].append(
+            dict(policy["profiles"][0], schema_id="example.unused.v1", kind_pointer="relative")
+        ),
     }
     defects[change]()
     return policy
@@ -656,6 +669,14 @@ def _policy_defect(change: str) -> dict[str, Any]:
         "empty window",
         "countersigners",
         "countersigner key",
+        "extra policy member",
+        "extra profile member",
+        "extra row member",
+        "missing row member",
+        "extra countersigner member",
+        "relative kind pointer",
+        "relative principal pointer",
+        "relative pointer on an unused profile",
     ],
 )
 def test_each_policy_defect_refuses_policy_invalid(change: str) -> None:
@@ -730,9 +751,12 @@ def test_a_scope_that_is_not_an_object_refuses_invalid_signature() -> None:
     _refused(_admit(envelope, CONTENT, _policy([ROW_A])), "invalid_signature")
 
 
-@pytest.mark.parametrize("pointer", ["kind", "/issuers"])
+@pytest.mark.parametrize("pointer", ["/issuers"])
 def test_an_extractor_that_yields_no_kind_string_refuses_kind_unresolved(pointer: str) -> None:
-    """An extractor pointer that is not absolute, or that reaches a value other than a string, refuses."""
+    """An absolute extractor pointer that reaches a value other than a string refuses at stage 2.
+
+    A pointer that is not absolute is a policy defect and refuses at stage 0 instead.
+    """
     content = rfc8785.dumps(
         {"kind": "proposal", "issuers": ["planner-1"], "issuer_id": "planner-1"}
     )
@@ -950,3 +974,55 @@ def test_without_the_signature_provider_admission_imports_and_refuses_by_configu
             "A conforming local verifier for the required signature profile is unavailable.",
         ],
     }
+
+
+def test_an_empty_claim_list_refuses_invalid_signature() -> None:
+    """A signed statement with no claims is outside the version 2 statement schema and refuses at stage 3."""
+    decision = _admit(_envelope(_statement(CONTENT, claim_ids=[])), CONTENT, _policy([ROW_A]))
+    _refused(decision, "invalid_signature")
+    assert decision.pointer == "/statement/claim_ids"
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("signer_key_id", "not-an-ed25519-id"),
+        ("signer_key_id", "ed25519:" + "A" * 64),
+        ("scope_digest", "sha256:not-hex"),
+    ],
+)
+def test_a_malformed_statement_identifier_refuses_invalid_signature_before_unknown_key(
+    field: str, value: str
+) -> None:
+    """A malformed key identifier or digest is a stage 3 refusal, never a stage 4 unknown key."""
+    decision = _admit(_envelope(_statement(CONTENT, **{field: value})), CONTENT, _policy([ROW_A]))
+    _refused(decision, "invalid_signature")
+    assert decision.pointer == f"/statement/{field}"
+
+
+def test_a_receipt_whose_rows_are_not_sorted_refuses() -> None:
+    """A receipt binds the sorted set of eligible row digests; the same rows in another order refuse."""
+    row_b = _row("row-b", valid_until="2026-12-30T00:00:00Z")
+    envelope, policy = _envelope(_statement(CONTENT)), _policy([ROW_A, row_b])
+    assert _row_digest(ROW_A) != _row_digest(row_b)
+    sorted_receipt = _receipt(envelope, policy, [ROW_A, row_b])
+    assert (
+        _admit(envelope, CONTENT, policy, mode="historical", receipt=sorted_receipt).outcome
+        == "admitted"
+    )
+    unsorted = _receipt(envelope, policy, [ROW_A, row_b], descending=True)
+    _refused(
+        _admit(envelope, CONTENT, policy, mode="historical", receipt=unsorted),
+        "trusted_time_unavailable",
+    )
+
+
+def test_a_signature_failure_names_the_version_two_message() -> None:
+    """The stage 3 detail names the version 2 message that the signature covers."""
+    statement = _statement(CONTENT)
+    signed = json.loads(_envelope(statement))
+    signed["statement"]["claim_ids"] = ["claim-2"]
+    signed["statement"]["scope_digest"] = _statement(CONTENT, claim_ids=["claim-2"])["scope_digest"]
+    decision = _admit(rfc8785.dumps(signed), CONTENT, _policy([ROW_A]))
+    _refused(decision, "invalid_signature")
+    assert decision.detail == "Signature does not verify over the version 2 message."

@@ -16,6 +16,7 @@ rows remain every one is named, sorted by digest. Role names are opaque; the dom
 """
 
 import hashlib
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal, cast
@@ -38,6 +39,37 @@ KNOWN_CLASSES = ("software", "delegated", "unsigned")
 PURPOSES = ("evidence", "deployment", "human_review")
 _STATEMENT_PREFIX = b"GOTM-EMT-SIGNED-STATEMENT-V2\n"
 _RECEIPT_PREFIX = b"GOTM-EMT-ADMISSION-RECEIPT-V1\n"
+_KEY_ID = re.compile(r"ed25519:[0-9a-f]{64}")
+_DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+_POLICY_MEMBERS = frozenset(
+    (
+        "schema_id",
+        "trust_class",
+        "keys",
+        "profiles",
+        "grants",
+        "revoked_keys",
+        "revoked_rows",
+        "countersigners",
+    )
+)
+_PROFILE_MEMBERS = frozenset(
+    ("schema_id", "kind_pointer", "principal_pointer", "axes", "required_axes")
+)
+_ROW_MEMBERS = frozenset(
+    (
+        "row_id",
+        "principal",
+        "key_id",
+        "role",
+        "kinds",
+        "purposes",
+        "scope",
+        "valid_from",
+        "valid_until",
+    )
+)
+_COUNTERSIGNER_MEMBERS = frozenset(("principal", "key_id", "valid_from", "valid_until"))
 _STATEMENT_FIELDS = (
     "schema_id",
     "profile_id",
@@ -252,6 +284,14 @@ def _mapping(value: JsonValue, code: str, pointer: str) -> dict[str, JsonValue]:
     return value
 
 
+def _members(
+    value: dict[str, JsonValue], expected: frozenset[str], code: str, pointer: str
+) -> None:
+    """Refuse an object whose members are not exactly the schema's members."""
+    if set(value) != expected:
+        raise _Refusal(code, pointer, "Members are not exactly the schema's members.")
+
+
 def _string_map(value: JsonValue, code: str, pointer: str) -> dict[str, str]:
     """Return an object whose values are all non-empty strings, or refuse."""
     return {k: _text(v, code, f"{pointer}/{k}") for k, v in _mapping(value, code, pointer).items()}
@@ -296,6 +336,7 @@ def _select_policy(
         raise _Refusal(code, "/schema_id", "Not an assertion policy.")
     if policy.get("trust_class") not in KNOWN_CLASSES:
         raise _Refusal(code, "/trust_class", "Unknown trust class.")
+    _members(policy, _POLICY_MEMBERS, code, "")
     keys = _string_map(policy.get("keys"), code, "/keys")
     verifier = initialize_verifier()
     for identity, encoded in keys.items():
@@ -310,8 +351,13 @@ def _select_policy(
         raise _Refusal(code, "/profiles", "Expected a list.")
     for index, item in enumerate(profiles):
         profile = _mapping(item, code, f"/profiles/{index}")
-        for field in ("schema_id", "kind_pointer", "principal_pointer"):
-            _text(profile.get(field), code, f"/profiles/{index}/{field}")
+        _members(profile, _PROFILE_MEMBERS, code, f"/profiles/{index}")
+        _text(profile.get("schema_id"), code, f"/profiles/{index}/schema_id")
+        for field in ("kind_pointer", "principal_pointer"):
+            if not _text(profile.get(field), code, f"/profiles/{index}/{field}").startswith("/"):
+                raise _Refusal(
+                    code, f"/profiles/{index}/{field}", "Extractor pointer is not absolute."
+                )
         axes = _texts(profile.get("axes"), code, f"/profiles/{index}/axes")
         if not set(
             _texts(profile.get("required_axes"), code, f"/profiles/{index}/required_axes")
@@ -326,6 +372,7 @@ def _select_policy(
     for index, item in enumerate(grants):
         pointer = f"/grants/{index}"
         row = _mapping(item, code, pointer)
+        _members(row, _ROW_MEMBERS, code, pointer)
         row_id = _text(row.get("row_id"), code, f"{pointer}/row_id")
         if row_id in seen:
             raise _Refusal(code, f"{pointer}/row_id", "Duplicate row identity.")
@@ -352,6 +399,7 @@ def _select_policy(
         raise _Refusal(code, "/countersigners", "Expected a list.")
     for index, item in enumerate(countersigners):
         entry = _mapping(item, code, f"/countersigners/{index}")
+        _members(entry, _COUNTERSIGNER_MEMBERS, code, f"/countersigners/{index}")
         _text(entry.get("principal"), code, f"/countersigners/{index}/principal")
         if _text(entry.get("key_id"), code, f"/countersigners/{index}/key_id") not in keys:
             raise _Refusal(
@@ -398,10 +446,18 @@ def _check_statement(statement: dict[str, JsonValue]) -> None:
             raise _Refusal(code, f"/statement/{field}", "Fixed statement field has another value.")
     if statement["purpose"] not in PURPOSES:
         raise _Refusal(code, "/statement/purpose", "Unknown purpose.")
-    _texts(statement["claim_ids"], code, "/statement/claim_ids")
+    if not _texts(statement["claim_ids"], code, "/statement/claim_ids"):
+        raise _Refusal(code, "/statement/claim_ids", "A statement names at least one claim.")
     _string_map(statement["assertion_scope"], code, "/statement/assertion_scope")
     for field in ("content_schema_id", "content_digest", "signer_key_id", "assertion_kind"):
         _text(statement[field], code, f"/statement/{field}")
+    for field, form in (
+        ("signer_key_id", _KEY_ID),
+        ("content_digest", _DIGEST),
+        ("scope_digest", _DIGEST),
+    ):
+        if not isinstance(statement[field], str) or not form.fullmatch(cast(str, statement[field])):
+            raise _Refusal(code, f"/statement/{field}", "Identifier is not in its schema form.")
     _utc(statement["claimed_signed_at"], code, "/statement/claimed_signed_at")
     if statement["scope_digest"] != scope_digest_v2(statement):
         raise _Refusal(
@@ -608,7 +664,7 @@ def _decide(
         raise _Refusal(
             "invalid_signature",
             "/signature",
-            "Signature does not verify over the version 3 message.",
+            "Signature does not verify over the version 2 message.",
         )
     rows = [cast(Row, row) for row in cast(list[JsonValue], policy["grants"])]
     rows = _keep(
@@ -703,7 +759,7 @@ def _decide(
         counts,
     )
     eligible = tuple(sorted(row_digest(row) for row in rows))
-    if bound is not None and tuple(sorted(bound)) != eligible:
+    if bound is not None and tuple(bound) != eligible:
         raise _Refusal(
             "trusted_time_unavailable",
             "/receipt/eligible_row_digests",

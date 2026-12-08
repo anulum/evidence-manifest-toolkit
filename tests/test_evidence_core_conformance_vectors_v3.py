@@ -24,7 +24,7 @@ from evidence_manifest_toolkit import AdmissionExpectation, Limits, admit_detach
 from tests.conftest import SOURCE
 
 PACK = SOURCE / "conformance" / "evidence-core" / "v3" / "vectors.json"
-PACK_SHA256 = "5d2d851443bb3aa2277b5d86b0f71ba3d6ce83a5a6bec66d4739d117bf81ab66"
+PACK_SHA256 = "2a3fe243f1a914e93273ed34259aac3d0305186415716c49cd0cf24a370ffdd1"
 LIMITS = Limits(
     max_json_bytes=2_000_000,
     max_blob_bytes=2_000_000,

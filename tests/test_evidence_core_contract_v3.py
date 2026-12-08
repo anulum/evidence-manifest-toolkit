@@ -347,6 +347,22 @@ def test_the_version_two_contract_test_differs_from_its_frozen_bytes_only_in_its
     assert hashlib.sha256(restored.encode("utf-8")).hexdigest() == V2_CONTRACT_TEST_AT_FREEZE
 
 
+def test_the_page_and_the_changelog_name_the_one_version_two_erratum() -> None:
+    """Neither public text claims that every version 2 artefact kept its bytes; both name erratum R1.
+
+    Notes
+    -----
+    The version 2 contract test changed in exactly one release check. A statement that all version 2 artefacts are
+    unchanged would contradict the repository, so the page and the changelog state that one exception.
+    """
+    exception = "except one release check of the version 2 contract test (erratum R1)"
+    page = " ".join(page_text().split())
+    changelog = " ".join((SOURCE / "CHANGELOG.md").read_text(encoding="utf-8").split())
+    assert exception in page and exception in changelog
+    assert "every version 1 and version 2 artefact." not in page
+    assert "contract tests keep their recorded bytes." not in changelog
+
+
 def test_the_page_states_what_changed_and_which_release_implements_it() -> None:
     """The page names the change from version 2 and the release that implements version 3.
 
