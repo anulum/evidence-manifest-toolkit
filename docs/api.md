@@ -19,6 +19,7 @@ The source module is `evidence_manifest_toolkit`. Its runtime is under developme
 | `diff` | `left_json`, `right_json`, keyword `limits`, optional ordered `left_envelopes` and `right_envelopes` | `Difference` with content identities, changed pointers and receipt identities. |
 | `seal` | `content_json`, keywords `schema_id`, `registry`, `resolver`, `limits`, optional `signing`, `signer`, `trust` | `SealResult` with canonical content, its reference and an optional detached envelope. |
 | `verify` | `content_json`, keywords `schema_id`, `envelopes`, `registry`, `resolver`, `limits`, `policy`, `trust` | Complete fifteen-field `VerificationReport`. |
+| `admit_detached_assertion` | `envelope_json`, `content_json`, keywords `policy_json`, `policy_digest`, `trust_class`, `expected` (`AdmissionExpectation`), `mode`, `clock_time`, `receipt_json`, `limits` | `AdmissionDecision`: admitted with every complete grant row named, or refused with the code of the first stage that leaves no row. It carries no domain verdict; see [evidence core contract, version 3](contracts/evidence-core-v3.md). |
 
 All six limit fields are explicit positive integers: `max_json_bytes`, `max_blob_bytes`, `max_total_reference_bytes`, `max_reference_count`, `max_graph_depth` and `max_json_depth`. `Limits.validate()` checks the declaration; operations independently check it before acquisition. Construction supplies no defaults or unlimited mode.
 

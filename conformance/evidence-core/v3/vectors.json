@@ -1,0 +1,814 @@
+{
+ "cases": [
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": null,
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [
+    "sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5"
+   ],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "admit",
+   "id": "admit-one-row",
+   "mode": "current",
+   "outcome": "admitted",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": null,
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [
+    "sha256:9a93004e7c6a7ba5bb69d9d6a2effd4604eab26dfda358068ba251eaed835da3",
+    "sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5"
+   ],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "admit",
+   "id": "admit-two-renewals",
+   "mode": "current",
+   "outcome": "admitted",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"},{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-b\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-02T00:00:00Z\",\"valid_until\":\"2027-01-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:e8f8fad814bdaf840e1c653a5d3978ba05931ceca5ecb214ccd5a44d2ce635a0",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": null,
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [
+    "sha256:9a93004e7c6a7ba5bb69d9d6a2effd4604eab26dfda358068ba251eaed835da3",
+    "sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5"
+   ],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "admit",
+   "id": "admit-two-renewals-reversed",
+   "mode": "current",
+   "outcome": "admitted",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-b\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-02T00:00:00Z\",\"valid_until\":\"2027-01-31T00:00:00Z\"},{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:d7b2264d41a2f9b2b85a615d942d11694455cd77efdda6d531f07469138f0b44",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": null,
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [
+    "sha256:17d80cafc351100db9fcebea2313e09ff4312fc18987342075ee99051af8daf7"
+   ],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "admit",
+   "id": "admit-renewal-beside-revoked-row",
+   "mode": "current",
+   "outcome": "admitted",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"},{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-b\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[\"row-a\"],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:477b73121022e11ba2dab371d92eec87a1cc1f511eab810cc9bcb8a56cc09802",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-01T00:00:00Z",
+   "code": null,
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [
+    "sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5"
+   ],
+   "envelope": "{\"signature\":\"WD3BThWCypvhVabdo3d88vVBJbHiggce720OnnK-a4QtWxIBAsmWLxqfxq_oPi2FS6hsIUHcu4BO82TayzBWAg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-15T00:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "boundary",
+   "id": "admit-at-valid-from",
+   "mode": "current",
+   "outcome": "admitted",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-11-30T23:59:59.999999999Z",
+   "code": "outside_validity",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"WD3BThWCypvhVabdo3d88vVBJbHiggce720OnnK-a4QtWxIBAsmWLxqfxq_oPi2FS6hsIUHcu4BO82TayzBWAg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-15T00:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "boundary",
+   "id": "refuse-one-ns-before-valid-from",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-31T00:00:00Z",
+   "code": "outside_validity",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"WD3BThWCypvhVabdo3d88vVBJbHiggce720OnnK-a4QtWxIBAsmWLxqfxq_oPi2FS6hsIUHcu4BO82TayzBWAg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-15T00:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "boundary",
+   "id": "refuse-at-valid-until",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "policy_missing",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-0",
+   "id": "refuse-policy-missing",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": null,
+   "policy_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "policy_invalid",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-0",
+   "id": "refuse-policy-other-snapshot",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:5b87445e5614a430fa9970eb56070aead212030c18042d51338530cf87e43835",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "policy_invalid",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-0",
+   "id": "refuse-duplicate-row-identity",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"},{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"other\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:97c30f6112f3b18d1711be4c1d09c2c1341a4643dd1f12fd198eca0baf44263d",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "unsupported_trust_class",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-1",
+   "id": "refuse-delegated-class",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "delegated"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "wrong_trust_class",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-1",
+   "id": "refuse-policy-of-another-class",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"delegated\"}",
+   "policy_digest": "sha256:cca9d590d70adde0da4592bc7d3d0e3007a2bdf0ac70ba6166efd6e12292feda",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "kind_unresolved",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"authority\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"j4Oeq6BP6AGx01w6KBdCp4QrIodzJlkK81VuhXC1cNfI-4Ls4SUUZGHKlXVLAFsmfk02PkCwimoXNgQaIbhuCw\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"60\",\"content_digest\":\"sha256:3905fb5b104e02931cf452ddd0c7b5d3dc511bfb958c3ccfe73e10d1bb338599\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:5e78d535b53295a2ec6aa796d51f93bbb56a97b934f9ff601699672ba7fa9225\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-2",
+   "id": "refuse-signed-kind-not-content-kind",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "scope_axis_unknown",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"4yLzxAmPp4I0whyuDb1aSUOMfzpkoKAuWg8aZuXaNBmU50zCMvsCSarA3GxAGwlt_DH7-MuG6qLwC2IQNkF_DA\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\",\"site\":\"lab-2\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:3bb04c025af903482214e0e7a9b73dc4065ce7c93eb4e9b5cc76c3df5b39ab40\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-2",
+   "id": "refuse-unknown-axis",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "scope_axis_missing",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"I-y1pXlr8LyxmKgiKOYXNOyh1hizYLfmMTSHfQePP3uNdABnh7QflXWZ7qcie3--g86YIUtEZ2U3eBFK8LK4Aw\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:2279374a9a411d971138809f0c8f5d0a4dcbe10134f2c275355d7105b253aba8\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-2",
+   "id": "refuse-missing-axis",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "invalid_signature",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"KTha3ATkuP1S3pam1WMTi6YXKNdMc5_YhjiMhQAx6Rmcm1bxlwhdGS8ORElVEnBRr_3Tslauihdib7zm2SugAw\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-3",
+   "id": "refuse-version-one-message",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "unknown_key",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"P-pAq2QL0keafOVPvLvIrykfIEWigAvzIjRYzRTk3nitE9nucKleDPynbtUaW_tznoBCwKXxs71-g9AjPKJBDg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-4",
+   "id": "refuse-unknown-key",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "revoked_key",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-5",
+   "id": "refuse-revoked-key",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:8405c3c007dd2b21028e4b3189cdc5321942f3e6c5002fe4859b8a5d0b0fcbe5",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "revoked_row",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-5",
+   "id": "refuse-revoked-row",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[\"row-a\"],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:e7511a2131bb95ac35368995d679dfbfd21b4eb32320821f2b796f28ee941c49",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "principal_mismatch",
+   "content": "{\"issuer_id\":\"planner-2\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"UOXo6l7_sayn88ZxgZitE7fQCCpnMr70-wTQMUpG9IYtEv1xiJHJYCFnZiPt0RwFf800G88hI8ZwdAKwBqjmCQ\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:1db6b9933fe39dba49058fe47e579e5c0e36dfa8dcff1dae8b24f0ed3c54d3de\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8aa25b7aea0df29d63f0e51ea37310e5de2a14cbe3fa1604d93f99ab4c0f4c8f\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-6",
+   "id": "refuse-principal-substitution",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "role_kind_mismatch",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"stale\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"6bepaqfDhc33lCeiMnDonRTj24fTaD48Ef6_Q8NqZJ_S08XufianFrc4AbPXRIHll2YCGoCCYT4IyfC88BwkBQ\",\"statement\":{\"assertion_kind\":\"stale\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"56\",\"content_digest\":\"sha256:6264e075e840553d85bade3abc686a07de3f08db40bf85ec008782510aad07c7\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:6501474fe91b919ef2c9f8133a424d78f8ef13c270aa943bc93d6cbb4e3d9868\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "stale",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-7",
+   "id": "refuse-other-kind-same-schema",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "role_kind_mismatch",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-7",
+   "id": "refuse-role-substitution",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"bench\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:3f3b4002459e9eeb66f5532b471aa141439f38b3e4c77fda161908ea8b39eb5b",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "purpose_mismatch",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"lTXDbtyWaFZHZ_nEwk0EHpmhiIItKFf4GlIXYluRgIoYJ1bhG2WjD9prNtklZnw0OCXI-UBcZBusKIgv0gBkAQ\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"deployment\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-8",
+   "id": "refuse-purpose",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "scope_mismatch",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-9",
+   "id": "refuse-scope-not-granted",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-B\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:009a1cbcc55656a820678e74e0cc21d4dfe6a64fcf926edc148ebebb6bd33d3f",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "scope_mismatch",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-9",
+   "id": "refuse-partial-rows-never-combine",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-l\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-B\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"},{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-r\",\"scope\":{\"calibration_snapshot\":\"snap-9\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:162ee3959db06bea194e46c975e39a40c00ce845720cdfde2b5a10a85abfb207",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": null,
+   "code": "trusted_time_unavailable",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "stage-10",
+   "id": "refuse-no-clock",
+   "mode": "current",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": null,
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": null,
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [
+    "sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5"
+   ],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "receipt",
+   "id": "admit-historical-receipt",
+   "mode": "historical",
+   "outcome": "admitted",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": "{\"receipt\":{\"assertion_digest\":\"sha256:c16cc21bb1a3a03728dec6edee344eaef11c5f300d43efc7818afb2267e89fb8\",\"countersigner\":\"admission-desk\",\"countersigner_key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"eligible_row_digests\":[\"sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5\"],\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"policy_digest\":\"sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45\",\"principal\":\"planner-1\",\"schema_id\":\"evidence_manifest_toolkit.admission_receipt.v1\",\"trusted_time\":\"2026-12-02T09:00:00Z\"},\"signature\":\"UP0eJWM5n-nTpH-7peauTgNxgIAc8GQBFhosxa_5UL4ovgZP5kpE7cg378YKw-rSgtUOM__sPv6Yz7lGErrQAQ\"}",
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "trusted_time_unavailable",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "receipt",
+   "id": "refuse-receipt-replayed-on-other-snapshot",
+   "mode": "historical",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"},{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-b\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:b9d9546240fb2eaa2d82f803c4be7b54661982d1bc6557ef5a20930f56dffa70",
+   "receipt": "{\"receipt\":{\"assertion_digest\":\"sha256:c16cc21bb1a3a03728dec6edee344eaef11c5f300d43efc7818afb2267e89fb8\",\"countersigner\":\"admission-desk\",\"countersigner_key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"eligible_row_digests\":[\"sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5\"],\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"policy_digest\":\"sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45\",\"principal\":\"planner-1\",\"schema_id\":\"evidence_manifest_toolkit.admission_receipt.v1\",\"trusted_time\":\"2026-12-02T09:00:00Z\"},\"signature\":\"UP0eJWM5n-nTpH-7peauTgNxgIAc8GQBFhosxa_5UL4ovgZP5kpE7cg378YKw-rSgtUOM__sPv6Yz7lGErrQAQ\"}",
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "trusted_time_unavailable",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "receipt",
+   "id": "refuse-receipt-other-row-set",
+   "mode": "historical",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": "{\"receipt\":{\"assertion_digest\":\"sha256:c16cc21bb1a3a03728dec6edee344eaef11c5f300d43efc7818afb2267e89fb8\",\"countersigner\":\"admission-desk\",\"countersigner_key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"eligible_row_digests\":[\"sha256:6afdc73f2fa0de294bc6bd0403380e3bfde5602dbafc307f20c7405285ba986c\",\"sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5\"],\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"policy_digest\":\"sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45\",\"principal\":\"planner-1\",\"schema_id\":\"evidence_manifest_toolkit.admission_receipt.v1\",\"trusted_time\":\"2026-12-02T09:00:00Z\"},\"signature\":\"tteoiRhQ5uR6EM0ZFHlct8FDM9TdTAWwyZyGgGd2tfBrXYIS6_coXuy-rVJoZw0bErGsyFy-a76Gn-6Q3ChlBg\"}",
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "trusted_time_unavailable",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "receipt",
+   "id": "refuse-receipt-forged-signature",
+   "mode": "historical",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": "{\"receipt\":{\"assertion_digest\":\"sha256:c16cc21bb1a3a03728dec6edee344eaef11c5f300d43efc7818afb2267e89fb8\",\"countersigner\":\"admission-desk\",\"countersigner_key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"eligible_row_digests\":[\"sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5\"],\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"policy_digest\":\"sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45\",\"principal\":\"planner-1\",\"schema_id\":\"evidence_manifest_toolkit.admission_receipt.v1\",\"trusted_time\":\"2026-12-02T09:00:00Z\"},\"signature\":\"Xp0mq2EOdIMrO-akcmUraONwcUtgDzAiMIEqIOP6IcbY4k6QTKrO7LWgSIj0RCm1-LNf8_qM0PK_ndTN7yOPDQ\"}",
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "receipt_recursion",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "receipt",
+   "id": "refuse-receipt-self-certifying",
+   "mode": "historical",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"},{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"principal\":\"planner-1\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:12e98557b5e6befe88dc9f835aeca511276a092952cbb7e762fabc5269404afa",
+   "receipt": "{\"receipt\":{\"assertion_digest\":\"sha256:c16cc21bb1a3a03728dec6edee344eaef11c5f300d43efc7818afb2267e89fb8\",\"countersigner\":\"planner-1\",\"countersigner_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"eligible_row_digests\":[\"sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5\"],\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"policy_digest\":\"sha256:12e98557b5e6befe88dc9f835aeca511276a092952cbb7e762fabc5269404afa\",\"principal\":\"planner-1\",\"schema_id\":\"evidence_manifest_toolkit.admission_receipt.v1\",\"trusted_time\":\"2026-12-02T09:00:00Z\"},\"signature\":\"4Ynoe642ZCLhdrkdaGmbWapAYH2M-454Qc3q7t4TCC1P6Jk3HjX-ulkt7NgpIutrzguyrSZymK89OuZKzaaqDg\"}",
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2026-12-03T12:00:00Z",
+   "code": "trusted_time_conflict",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "receipt",
+   "id": "refuse-receipt-later-than-clock",
+   "mode": "historical",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": "{\"receipt\":{\"assertion_digest\":\"sha256:c16cc21bb1a3a03728dec6edee344eaef11c5f300d43efc7818afb2267e89fb8\",\"countersigner\":\"admission-desk\",\"countersigner_key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"eligible_row_digests\":[\"sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5\"],\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"policy_digest\":\"sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45\",\"principal\":\"planner-1\",\"schema_id\":\"evidence_manifest_toolkit.admission_receipt.v1\",\"trusted_time\":\"2026-12-05T00:00:00Z\"},\"signature\":\"fRa64x-I1N7N8dBalayKb5-Ba0Yd-ChDrYOVx-YEF_X-4mDd7cuJVmXbFq7fgAaNibW6K0orzPnkR_2U0qmtBQ\"}",
+   "trust_class": "software"
+  },
+  {
+   "clock_time": "2027-01-05T00:00:00Z",
+   "code": "trusted_time_unavailable",
+   "content": "{\"issuer_id\":\"planner-1\",\"kind\":\"proposal\",\"plan\":\"plan-7\"}",
+   "eligible_row_digests": [],
+   "envelope": "{\"signature\":\"PtnAOlbX1gSVHLBZgB2ZiMFokeH4SYpWZkpaiGSpE-lEjvgqLV-HqKhU4OEV55FLL2wwDAYfBReMQXQYN3F8Dg\",\"statement\":{\"assertion_kind\":\"proposal\",\"assertion_scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"canonical_profile\":\"rfc8785-jcs-v1\",\"claim_ids\":[\"claim-1\"],\"claimed_signed_at\":\"2026-12-03T12:00:00Z\",\"content_byte_length\":\"59\",\"content_digest\":\"sha256:0ebf0f013e82ceb4ce0644f5b2dc59c83b7b8e7313410ff5105d40a6d3287794\",\"content_schema_id\":\"example.observer_record.v1\",\"digest_algorithm\":\"sha256\",\"profile_id\":\"evidence_manifest_toolkit.jcs_sha256_ed25519.v1\",\"purpose\":\"evidence\",\"schema_id\":\"evidence_manifest_toolkit.signed_statement.v2\",\"scope_digest\":\"sha256:8ee817516d78ad6463a81087428f9124853537982ecd9c70f36c463f1e4a174c\",\"signature_context\":\"group_statement\",\"signer_key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\"}}",
+   "expected": {
+    "kind": "proposal",
+    "role": "planner",
+    "schema_id": "example.observer_record.v1",
+    "scope": {
+     "calibration_snapshot": "snap-3",
+     "device_revision": "rev-A"
+    }
+   },
+   "group": "receipt",
+   "id": "refuse-countersigner-outside-clock",
+   "mode": "historical",
+   "outcome": "refused",
+   "policy": "{\"countersigners\":[{\"key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"principal\":\"admission-desk\",\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"grants\":[{\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"kinds\":[[\"example.observer_record.v1\",\"proposal\"]],\"principal\":\"planner-1\",\"purposes\":[\"evidence\"],\"role\":\"planner\",\"row_id\":\"row-a\",\"scope\":{\"calibration_snapshot\":\"snap-3\",\"device_revision\":\"rev-A\"},\"valid_from\":\"2026-12-01T00:00:00Z\",\"valid_until\":\"2026-12-31T00:00:00Z\"}],\"keys\":{\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\":\"iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w\",\"ed25519:6a3803d5f059902a1c6dafbc9ba4729212f7caac08634cc3ae76b27529f03827\":\"gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q\",\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},\"profiles\":[{\"axes\":[\"calibration_snapshot\",\"device_revision\"],\"kind_pointer\":\"/kind\",\"principal_pointer\":\"/issuer_id\",\"required_axes\":[\"calibration_snapshot\",\"device_revision\"],\"schema_id\":\"example.observer_record.v1\"}],\"revoked_keys\":[],\"revoked_rows\":[],\"schema_id\":\"evidence_manifest_toolkit.assertion_policy.v1\",\"trust_class\":\"software\"}",
+   "policy_digest": "sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45",
+   "receipt": "{\"receipt\":{\"assertion_digest\":\"sha256:c16cc21bb1a3a03728dec6edee344eaef11c5f300d43efc7818afb2267e89fb8\",\"countersigner\":\"admission-desk\",\"countersigner_key_id\":\"ed25519:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709\",\"eligible_row_digests\":[\"sha256:a24cbed837ee678d62532b0d279bf1c1cff7ce00f9e40a5601ee7914a6be2ea5\"],\"key_id\":\"ed25519:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e\",\"policy_digest\":\"sha256:1acef81c9730df43579a77ec084236a3ae725391dc8624ef238766dfc7e08d45\",\"principal\":\"planner-1\",\"schema_id\":\"evidence_manifest_toolkit.admission_receipt.v1\",\"trusted_time\":\"2026-12-02T09:00:00Z\"},\"signature\":\"UP0eJWM5n-nTpH-7peauTgNxgIAc8GQBFhosxa_5UL4ovgZP5kpE7cg378YKw-rSgtUOM__sPv6Yz7lGErrQAQ\"}",
+   "trust_class": "software"
+  }
+ ],
+ "contract": "docs/contracts/evidence-core-v3.md",
+ "operation": "admit_detached_assertion",
+ "pack": "evidence-core-conformance",
+ "version": 3
+}

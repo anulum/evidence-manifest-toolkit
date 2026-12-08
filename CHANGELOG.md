@@ -71,6 +71,29 @@ version 1 and stays the release for consumers pinned to it. A native
 launch size of `9007199254740993` is now refused at acquisition, and
 `9007199254740994` is still read exactly.
 
+Evidence-core contract version 3 adds scoped admission of detached
+assertions. A signature proves which key signed which bytes; it grants
+no authority. The new operation `admit_detached_assertion` decides
+whether a detached assertion is admitted under a policy snapshot that
+the caller selects by digest, for a role, a (schema, kind) pair and an
+exact scope that the caller states as an `AdmissionExpectation`. Its
+`AdmissionDecision` names every complete grant row that admits the
+assertion, sorted by row digest, or the code of the first of thirteen
+stages that leaves no row. Trusted time comes from the caller's
+qualified clock, or in historical mode from a countersigned admission
+receipt; it is never the claimed signing time. Version 3 admits the
+software trust class only, and delegated and unsigned callers are
+refused. Four schemas are added: `signed_statement.v2`,
+`assertion_policy.v1`, `assertion_grant.v1` and
+`admission_receipt.v1`. The page `docs/contracts/evidence-core-v3.md`
+states the rule, and conformance pack version 3
+(`conformance/evidence-core/v3/vectors.json`, 33 cases) exercises
+every refusal code and admission. Versions 1 and 2 stay frozen, and
+their pages, packs and contract tests keep their recorded bytes. The
+package root now exports 42 names and seven operations. The package
+version becomes `0.0.0.dev2`, which implements version 3;
+`0.0.0.dev1` still implements version 2.
+
 The module `evidence_manifest_toolkit.offline` also exports
 `decode_limits`, the decoder of the six operation bounds from an acquired
 configuration document, as the identical object, and the native

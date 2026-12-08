@@ -296,7 +296,12 @@ def test_the_page_states_what_changed_whom_it_affects_and_which_release_implemen
     text = page_text()
     pyproject = (SOURCE / "pyproject.toml").read_text(encoding="utf-8")
     version = re.search(r'^version = "([^"]+)"$', pyproject, re.MULTILINE)
-    assert version is not None and version.group(1) == "0.0.0.dev1"
+    assert (
+        version is not None
+        and version.group(1) != "0.0.0.dev0"
+        and "becomes `0.0.0.dev1`, which implements version 2"
+        in " ".join((SOURCE / "CHANGELOG.md").read_text(encoding="utf-8").split())
+    )
     assert "## What changed from version 1" in text
     assert "`0.0.0.dev1` implements version 2" in text
     assert "`0.0.0.dev0`" in text and "`da9e904b`" in text

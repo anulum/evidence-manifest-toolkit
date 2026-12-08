@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:evidence_manifest_toolkit.signed_statement.v2",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_id": {
+      "const": "evidence_manifest_toolkit.signed_statement.v2"
+    },
+    "profile_id": {
+      "const": "evidence_manifest_toolkit.jcs_sha256_ed25519.v1"
+    },
+    "canonical_profile": {
+      "const": "rfc8785-jcs-v1"
+    },
+    "digest_algorithm": {
+      "const": "sha256"
+    },
+    "content_schema_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "content_byte_length": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "maxLength": 256
+    },
+    "signer_key_id": {
+      "type": "string",
+      "pattern": "^ed25519:[0-9a-f]{64}$"
+    },
+    "purpose": {
+      "enum": [
+        "evidence",
+        "deployment",
+        "human_review"
+      ]
+    },
+    "signature_context": {
+      "const": "group_statement"
+    },
+    "claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "assertion_kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assertion_scope": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "scope_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "claimed_signed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    }
+  },
+  "required": [
+    "assertion_kind",
+    "assertion_scope",
+    "canonical_profile",
+    "claim_ids",
+    "claimed_signed_at",
+    "content_byte_length",
+    "content_digest",
+    "content_schema_id",
+    "digest_algorithm",
+    "profile_id",
+    "purpose",
+    "schema_id",
+    "scope_digest",
+    "signature_context",
+    "signer_key_id"
+  ]
+}

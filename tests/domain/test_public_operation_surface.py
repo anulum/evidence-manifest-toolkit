@@ -4,9 +4,9 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# EVIDENCE-MANIFEST-TOOLKIT — exported names, six operations and their explicit bounds
+# EVIDENCE-MANIFEST-TOOLKIT — exported names, seven operations and their explicit bounds
 
-"""Pin the public surface: its names, its six operations and their required bounds."""
+"""Pin the public surface: its names, its seven operations and their required bounds."""
 
 import ast
 import hashlib
@@ -33,6 +33,8 @@ from tests.domain.test_verification_report_sources import (
 
 import evidence_manifest_toolkit as toolkit
 from evidence_manifest_toolkit import (
+    AdmissionDecision,
+    AdmissionExpectation,
     BlobRef,
     ConfigurationError,
     Difference,
@@ -46,6 +48,8 @@ from evidence_manifest_toolkit import (
 _FIXTURES = Path(__file__).parent / "fixtures/evidence-command-sources"
 
 _EXPORTED = (
+    "AdmissionDecision",
+    "AdmissionExpectation",
     "BlobRef",
     "ConfigurationError",
     "DelegatedTrustContextV2",
@@ -79,6 +83,7 @@ _EXPORTED = (
     "Utc",
     "VerificationPolicy",
     "VerificationReport",
+    "admit_detached_assertion",
     "canonicalize_json",
     "diff",
     "inspect",
@@ -86,8 +91,17 @@ _EXPORTED = (
     "seal",
     "verify",
 )
-_OPERATIONS = ("canonicalize_json", "diff", "inspect", "reference_bytes", "seal", "verify")
+_OPERATIONS = (
+    "admit_detached_assertion",
+    "canonicalize_json",
+    "diff",
+    "inspect",
+    "reference_bytes",
+    "seal",
+    "verify",
+)
 _OWNERS = {
+    "admit_detached_assertion": "_detached_admission",
     "canonicalize_json": "_json",
     "diff": "_difference",
     "inspect": "_inspection",
@@ -105,6 +119,9 @@ _FIELDS = (
 )
 _VALID = Limits(1048576, 1048576, 16777216, 1024, 32, 64)
 _DOCUMENT = b'{"a":[1,2]}'
+_ADMISSION_PACK = (
+    Path(__file__).parents[2] / "conformance" / "evidence-core" / "v3" / "vectors.json"
+)
 
 
 def _sealing_arguments() -> tuple[bytes, dict[str, object], _FileResolver]:
@@ -173,13 +190,44 @@ def _verification_arguments() -> tuple[bytes, dict[str, object], _FileResolver]:
     return _bytes(inputs["content_json"]), keywords, resolver
 
 
+def _admission_arguments() -> tuple[bytes, bytes, dict[str, object]]:
+    """Return the arguments of the version 3 pack's first admitting case, except the bounds.
+
+    Returns
+    -------
+    tuple
+        Envelope bytes, content bytes and every keyword argument except the bounds.
+    """
+    (case,) = [
+        _object(member)
+        for member in _array(_object(json.loads(_ADMISSION_PACK.read_bytes()))["cases"])
+        if _object(member)["id"] == "admit-one-row"
+    ]
+    expected = _object(case["expected"])
+    keywords: dict[str, object] = {
+        "policy_json": _text(case["policy"]).encode("utf-8"),
+        "policy_digest": _text(case["policy_digest"]),
+        "trust_class": _text(case["trust_class"]),
+        "expected": AdmissionExpectation(
+            _text(expected["role"]),
+            _text(expected["schema_id"]),
+            _text(expected["kind"]),
+            {key: _text(value) for key, value in _object(expected["scope"]).items()},
+        ),
+        "mode": _text(case["mode"]),
+        "clock_time": _text(case["clock_time"]),
+        "receipt_json": None,
+    }
+    return _text(case["envelope"]).encode("utf-8"), _text(case["content"]).encode("utf-8"), keywords
+
+
 def _call(operation: str) -> tuple[Callable[..., object], _FileResolver | None]:
     """Return one public operation bound to valid arguments, lacking only its bounds.
 
     Parameters
     ----------
     operation : str
-        One of the six exported operation names.
+        One of the seven exported operation names.
 
     Returns
     -------
@@ -188,6 +236,9 @@ def _call(operation: str) -> tuple[Callable[..., object], _FileResolver | None]:
         resolver whose calls it records, for the two operations that read references.
     """
     function = cast(Callable[..., object], getattr(toolkit, operation))
+    if operation == "admit_detached_assertion":
+        envelope, content, admission = _admission_arguments()
+        return lambda **bounds: function(envelope, content, **admission, **bounds), None
     if operation in ("canonicalize_json", "inspect"):
         return lambda **bounds: function(_DOCUMENT, **bounds), None
     if operation == "diff":
@@ -209,7 +260,7 @@ def _call(operation: str) -> tuple[Callable[..., object], _FileResolver | None]:
     return lambda **bounds: function(content, **keywords, **bounds), resolver
 
 
-def test_the_exported_names_are_the_pinned_thirty_nine() -> None:
+def test_the_exported_names_are_the_pinned_forty_two() -> None:
     """A name added to or removed from the package is a visible change of this list.
 
     Notes
@@ -219,7 +270,7 @@ def test_the_exported_names_are_the_pinned_thirty_nine() -> None:
     ``test_self_bound_surface`` pin.
     """
     assert tuple(toolkit.__all__) == _EXPORTED
-    assert len(set(_EXPORTED)) == 39
+    assert len(set(_EXPORTED)) == 42
     assert all(hasattr(toolkit, name) for name in _EXPORTED)
     attributes = {name: value for name, value in vars(toolkit).items() if not name.startswith("_")}
     public = {name for name, value in attributes.items() if not isinstance(value, ModuleType)}
@@ -233,8 +284,8 @@ def test_the_exported_names_are_the_pinned_thirty_nine() -> None:
     assert sorted(path.stem for path in package.glob("[!_]*.py")) == ["offline", "self_bound"]
 
 
-def test_the_operations_are_the_six_functions() -> None:
-    """Six exported names are functions; a seventh operation would change this set."""
+def test_the_operations_are_the_seven_functions() -> None:
+    """Seven exported names are functions; an eighth operation would change this set."""
     functions = {name for name in _EXPORTED if signatures.isfunction(getattr(toolkit, name))}
     assert functions == set(_OPERATIONS)
 
@@ -245,7 +296,7 @@ def test_each_operation_is_defined_once_in_the_package_and_exported_from_its_own
     Notes
     -----
     Every source file of the package is parsed; a module-level function named as one of the
-    six operations may occur in its owning module only, and the exported object is that
+    seven operations may occur in its owning module only, and the exported object is that
     function. A copy under another name is not seen by this test.
     """
     assert toolkit.__file__ is not None
@@ -268,7 +319,7 @@ def test_an_operation_has_no_default_for_its_bounds(operation: str) -> None:
     Parameters
     ----------
     operation : str
-        One of the six exported operation names.
+        One of the seven exported operation names.
     """
     parameter = signatures.signature(getattr(toolkit, operation)).parameters["limits"]
     assert parameter.kind is signatures.Parameter.KEYWORD_ONLY
@@ -290,7 +341,7 @@ def test_an_invalid_bound_is_refused_by_every_operation_before_any_read(
     Parameters
     ----------
     operation : str
-        One of the six exported operation names.
+        One of the seven exported operation names.
     field : str
         The one bound that is not a positive integer.
     invalid : int
@@ -318,7 +369,7 @@ def test_the_first_invalid_bound_in_the_fixed_order_is_the_one_named(operation: 
     Parameters
     ----------
     operation : str
-        One of the six exported operation names.
+        One of the seven exported operation names.
     """
     limits = replace(_VALID, max_json_depth=0, max_reference_count=-5)
     call, resolver = _call(operation)
@@ -335,7 +386,7 @@ def test_bounds_that_are_not_a_limits_value_are_refused_by_every_operation(opera
     Parameters
     ----------
     operation : str
-        One of the six exported operation names.
+        One of the seven exported operation names.
     """
     call, resolver = _call(operation)
     with pytest.raises(ConfigurationError) as caught:
@@ -353,6 +404,8 @@ def test_bounds_that_are_not_a_limits_value_are_refused_by_every_operation(opera
 def test_the_same_arguments_with_valid_bounds_complete_every_operation() -> None:
     """The refusals above are of the bounds alone: with valid bounds each operation completes."""
     assert _call("canonicalize_json")[0](limits=_VALID) == _DOCUMENT
+    admission = _call("admit_detached_assertion")[0](limits=_VALID)
+    assert isinstance(admission, AdmissionDecision) and admission.outcome == "admitted"
     assert asdict(cast(BlobRef, _call("reference_bytes")[0](limits=_VALID))) == {
         "digest": "sha256:" + hashlib.sha256(_DOCUMENT).hexdigest(),
         "byte_length": "11",

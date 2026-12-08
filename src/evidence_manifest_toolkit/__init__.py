@@ -8,6 +8,7 @@
 
 """Construct explicit byte identities and inspect immutable evidence declarations."""
 
+from ._detached_admission import AdmissionDecision, AdmissionExpectation, admit_detached_assertion
 from ._difference import diff
 from ._errors import (
     ConfigurationError,
@@ -41,6 +42,8 @@ from ._values import BlobRef, Digest, DigestBasis, Limits, Reason, Utc
 from ._verification import verify
 
 __all__ = [
+    "AdmissionDecision",
+    "AdmissionExpectation",
     "BlobRef",
     "ConfigurationError",
     "DelegatedTrustContextV2",
@@ -74,6 +77,7 @@ __all__ = [
     "Utc",
     "VerificationPolicy",
     "VerificationReport",
+    "admit_detached_assertion",
     "canonicalize_json",
     "diff",
     "inspect",

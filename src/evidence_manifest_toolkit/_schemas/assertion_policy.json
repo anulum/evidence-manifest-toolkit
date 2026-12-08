@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gotm:schema:evidence_manifest_toolkit.assertion_policy.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_id": {
+      "const": "evidence_manifest_toolkit.assertion_policy.v1"
+    },
+    "trust_class": {
+      "enum": [
+        "software",
+        "delegated",
+        "unsigned"
+      ]
+    },
+    "keys": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^ed25519:[0-9a-f]{64}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{43}$"
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "axes",
+          "kind_pointer",
+          "principal_pointer",
+          "required_axes",
+          "schema_id"
+        ],
+        "properties": {
+          "schema_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind_pointer": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^/"
+          },
+          "principal_pointer": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^/"
+          },
+          "axes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "required_axes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:gotm:schema:evidence_manifest_toolkit.assertion_grant.v1"
+      }
+    },
+    "revoked_keys": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "revoked_rows": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "countersigners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key_id",
+          "principal",
+          "valid_from",
+          "valid_until"
+        ],
+        "properties": {
+          "principal": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key_id": {
+            "type": "string",
+            "pattern": "^ed25519:[0-9a-f]{64}$"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "countersigners",
+    "grants",
+    "keys",
+    "profiles",
+    "revoked_keys",
+    "revoked_rows",
+    "schema_id",
+    "trust_class"
+  ]
+}
