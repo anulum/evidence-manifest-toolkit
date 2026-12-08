@@ -90,7 +90,9 @@ states the rule, and conformance pack version 3
 (`conformance/evidence-core/v3/vectors.json`, 33 cases) exercises
 every refusal code and admission. Versions 1 and 2 stay frozen, and
 their pages, packs and contract tests keep their recorded bytes. The
-package root now exports 42 names and seven operations. The package
+package root now exports 42 names and seven operations. The native
+implementation descriptor lists the new module and the four schemas
+and the new length and digest of the package root. The package
 version becomes `0.0.0.dev2`, which implements version 3;
 `0.0.0.dev1` still implements version 2.
 

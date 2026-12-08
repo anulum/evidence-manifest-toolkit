@@ -4,8 +4,8 @@
   "implementation_files": [
     {
       "filename": "__init__.py",
-      "byte_length": "2163",
-      "sha256": "40d6c2f04aac7715be0ae7c491aa11ecf0fda5e9159c53813397c4928f99e4a8"
+      "byte_length": "2347",
+      "sha256": "611e03ef37ae3311c151b2047c89fe63e73890b168a7bc158e0cafa32f9ec586"
     },
     {
       "filename": "__main__.py",
@@ -176,6 +176,11 @@
       "filename": "_declarations.py",
       "byte_length": "3590",
       "sha256": "da6946ca6219d5195a2f570c0a414b58aa233ef505cbd194fad241f6e427eef1"
+    },
+    {
+      "filename": "_detached_admission.py",
+      "byte_length": "30273",
+      "sha256": "f534b1ce6f64ddcadf0e5214ee216da048297beb0720915dda154452ac1e82f8"
     },
     {
       "filename": "_difference.py",
@@ -553,6 +558,21 @@
       "sha256": "d44c6b5624b8ecd900b7cbeaab57a801983b32ddf90c7f738fada92489118c91"
     },
     {
+      "filename": "_schemas/admission_receipt.json",
+      "byte_length": "1351",
+      "sha256": "6f3469831826c25d7762ad5c4951dbdf5d66190964c67630192fef074f74b5fc"
+    },
+    {
+      "filename": "_schemas/assertion_grant.json",
+      "byte_length": "1374",
+      "sha256": "7f21f01aeb3ee2b85ff56e785780af2a81f6f995984e4bc91d23a0fddec39ed7"
+    },
+    {
+      "filename": "_schemas/assertion_policy.json",
+      "byte_length": "3137",
+      "sha256": "e8fdfd09d660035b01e28c3dc8b93f9124d41d8285f002bc693cf65faacbdef2"
+    },
+    {
       "filename": "_schemas/group_certificate.json",
       "byte_length": "1913",
       "sha256": "0ce875c1faeec3b73a7ea6848d40f81c10c6d45d249b4fd8b7908c2c10da13db"
@@ -581,6 +601,11 @@
       "filename": "_schemas/signed_statement.json",
       "byte_length": "3485",
       "sha256": "dc9ae930246a4457d6cb8762d289fda485ec391de16a424888b9b076a989c19c"
+    },
+    {
+      "filename": "_schemas/signed_statement_v2.json",
+      "byte_length": "2030",
+      "sha256": "1a54ae6055d27124fd5e2061872962567a2c8cf9d37b34ab0cb41e9c59c8f608"
     },
     {
       "filename": "_schemas/studio_mapping.json",
