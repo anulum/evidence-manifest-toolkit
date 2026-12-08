@@ -26,6 +26,7 @@ from tests.domain.test_public_operation_surface import (
     _DOCUMENT,
     _OPERATIONS,
     _VALID,
+    _admission_arguments,
     _sealing_arguments,
     _verification_arguments,
 )
@@ -33,6 +34,7 @@ from tests.domain.test_verification_report_sources import _FileResolver
 
 import evidence_manifest_toolkit as toolkit
 from evidence_manifest_toolkit import (
+    AdmissionDecision,
     ConfigurationError,
     EmtError,
     InputRefused,
@@ -57,7 +59,7 @@ def _with_another_invalid_argument(
     Parameters
     ----------
     operation : str
-        One of the six exported operation names.
+        One of the seven exported operation names.
 
     Returns
     -------
@@ -70,6 +72,9 @@ def _with_another_invalid_argument(
         return lambda limits: function(_NOT_JSON, limits=limits), None
     if operation == "diff":
         return lambda limits: function(_NOT_JSON, _NOT_JSON, limits=limits), None
+    if operation == "admit_detached_assertion":
+        _, content, admission = _admission_arguments()
+        return lambda limits: function(_NOT_JSON, content, **admission, limits=limits), None
     if operation == "reference_bytes":
         return (
             lambda limits: function(
@@ -95,7 +100,7 @@ def test_an_invalid_bound_is_named_before_another_invalid_argument(operation: st
     Parameters
     ----------
     operation : str
-        One of the six exported operation names.
+        One of the seven exported operation names.
 
     Notes
     -----
@@ -110,8 +115,11 @@ def test_an_invalid_bound_is_named_before_another_invalid_argument(operation: st
         pointer = other.reason.pointer
         assert pointer is None or not pointer.startswith("/limits")
     else:
-        assert isinstance(result, VerificationReport)
-        assert result.common_eligibility == "refused"
+        if isinstance(result, AdmissionDecision):
+            assert result.outcome == "refused" and result.code is not None
+        else:
+            assert isinstance(result, VerificationReport)
+            assert result.common_eligibility == "refused"
     call, resolver = _with_another_invalid_argument(operation)
     with pytest.raises(ConfigurationError) as caught:
         call(replace(_VALID, max_json_bytes=0))

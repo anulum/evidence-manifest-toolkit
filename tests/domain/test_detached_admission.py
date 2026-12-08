@@ -17,6 +17,8 @@ import base64
 import copy
 import hashlib
 import json
+import os
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +27,7 @@ import rfc8785
 from Crypto.Signature import eddsa
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
+from tests.domain.test_signature_provider_sources import _without_provider
 
 from evidence_manifest_toolkit import (
     AdmissionDecision,
@@ -886,3 +889,64 @@ def test_invalid_bounds_are_refused_before_stage_zero(policy: str | None) -> Non
             limits=Limits(0, 1, 1, 1, 1, 1),
         )
     assert caught.value.reason.pointer == "/limits/max_json_bytes"
+
+
+_PROBE = """
+import json, sys
+from evidence_manifest_toolkit import AdmissionExpectation, ConfigurationError, Limits, admit_detached_assertion
+case = json.loads(open(sys.argv[1], encoding="utf-8").read())
+limits = Limits(2_000_000, 2_000_000, 16_777_216, 1024, 64, 64)
+expected = AdmissionExpectation(**case["expected"])
+common = dict(policy_digest=case["policy_digest"], trust_class=case["trust_class"], expected=expected,
+              mode=case["mode"], clock_time=case["clock_time"], receipt_json=None, limits=limits)
+missing = admit_detached_assertion(case["envelope"].encode(), case["content"].encode(), policy_json=None, **common)
+try:
+    admit_detached_assertion(case["envelope"].encode(), case["content"].encode(),
+                             policy_json=case["policy"].encode(), **common)
+    signed = "returned"
+except ConfigurationError as error:
+    signed = [error.reason.code, error.reason.detail]
+print(json.dumps({"missing": [missing.outcome, missing.code], "signed": signed}))
+"""
+
+
+def test_without_the_signature_provider_admission_imports_and_refuses_by_configuration(
+    tmp_path: Path,
+) -> None:
+    """Without pycryptodome the package imports, stage 0 still refuses, and verification is a configuration error.
+
+    The interpreter is a real environment without the provider, as the other provider-boundary tests build it; no
+    import is intercepted.
+    """
+    environment = os.environ.copy()
+    for key in ("PYTHONPATH", "MYPYPATH"):
+        environment.pop(key, None)
+    environment.update(
+        PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp_path), TMP=str(tmp_path), TEMP=str(tmp_path)
+    )
+    python = _without_provider(tmp_path / "absent-provider", environment)
+    pack = json.loads(
+        (
+            Path(__file__).resolve().parents[2] / "conformance/evidence-core/v3/vectors.json"
+        ).read_bytes()
+    )
+    (case,) = [case for case in pack["cases"] if case["id"] == "admit-one-row"]
+    case_file = tmp_path / "case.json"
+    case_file.write_text(json.dumps(case), encoding="utf-8")
+    run = subprocess.run(
+        [str(python), "-B", "-c", _PROBE, str(case_file)],
+        cwd=Path(__file__).resolve().parents[2] / "src",
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    assert json.loads(run.stdout) == {
+        "missing": ["refused", "policy_missing"],
+        "signed": [
+            "configuration_error",
+            "A conforming local verifier for the required signature profile is unavailable.",
+        ],
+    }

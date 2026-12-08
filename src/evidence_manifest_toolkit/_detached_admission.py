@@ -25,7 +25,7 @@ import rfc8785
 from ._codecs import decode_bytes
 from ._errors import EmtError
 from ._json import JsonValue, parse_document, validate_limits
-from ._native_signature import NativeVerifier
+from ._signature_provider import initialize_verifier
 from ._statements import PROFILE_ID
 from ._statements import key_id as compute_key_id
 from ._values import Limits, Utc
@@ -297,7 +297,7 @@ def _select_policy(
     if policy.get("trust_class") not in KNOWN_CLASSES:
         raise _Refusal(code, "/trust_class", "Unknown trust class.")
     keys = _string_map(policy.get("keys"), code, "/keys")
-    verifier = NativeVerifier()
+    verifier = initialize_verifier()
     for identity, encoded in keys.items():
         try:
             raw = decode_bytes(encoded)
@@ -557,7 +557,9 @@ def _receipt_time(
             "The countersigner holds no grant at the qualified clock.",
         )
     keys = cast(dict[str, str], policy["keys"])
-    if not NativeVerifier().verify(decode_bytes(keys[signer_id]), receipt_message(body), signature):
+    if not initialize_verifier().verify(
+        decode_bytes(keys[signer_id]), receipt_message(body), signature
+    ):
         raise _Refusal(code, "/signature", "Receipt signature does not verify.")
     trusted = _utc(body["trusted_time"], code, "/receipt/trusted_time")
     if clock.compare(trusted) < 0:
@@ -600,7 +602,7 @@ def _decide(
     principal = _content(statement, content_json, policy, limits)
     _check_statement(statement)
     keys = cast(dict[str, str], policy["keys"])
-    if signer in keys and not NativeVerifier().verify(
+    if signer in keys and not initialize_verifier().verify(
         decode_bytes(keys[signer]), statement_message_v2(statement), signature
     ):
         raise _Refusal(
