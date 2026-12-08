@@ -179,8 +179,8 @@
     },
     {
       "filename": "_detached_admission.py",
-      "byte_length": "32262",
-      "sha256": "1f2f723d811f2081a253e621230a81abaaed5032138781bd166250d3436497e1"
+      "byte_length": "32139",
+      "sha256": "d6b572b87e52d2b5081179ff1eb80de201b7656b02b1ebd8ad683354af16ba0c"
     },
     {
       "filename": "_difference.py",

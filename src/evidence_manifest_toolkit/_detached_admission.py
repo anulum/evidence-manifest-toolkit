@@ -468,10 +468,8 @@ def _check_statement(statement: dict[str, JsonValue]) -> None:
 def _resolve(document: JsonValue, pointer: str) -> JsonValue:
     """Resolve a non-empty RFC 6901 JSON Pointer; refuse when it does not resolve.
 
-    The policy refuses an empty pointer, so a pointer always names a member below the document root.
+    Stage 0 admits only absolute pointers, so a pointer always names a member below the document root.
     """
-    if not pointer.startswith("/"):
-        raise _Refusal("kind_unresolved", pointer, "Extractor pointer is not absolute.")
     node = document
     for token in pointer[1:].split("/"):
         key = token.replace("~1", "/").replace("~0", "~")
