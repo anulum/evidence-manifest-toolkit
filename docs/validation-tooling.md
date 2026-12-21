@@ -215,15 +215,25 @@ Prepared workflow definitions select the same interpreter and run
 job acquires the pinned artifacts itself. No first-party artifact download
 URL or hosted execution result is implied by these definitions.
 
-The hosted suite runs in ten duration-balanced shards. One plan job assigns
+The hosted suite runs in sixteen duration-balanced shards. One plan job assigns
 every test module under `tests/` to exactly one shard (`make test-plan`, which
 runs `tools/ci_test_shards.py`). It assigns the longest modules first to the
 least-loaded shard, using the module durations recorded by the last successful
-run on main; a module without a record weighs the median, and without any record
-the plan is a deterministic round robin and says so. The plan also checks that
-the workflow's shard matrix has exactly the planned count, and it warns when the
-projected longest shard exceeds ten minutes of test time. Durations order the
-assignment only; they never add, drop or select a module.
+run on main. Until the Actions cache holds such a record, the plan uses the
+committed snapshot `tools/ci_test_timings_seed.json`: the hosted durations of the
+modules that completed in the run of 2026-12-20, and for the modules that run
+did not complete, durations measured on a local host with the hosted shard
+command and four workers. A module without a record weighs the median, and
+without any record the plan is a deterministic round robin and says so. The
+plan also checks that the workflow's shard matrix has exactly the planned count,
+and it warns when the projected longest shard exceeds ten minutes of test time.
+Durations order the assignment only; they never add, drop or select a module.
+
+The whole Clock subject conditions run in eight modules,
+`tests/domain/test_clock_subject_sources.py` and its `_part_1` to `_part_7`
+companions, each taking every eighth condition from its own offset through the
+same assertion. One module of all 521 conditions took longer than a shard's
+twenty-minute limit allows.
 
 Each shard job provides the host clock sample that the whole-workflow Clock tests
 read: it installs systemd-timesyncd, sets its poll interval to 2048 seconds so no

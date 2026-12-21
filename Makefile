@@ -14,10 +14,11 @@ ENVIRONMENT_INPUT_BYTES ?= 134217728
 UV := .tool-cache/bootstrap-uv/uv
 UV_CACHE ?= .tool-cache/uv-cache
 TEST_WORKERS ?= 0
-TEST_SHARDS := 10
+TEST_SHARDS := 16
 SHARD ?=
 SHARD_PLAN := .tool-cache/shard-plan
 SHARD_TIMINGS := .tool-cache/shard-timings/timings.json
+SHARD_TIMINGS_SEED := tools/ci_test_timings_seed.json
 SHARD_REPORTS := .tool-cache/shard-reports
 SHARD_COVERAGE := .tool-cache/shard-coverage
 
@@ -33,7 +34,7 @@ test:
 	nice -n 10 $(PYTHON) -m pytest -n $(TEST_WORKERS) --dist=worksteal --basetemp=.tool-cache/tests --cov=tools --cov=evidence_manifest_toolkit --cov-branch --cov-fail-under=100 --cov-report=term-missing tests
 
 test-plan:
-	$(PYTHON) tools/ci_test_shards.py plan --count $(TEST_SHARDS) --timings $(SHARD_TIMINGS) --output $(SHARD_PLAN)
+	$(PYTHON) tools/ci_test_shards.py plan --count $(TEST_SHARDS) --timings $(if $(wildcard $(SHARD_TIMINGS)),$(SHARD_TIMINGS),$(SHARD_TIMINGS_SEED)) --output $(SHARD_PLAN)
 	$(PYTHON) tools/ci_test_shards.py verify-matrix --workflow .github/workflows/pre-commit.yml --job test-shard --count $(TEST_SHARDS)
 
 test-shard:

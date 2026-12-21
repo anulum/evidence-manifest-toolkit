@@ -557,3 +557,35 @@ def test_hosted_matrix_and_make_targets_agree_on_the_shard_count() -> None:
     assert jobs["tests"]["name"] == "Infrastructure tests"
     runs = [step.get("run") for step in jobs["tests"]["steps"]]
     assert "make test-coverage" in runs
+
+
+@pytest.mark.parametrize("recorded", [False, True])
+def test_the_plan_reads_the_committed_durations_only_without_a_record(
+    tmp_path: Path, recorded: bool
+) -> None:
+    """Select the snapshot the runner restored, or the committed one when none was restored."""
+    record = tmp_path / "timings.json"
+    if recorded:
+        _snapshot(record, {"tests/test_m0.py": 1.0})
+    command = ["make", "--no-print-directory", "-n", "test-plan", f"SHARD_TIMINGS={record}"]
+    result = subprocess.run(
+        command, cwd=SOURCE, capture_output=True, text=True, check=True, timeout=60
+    )
+    selected = record if recorded else "tools/ci_test_timings_seed.json"
+    assert f"--timings {selected} " in result.stdout
+
+
+def test_the_committed_durations_keep_every_shard_within_its_time_limit() -> None:
+    """Project each hosted shard's wall time from the committed durations and its workers."""
+    workflow = yaml.safe_load((SOURCE / ".github/workflows/pre-commit.yml").read_bytes())
+    job = workflow["jobs"]["test-shard"]
+    count = len(job["strategy"]["matrix"]["shard"])
+    (workers,) = [
+        int(step["env"]["TEST_WORKERS"])
+        for step in job["steps"]
+        if "TEST_WORKERS" in step.get("env", {})
+    ]
+    durations = shards.read_timings(SOURCE / "tools/ci_test_timings_seed.json")
+    planned = shards.partition(shards.discover(SOURCE), count, durations)
+    projected = shards.summarise(planned, durations, shards.DEFAULT_TARGET_SECONDS)
+    assert max(projected["projected_seconds"]) / workers < 60 * job["timeout-minutes"]

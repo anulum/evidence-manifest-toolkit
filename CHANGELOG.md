@@ -34,7 +34,7 @@ filelock 4.3.0, which SPIKE-LOG retains byte for byte in
 `vendor/provenance-inputs/registry/filelock.json`. The lock, receipt and
 installed-graph bindings follow.
 
-The hosted suite now runs in ten duration-balanced shards instead of one
+The hosted suite now runs in sixteen duration-balanced shards instead of one
 job that outgrew its 20-minute bound. A plan job assigns every test module to
 exactly one shard, longest first by the durations recorded on main, and checks
 the workflow matrix against the planned count; each shard records its executed
@@ -42,6 +42,20 @@ modules and their durations; the `Infrastructure tests` job requires every shard
 to have run its plan, combines the coverage data and applies the 100% threshold
 once. The workflow policy admits the new jobs and the pinned cache and artifact
 actions.
+
+No sharded run on main had completed, so the plan never had a duration record. In
+the run of 2026-12-20 nine of the ten shards passed and one exceeded its 20-minute
+bound in both attempts, because `tests/domain/test_clock_subject_sources.py`, a
+single test of all 521 whole Clock subject conditions, needs more than that alone.
+The conditions now run in eight modules, that module and `_part_1` to `_part_7`,
+each taking every eighth condition through the same assertion; a test requires the
+modules to select every condition exactly once. Without a duration record in the
+Actions cache, the plan now reads the committed snapshot
+`tools/ci_test_timings_seed.json`: the hosted durations of the 145 modules that
+completed in that run, and local measurements, with the hosted shard command and
+four workers, of the others. The suite needs about eleven hours of test time, so
+it now runs in sixteen shards; a test keeps every projected shard within the job's
+time limit.
 
 Canonical JSON identity is now injective on numeric values. A number
 spelling is admitted only when its exact decimal value equals that of

@@ -16,13 +16,15 @@ import subprocess
 import sys
 import sysconfig
 import time
+from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from fractions import Fraction
+from importlib import import_module
 from importlib.resources import files
 from pathlib import Path
-from typing import cast
+from typing import Final, cast
 
 import pytest
 from tests.domain.clock_acceptance_inputs import (
@@ -226,72 +228,80 @@ def _synchronization(directory: Path, *, exchange_after_us: int = 0) -> tuple[Bl
     return _native_source(raw, directory, "text/plain"), ((t2 - t1) + (t3 - t4)) * 500
 
 
-@pytest.mark.parametrize(
-    "condition",
-    (
-        "matching",
-        "content",
-        "context",
-        "policy",
-        "entry_order",
-        "rate",
-        "software",
-        "software_content",
-        "software_historical",
-        "software_receipt",
-        "software_receipt_ref",
-        "software_receipt_count",
-        "software_receipt_digest",
-        "software_receipt_length",
-        "software_receipt_authorizing",
-        "software_receipt_authorization",
-        "software_receipt_snapshot",
-        "software_receipt_scope",
-        "software_receipt_claim",
-        "software_receipt_key",
-        "software_receipt_purpose",
-        "software_receipt_time",
-        "software_receipt_revocation",
-        "software_receipt_split_scope",
-        "software_receipt_signature",
-        "software_receipt_signature_rows",
-        "software_receipt_window_rows",
-        "software_receipt_lower",
-        "software_receipt_historical",
-        "software_receipt_historical_current",
-        *SIGNATURE_RULE_CASES,
-        *CLOCK_METHOD_CASES,
-        *CLOCK_ACCEPTANCE_CASES,
-        *SIGNATURE_OBLIGATION_CASES,
-        *REPRODUCTION_RECORD_CASES,
-        "clock_subject_limits",
-        "clock_subject_first_raw",
-        "clock_subject_first_coordinate",
-        "clock_subject_capture_bounds",
-        "clock_exchange_after_sample",
-        "protected_control_base",
-        "protected_ordinary_matching",
-        "cli_protected_ordinary_matching",
-        *PROTECTED_MATH_CASES,
-        *NATIVE_REPRODUCTION_CASES,
-        *DEFAULT_NATIVE_REPRODUCTION_CASES,
-        *PARENT_HISTORY_CASES,
-        *SOFTWARE_RECORD_CASES,
-        *SOFTWARE_INTERVAL_CASES,
-        "protected_reproduction_match",
-        "protected_reproduction_identity_schema",
-        "protected_reproduction_record_unknown_schema",
-        "cli_protected_reproduction_record_unknown_schema",
-        "protected_reproduction_custody",
-        "protected_reproduction_same_vendor",
-        "protected_reproduction_shared_key",
-        "protected_reproduction_body_missing",
-        "protected_reproduction_subject_missing_no_schema",
-        "protected_reproduction_policy_json_no_schema",
-        "cli_protected_reproduction_body_missing",
-        "cli_protected_reproduction_same_vendor",
-    ),
+CLOCK_SUBJECT_CASES: Final = (
+    "matching",
+    "content",
+    "context",
+    "policy",
+    "entry_order",
+    "rate",
+    "software",
+    "software_content",
+    "software_historical",
+    "software_receipt",
+    "software_receipt_ref",
+    "software_receipt_count",
+    "software_receipt_digest",
+    "software_receipt_length",
+    "software_receipt_authorizing",
+    "software_receipt_authorization",
+    "software_receipt_snapshot",
+    "software_receipt_scope",
+    "software_receipt_claim",
+    "software_receipt_key",
+    "software_receipt_purpose",
+    "software_receipt_time",
+    "software_receipt_revocation",
+    "software_receipt_split_scope",
+    "software_receipt_signature",
+    "software_receipt_signature_rows",
+    "software_receipt_window_rows",
+    "software_receipt_lower",
+    "software_receipt_historical",
+    "software_receipt_historical_current",
+    *SIGNATURE_RULE_CASES,
+    *CLOCK_METHOD_CASES,
+    *CLOCK_ACCEPTANCE_CASES,
+    *SIGNATURE_OBLIGATION_CASES,
+    *REPRODUCTION_RECORD_CASES,
+    "clock_subject_limits",
+    "clock_subject_first_raw",
+    "clock_subject_first_coordinate",
+    "clock_subject_capture_bounds",
+    "clock_exchange_after_sample",
+    "protected_control_base",
+    "protected_ordinary_matching",
+    "cli_protected_ordinary_matching",
+    *PROTECTED_MATH_CASES,
+    *NATIVE_REPRODUCTION_CASES,
+    *DEFAULT_NATIVE_REPRODUCTION_CASES,
+    *PARENT_HISTORY_CASES,
+    *SOFTWARE_RECORD_CASES,
+    *SOFTWARE_INTERVAL_CASES,
+    "protected_reproduction_match",
+    "protected_reproduction_identity_schema",
+    "protected_reproduction_record_unknown_schema",
+    "cli_protected_reproduction_record_unknown_schema",
+    "protected_reproduction_custody",
+    "protected_reproduction_same_vendor",
+    "protected_reproduction_shared_key",
+    "protected_reproduction_body_missing",
+    "protected_reproduction_subject_missing_no_schema",
+    "protected_reproduction_policy_json_no_schema",
+    "cli_protected_reproduction_body_missing",
+    "cli_protected_reproduction_same_vendor",
 )
+"""Every whole Clock subject condition, in its original order."""
+
+CLOCK_SUBJECT_PARTS: Final = 8
+"""Modules that share the conditions, each taking every eighth one from its offset.
+
+One module of all conditions exceeds a hosted test shard's time limit; the modules
+run the same assertion over disjoint conditions that together are all of them.
+"""
+
+
+@pytest.mark.parametrize("condition", CLOCK_SUBJECT_CASES[0::CLOCK_SUBJECT_PARTS])
 def test_whole_clock_subject_matches_actual_invocation_and_entry_before_state(
     condition: str, tmp_path: Path, capfd: pytest.CaptureFixture[str]
 ) -> None:
@@ -317,6 +327,21 @@ def test_whole_clock_subject_matches_actual_invocation_and_entry_before_state(
     No private production helper, substituted clock or fabricated protected source runs.
     """
     assert_whole_clock_source_workflow(condition, tmp_path, capfd)
+
+
+def test_the_parts_run_every_condition_exactly_once() -> None:
+    """Find every part on disk and require their conditions to be the whole set, none twice."""
+    parts = sorted(Path(__file__).parent.glob("test_clock_subject_sources*.py"))
+    assert len(parts) == CLOCK_SUBJECT_PARTS
+    selected: Counter[str] = Counter()
+    for path in parts:
+        module = import_module("tests.domain." + path.stem)
+        test = module.test_whole_clock_subject_matches_actual_invocation_and_entry_before_state
+        (mark,) = test.pytestmark
+        assert mark.name == "parametrize" and mark.args[0] == "condition"
+        selected.update(mark.args[1])
+    assert selected == Counter(CLOCK_SUBJECT_CASES)
+    assert set(selected.values()) == {1}
 
 
 def assert_whole_clock_source_workflow(
