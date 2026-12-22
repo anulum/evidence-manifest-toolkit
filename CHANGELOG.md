@@ -85,7 +85,7 @@ capability is qualified.
 - The hosted suite runs in sixteen shards that are balanced by recorded durations.
   The `Infrastructure tests` job requires every shard and applies the 100 %
   coverage threshold to the combined data.
-- The development lock moves 57 packages to their newest compatible releases and gains
+- The development lock moves 58 packages to their newest compatible releases and gains
   `ast-serialize`, which mypy requires. The runtime lock moves `rpds-py` from 2026.6.3
   to 2026.9.1.
 - The runtime dependency `pycryptodome` moves from 3.24.0 to 4.8.0. The signature module

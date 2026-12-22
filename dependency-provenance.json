@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "15f6798f9aba4e6169f459a6ad285feab6a5c9444b36580aae951451d5a0c5c7",
+  "lock_sha256": "d62a67a83a1c149b9d205d1a947fa9018d7d331f0af24c45b5bcfd9e8e6cd5dd",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -2325,31 +2325,31 @@
       "license_files": [
         {
           "bytes": 11048,
-          "path": "pygments-2.21.0.dist-info/licenses/AUTHORS",
+          "path": "pygments-2.21.1.dist-info/licenses/AUTHORS",
           "sha256": "71a83872ad82f57be692cf827e048e2cd51d45169cfa1ea3f28706d97a872c0f"
         },
         {
           "bytes": 1331,
-          "path": "pygments-2.21.0.dist-info/licenses/LICENSE",
+          "path": "pygments-2.21.1.dist-info/licenses/LICENSE",
           "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "1dde075570136774c706bf0009183a793fe0ee262e4a5590cc6eff8453eedd43",
+      "metadata_sha256": "8246351f9f81c8f9e122e8e253d87f5710533b442d3f24e22d06ab2aacc230f7",
       "name": "pygments",
-      "official_metadata_sha256": "330104a10adc8a587e3f98f4e207557125ca0c1d489e129334da5acb2b813a03",
+      "official_metadata_sha256": "e53ef5c920dbe1aaffac800d6c698884ca10e5e9a775c23e5c0a00e8810a7a9c",
       "requires_dist": [
         "colorama>=0.4.6; extra == 'windows-terminal'"
       ],
       "role": "transitive",
       "source_artifact": {
-        "bytes": 1250147,
-        "filename": "pygments-2.21.0-py3-none-any.whl",
+        "bytes": 1256096,
+        "filename": "pygments-2.21.1-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
-        "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl"
+        "sha256": "25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6",
+        "url": "https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/pygments-2.21.1-py3-none-any.whl"
       },
-      "version": "2.21.0"
+      "version": "2.21.1"
     },
     {
       "license_classifiers": [
