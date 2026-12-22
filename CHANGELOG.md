@@ -51,11 +51,16 @@ The conditions now run in eight modules, that module and `_part_1` to `_part_7`,
 each taking every eighth condition through the same assertion; a test requires the
 modules to select every condition exactly once. Without a duration record in the
 Actions cache, the plan now reads the committed snapshot
-`tools/ci_test_timings_seed.json`: the hosted durations of the 145 modules that
-completed in that run, and local measurements, with the hosted shard command and
-four workers, of the others. The suite needs about eleven hours of test time, so
-it now runs in sixteen shards; a test keeps every projected shard within the job's
-time limit.
+`tools/ci_test_timings_seed.json`. The suite needs more than nine hours of test
+time, so it now runs in sixteen shards; a test keeps every projected shard within
+the job's time limit.
+
+The run of 2026-12-21 completed all sixteen shards, but two of them needed more
+than eighteen of their twenty minutes, because the first snapshot mixed hosted and
+local measurements. The snapshot now holds the hosted durations of that run for
+every module. `tests/domain/test_native_possession_sources.py`, which alone filled
+one of the two shards, now runs its 78 conditions in four modules, that module and
+`_part_1` to `_part_3`; a test requires them to select every condition exactly once.
 
 Canonical JSON identity is now injective on numeric values. A number
 spelling is admitted only when its exact decimal value equals that of

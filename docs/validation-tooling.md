@@ -221,9 +221,8 @@ runs `tools/ci_test_shards.py`). It assigns the longest modules first to the
 least-loaded shard, using the module durations recorded by the last successful
 run on main. Until the Actions cache holds such a record, the plan uses the
 committed snapshot `tools/ci_test_timings_seed.json`: the hosted durations of the
-modules that completed in the run of 2026-12-20, and for the modules that run
-did not complete, durations measured on a local host with the hosted shard
-command and four workers. A module without a record weighs the median, and
+run of 2026-12-21, with a quarter of the original module's duration for each of
+the four native possession modules, which that run still had as one. A module without a record weighs the median, and
 without any record the plan is a deterministic round robin and says so. The
 plan also checks that the workflow's shard matrix has exactly the planned count,
 and it warns when the projected longest shard exceeds ten minutes of test time.
@@ -233,7 +232,9 @@ The whole Clock subject conditions run in eight modules,
 `tests/domain/test_clock_subject_sources.py` and its `_part_1` to `_part_7`
 companions, each taking every eighth condition from its own offset through the
 same assertion. One module of all 521 conditions took longer than a shard's
-twenty-minute limit allows.
+twenty-minute limit allows. The 78 native possession conditions run in four
+modules in the same way, `tests/domain/test_native_possession_sources.py` and its
+`_part_1` to `_part_3` companions; as one module they needed eighteen minutes.
 
 Each shard job provides the host clock sample that the whole-workflow Clock tests
 read: it installs systemd-timesyncd, sets its poll interval to 2048 seconds so no
