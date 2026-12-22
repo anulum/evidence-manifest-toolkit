@@ -12,6 +12,12 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ## [Unreleased]
 
+### Added
+
+- The README shows the DOI of the archived 0.1.0 release, 10.5281/zenodo.25539421
+  for all versions. `CITATION.cff` carries the version, the release date and both
+  DOIs, and the documentation check accepts only these two.
+
 ## [0.1.0] - 2026-12-22
 
 First archived source release. No package is published to a package index, and no

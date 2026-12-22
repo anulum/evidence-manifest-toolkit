@@ -19,6 +19,7 @@ import sys
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Final
 from urllib.parse import unquote, urlsplit
 
 import markdown
@@ -33,6 +34,13 @@ from .policy import ASSETS, FUNDING, MAX_FILE, MKDOCS_SHA256
 from .processes import run_process
 from .production_names import check_text
 from .reports import Fault, Report
+
+_ARCHIVE_REFERENCE: Final = re.compile(
+    r"\[!\[DOI\]\(https://zenodo\.org/badge/DOI/10\.5281/zenodo\.25539421\.svg\)\]"
+    r"\(https://doi\.org/10\.5281/zenodo\.25539421\)"
+    r"|https://doi\.org/10\.5281/zenodo\.(?:25539421|25539422)(?!\.?\w)"
+)
+"""The archived release's DOI badge and its two DOI links, the only ones a page may carry."""
 
 
 class RenderedPage(HTMLParser):
@@ -166,7 +174,7 @@ def verify(root: Path, report: Report) -> None:
             report.add("documentation.fake-api", name)
         if re.search(
             r"(?:\[!\[|doi\.org/10\.|api\.scorecard\.dev|pypi\.org/project/evidence.manifest.toolkit)",
-            text,
+            _ARCHIVE_REFERENCE.sub("", text),
             re.IGNORECASE,
         ):
             report.add("documentation.fake-release", name)

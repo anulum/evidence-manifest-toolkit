@@ -10,6 +10,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 # Evidence Manifest Toolkit
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25539421.svg)](https://doi.org/10.5281/zenodo.25539421)
+
 Local repository validation infrastructure and a Python evidence runtime under development. The source module exports canonicalisation, byte references, inspection, difference, seal, verification and detached-assertion admission, with five offline commands. Read the [Python API](docs/api.md) and [Offline CLI](docs/offline-cli.md) for their inputs and result semantics.
 
 Evidence Manifest Toolkit is part of the **SC Neuromorphic Computing Systems** group (SC-NEUROMORPHIC-COMPUTING-SYSTEMS). The [group and project map](https://github.com/anulum/sc-neurocore/blob/main/docs/ecosystem.md) shows the whole programme and where this repository sits in it.
@@ -34,7 +36,7 @@ suite with `make test`; the hosted workflow runs it in sixteen parts.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the locked development environment, [VALIDATION.md](VALIDATION.md) for result semantics and [ARCHITECTURE.md](ARCHITECTURE.md) for the boundary. What qualification still needs is in [ROADMAP.md](ROADMAP.md).
 
-Version 0.1.0 is the first archived source release. No package is published to a package index, and no service is hosted.
+Version 0.1.0 is the first source release, archived under [10.5281/zenodo.25539422](https://doi.org/10.5281/zenodo.25539422). No package is published to a package index, and no service is hosted.
 
 The licence is [AGPL-3.0-or-later](LICENSE). Commercial licensing enquiries use protoscience@anulum.li. Security reports use the private route in [SECURITY.md](SECURITY.md). No donor roster has been supplied; no sponsorship identities are claimed.
 
