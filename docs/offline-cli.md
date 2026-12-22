@@ -33,9 +33,9 @@ The trust file can also declare `UnsignedTrustContextV2`, `SoftwareTrustContextV
 
 Verification pairs the complete V2 declaration with the whole independently selected `authority_policy.v2` before authority acquisition. A legacy policy, mismatched class or fixture policy refuses that selection; a fixture cannot omit the operational Clock requirement. Missing selected policy sources retain the original unavailable reference. These declarations do not supply qualified Clock or authority inputs. After policy/source acquisition, an unsigned selection receives the original fifteen-field report, composed without any authority state: `authenticity` is `unsigned`, `domain_verdict` is `not_evaluated` and `current_eligibility` is always `refused`. While no accepted Clock verdict exists, the report keeps `policy_unavailable` at the policy's Clock qualification pointer, its common result is `refused`, and the command publishes it and exits `2`. A software or delegated selection is still refused at `/trust` with exit `4`, before authentication or output publication. Neither route invents legacy bootstrap fields or chooses a weaker class.
 
-Software trust configuration selects its actual current authorization source, exact current floor and historical archive when required. After policy pairing, these whole tables/histories and their key encoding, scope and time declarations are checked before Clock acquisition. Required source failures preserve their original typed errors and references; a class change is not attempted. These reads require no legacy crypto provider and do not establish signing authority.
+Software trust configuration selects its actual current authorisation source, exact current floor and historical archive when required. After policy pairing, these whole tables/histories and their key encoding, scope and time declarations are checked before Clock acquisition. Required source failures preserve their original typed errors and references; a class change is not attempted. These reads require no legacy crypto provider and do not establish signing authority.
 
-Explicit software receipt inputs also check the entire manifest target and selected table/scope references, actual claim membership, one complete key row's scope and declared half-open times, history revocations and the exact full-message signature. A conforming local provider is required for a compatible receipt's mathematical check; empty receipt populations do not initialize one. A valid signature supplies no missing Clock, identity, custody or native authority qualification.
+Explicit software receipt inputs also check the entire manifest target and selected table/scope references, actual claim membership, one complete key row's scope and declared half-open times, history revocations and the exact full-message signature. A conforming local provider is required for a compatible receipt's mathematical check; empty receipt populations do not initialise one. A valid signature supplies no missing Clock, identity, custody or native authority qualification.
 
 V2 source selection does not initialise the legacy signature provider. Missing that provider cannot replace a V2 policy, native-source or unsupported-state diagnostic with a legacy provider error. Legacy verification still checks its required provider at the original boundary. This distinction supplies no V2 authentication or successful native-state result.
 
@@ -140,7 +140,7 @@ The report's `time_consistency_only` reason, when the declared checks hold, mean
 
 `--objects` selects an existing directory. A digest `sha256:<64 lowercase hex>` maps to the immediate file `<objects>/<64 lowercase hex>`. The store adds no extension, basis suffix or index. Captured bytes must satisfy every applicable declaration, including declarations sharing a digest under different bases.
 
-The resolver anchors the directory descriptor and refuses symlinks and nonregular targets. It reads within the original per-object and remaining cumulative allowance. Input and store files remain unchanged. Artifact URLs and labels are not filesystem paths or network lookup instructions.
+The resolver anchors the directory descriptor and refuses symlinks and nonregular targets. It reads within the original per-object and remaining cumulative allowance. Input and store files remain unchanged. Artefact URLs and labels are not filesystem paths or network lookup instructions.
 
 ## Complete output publication
 
@@ -148,9 +148,9 @@ Unsigned `seal` creates a fresh directory containing exactly `content.json` and 
 
 Seal stdout preserves all three `SealResult` field names. `canonical_content` is represented by `{content_ref, output_file}`, where `output_file` is the selected directory joined with `content.json`. The root `content_ref` is that same complete reference. `envelope_json` is null for unsigned construction, or unpadded Base64URL of the exact detached-envelope file bytes for signed transport.
 
-`verify`, `inspect` and `diff` exclusively create the selected report file. Stdout and that file contain the same complete report bytes. All transport JSON is strict UTF-8 RFC 8785 JCS without a BOM, padding or trailing newline. Serialization adds no accepted flag or registered evidence schema.
+`verify`, `inspect` and `diff` exclusively create the selected report file. Stdout and that file contain the same complete report bytes. All transport JSON is strict UTF-8 RFC 8785 JCS without a BOM, padding or trailing newline. Serialisation adds no accepted flag or registered evidence schema.
 
-Output parents must already exist. The current directory publisher uses Linux `renameat2(RENAME_NOREPLACE)` with an anchored parent, sibling staging, actual absent/occupied capability checks and complete file/directory synchronization. It never substitutes a check followed by an overwriting rename. Existing files, directories and symlinks are preserved. Support on other hosts and filesystems requires equivalent native validation.
+Output parents must already exist. The current directory publisher uses Linux `renameat2(RENAME_NOREPLACE)` with an anchored parent, sibling staging, actual absent/occupied capability checks and complete file/directory synchronisation. It never substitutes a check followed by an overwriting rename. Existing files, directories and symlinks are preserved. Support on other hosts and filesystems requires equivalent native validation.
 
 Before publication, failures remove only the transaction's unchanged owned staging entries. After publication, a stdout or durability failure leaves the complete immutable output and returns an I/O failure. A retry uses a distinct fresh destination; the command does not delete or overwrite the previous result.
 
@@ -180,9 +180,9 @@ exit `0`, while one of them is listed.
 An unsigned caller's exit `0` means exactly what `time_consistency_only` states and no more: its
 authenticity stays `unsigned` and its current eligibility stays `refused`.
 
-Thrown failures produce stdout `{"operation": ..., "reasons": [...]}` with the full located reasons and no success field. They create no requested successful report or seal destination. A well-formed returned refusal report can be published in full. Malformed invocations name a recognized command when available and otherwise use `operation="emt"`. Caller diagnostics use fixed authored details rather than interpreter messages or local paths.
+Thrown failures produce stdout `{"operation": ..., "reasons": [...]}` with the full located reasons and no success field. They create no requested successful report or seal destination. A well-formed returned refusal report can be published in full. Malformed invocations name a recognised command when available and otherwise use `operation="emt"`. Caller diagnostics use fixed authored details rather than interpreter messages or local paths.
 
-V2 verification also reads the complete selected identity and validation rules, and the optional foreign rule, before Clock acquisition. Their private formats, class and source joins share the original reference quota. Missing required rules preserve their exact original references. Consistent rule declarations do not authenticate their referenced procedures or authorize foreign execution, identity, reproduction or Clock use.
+V2 verification also reads the complete selected identity and validation rules, and the optional foreign rule, before Clock acquisition. Their private formats, class and source joins share the original reference quota. Missing required rules preserve their exact original references. Consistent rule declarations do not authenticate their referenced procedures or authorise foreign execution, identity, reproduction or Clock use.
 
 
 Before Clock acquisition, verification also reads the
@@ -229,7 +229,7 @@ physical model or class acceptance.
 
 The fixed uncertainty method additionally requires its original annual
 `annual_derivation_ref`. The complete raw child keeps both actual annual sample
-and packet associations, original synchronization population, exact positive
+and packet associations, original synchronisation population, exact positive
 rational rate and all six bounds per sample. Verification recomputes both original
 N+B/M/Q requirements, the selected signed offset and the method's own capture
 window. Later invocation terms cannot supply missing annual evidence. Equivalent
@@ -239,7 +239,7 @@ inconsistent annual calculations retain exits `4`, `3` and `2` respectively.
 These checks neither qualify physical bounds nor publish a successful V2 report.
 
 For actual software receipts, the selected current or explicitly archived source
-and one complete equation-verified authorization row must also cover the whole
+and one complete equation-verified authorisation row must also cover the whole
 conditional interval through native entry. Point-time validity and several
 overlapping partial rows cannot replace complete coverage. A source issued
 after use or claimed signing, or a missing whole covering row, returns exit
@@ -347,13 +347,13 @@ those predicates remain required before reproduction or class admission.
 A source-compatible protected ordinary receipt now checks the unchanged native V2
 signature equation using the selected certificate's actual bounded raw32 public
 key data. Length and the original SHA-256 key identity must match before provider
-initialization. The existing canonical-point, small-order, scalar and exact-domain
+initialisation. The existing canonical-point, small-order, scalar and exact-domain
 checks apply to the full original message. The result retains the complete key
 reference and bytes under the same quota. It supplies no certificate issuer,
-root, custody, identity, possession, Clock or current-use authorization. Encoded
+root, custody, identity, possession, Clock or current-use authorisation. Encoded
 key-source objects require their actual selected decoder and are never guessed
 from a generic reference or media label. Empty protected receipt populations
-initialize no verifier for this mathematical check.
+initialise no verifier for this mathematical check.
 
 
 Independent-validation records now check their entire explicit validation manifest,
@@ -444,7 +444,7 @@ supplies no signature, custody, Clock or accepted-state qualification.
 
 Protected verification also compares complete selected control targets with their
 matched receipts. A grant's root key and full independent root-selection reference
-must match; a certificate's issuer and full parent authorization must match; a new
+must match; a certificate's issuer and full parent authorisation must match; a new
 snapshot's current issuer must match its signer. Conflicts locate the target's
 exact field. These checks follow complete original source closure and preserve
 earlier source errors. Rotation and owner withdrawal keep their separate rules;

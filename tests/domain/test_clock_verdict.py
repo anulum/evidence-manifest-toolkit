@@ -182,7 +182,7 @@ def test_with_a_calculation_synchronization_and_the_budget_pass_at_their_boundar
 
 
 def test_unsigned_time_is_qualified_by_the_recomputed_checks_not_the_declared_ones() -> None:
-    """Synchronization and the budget declared unavailable still qualify the unsigned time."""
+    """Synchronisation and the budget declared unavailable still qualify the unsigned time."""
     verdict = _verdict(_acceptance({AUTHORITY: "pass"}), evidence=_clock_evidence())
     assert verdict.checks[AUTHORITY] == "pass"
     assert {check: verdict.checks[check] for check in COMPUTED} == dict.fromkeys(

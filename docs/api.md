@@ -33,7 +33,7 @@ container depth.
 
 ## Sources and authority
 
-The caller selects a complete `SchemaRegistry`, including its snapshot reference and all fourteen fields of every `RegistryEntry`. Static schema bytes, dependencies, reference paths and common semantics are independently checked. An artifact cannot choose a Python implementation or network schema resolver.
+The caller selects a complete `SchemaRegistry`, including its snapshot reference and all fourteen fields of every `RegistryEntry`. Static schema bytes, dependencies, reference paths and common semantics are independently checked. An artefact cannot choose a Python implementation or network schema resolver.
 
 Registry size follows the caller-selected catalogue. The supported QPU successor catalogue requires all 77 of its fixed source entries; received content cannot add, remove or substitute those entries.
 
@@ -56,9 +56,9 @@ The exported frozen `UnsignedTrustContextV2`, `SoftwareTrustContextV2` and `Dele
 
 For these three V2 classes, `verify` captures an actual `CLOCK_MONOTONIC_RAW` entry observation before reference acquisition through its fixed Linux/glibc x86-64 method. It retains the whole read-only kernel `timex` result, acquisition bracket, boot source, process source and runtime environment. The independently selected method reference must match the entire installed `_native_entry_method.json` and its five implementing source files. Boot bytes, stable PID/start identity and the whole runtime environment must match their selected raw sources. Those source reads and implementation resources share the invocation's original quota. An unavailable original source preserves `ReferenceUnavailable.reference`; an unknown method or conflicting native identity refuses with the selected policy's evaluation-time diagnostic. Unsupported native environments also refuse. Matching these sources establishes neither physical uncertainty nor an accepted Clock, controller, witness or authority. When the complete Clock source graph is available, verification also compares its whole caller context, content, ordered receipts, registry, limits, profile and base/final policy reconstruction. It checks the declared capture interval and civil-year acceptance window, the fixed native tick calibration and S1 ≤ H ≤ actual E. Declared source errors still need independent physical proof and complete propagation through E. The subsequent V2 state method remains unavailable as described above.
 
-For a software V2 caller, policy pairing precedes acquisition of the whole current software authorization table and its explicit predecessor history. Verification checks the original decimal floor against current state even in historical mode, keeps the independently selected archive and its whole history, and compares its complete scope-rule reference with the selected authority policy. Stream, sequence, issued-time, raw key encoding/ID, unique complete entry and nonempty key-window checks retain every original source and revocation edge. A historical source need not be an entry in the current chain, but it must match the installation and cannot be later than current state. Both whole table histories also join the Clock context closure with their fixed private bindings, retaining the original depth, byte and count bounds and every distinct edge. Missing tables preserve their original unavailable references. These source checks precede Clock acquisition and supply no curve/signature, possession, custody or authority acceptance. Unsigned callers acquire no software table.
+For a software V2 caller, policy pairing precedes acquisition of the whole current software authorisation table and its explicit predecessor history. Verification checks the original decimal floor against current state even in historical mode, keeps the independently selected archive and its whole history, and compares its complete scope-rule reference with the selected authority policy. Stream, sequence, issued-time, raw key encoding/ID, unique complete entry and nonempty key-window checks retain every original source and revocation edge. A historical source need not be an entry in the current chain, but it must match the installation and cannot be later than current state. Both whole table histories also join the Clock context closure with their fixed private bindings, retaining the original depth, byte and count bounds and every distinct edge. Missing tables preserve their original unavailable references. These source checks precede Clock acquisition and supply no curve/signature, possession, custody or authority acceptance. Unsigned callers acquire no software table.
 
-Explicit software receipts additionally undergo whole content, selected table, scope-reference and claim-scope correspondence checks. A single complete key row must match the signer, purpose and ordinary policy principal/role/segment; different rows cannot be combined to widen scope. Claimed signing and caller UTC must fall inside that row's half-open validity window, and a declared revocation in either complete selected history prevents correspondence. An actual compatible signature initializes the maintained provider and checks the exact complete V2 message and key. Target/scope conflicts and invalid signatures retain located typed refusals. Empty software receipt populations initialize no provider. After the whole conditional Clock calculation, the selected software source must already exist at the interval start and claimed signing time. One complete equation-verified row must cover the entire S0-through-native-entry interval, including its uncertainty: the lower endpoint is inclusive and the upper endpoint must precede expiry. Multiple partial rows cannot be joined; an additional narrow row does not invalidate a different complete covering row. Missing complete coverage retains an invalid_delegation refusal at the receipt's /statement/authorization_ref. These necessary checks do not establish the whole scope rule, authenticated identity/possession/custody, qualified Clock or complete native authorization.
+Explicit software receipts additionally undergo whole content, selected table, scope-reference and claim-scope correspondence checks. A single complete key row must match the signer, purpose and ordinary policy principal/role/segment; different rows cannot be combined to widen scope. Claimed signing and caller UTC must fall inside that row's half-open validity window, and a declared revocation in either complete selected history prevents correspondence. An actual compatible signature initialises the maintained provider and checks the exact complete V2 message and key. Target/scope conflicts and invalid signatures retain located typed refusals. Empty software receipt populations initialise no provider. After the whole conditional Clock calculation, the selected software source must already exist at the interval start and claimed signing time. One complete equation-verified row must cover the entire S0-through-native-entry interval, including its uncertainty: the lower endpoint is inclusive and the upper endpoint must precede expiry. Multiple partial rows cannot be joined; an additional narrow row does not invalidate a different complete covering row. Missing complete coverage retains an invalid_delegation refusal at the receipt's /statement/authorization_ref. These necessary checks do not establish the whole scope rule, authenticated identity/possession/custody, qualified Clock or complete native authorisation.
 
 `VerificationPolicy` supplies the policy reference, exact required claim and purpose populations, and any declared reference requirements. The referenced policy and caller selections must agree. Selecting a narrower claim population preserves the full content and reference observations; it does not rewrite the inventory or supply a domain verdict.
 
@@ -87,7 +87,7 @@ After an eligible signing adapter is called, response failure uses the fixed
 retain their classification. Internal verifier errors are separate from adapter
 response failures.
 
-The complete selected V2 identity and validation method rules are acquired after class source initialization and before Clock acquisition, using their known private format bindings and the same operation quota. Verification checks the rule classes, permitted minimum identity, full identity-rule reference, compatible non-use classes and the optional foreign-rule/trust-reference pair. Every whole rule and its declared procedure edges remains in the source closure. Required rule absence preserves the original full unavailable reference; malformed rules and contradictory selections retain located typed errors. These checks establish source consistency, not authenticated identity, reproduction, foreign trust or Clock acceptance. No foreign verifier, root refresh or network operation is launched by this selection.
+The complete selected V2 identity and validation method rules are acquired after class source initialisation and before Clock acquisition, using their known private format bindings and the same operation quota. Verification checks the rule classes, permitted minimum identity, full identity-rule reference, compatible non-use classes and the optional foreign-rule/trust-reference pair. Every whole rule and its declared procedure edges remains in the source closure. Required rule absence preserves the original full unavailable reference; malformed rules and contradictory selections retain located typed errors. These checks establish source consistency, not authenticated identity, reproduction, foreign trust or Clock acceptance. No foreign verifier, root refresh or network operation is launched by this selection.
 
 
 
@@ -390,7 +390,7 @@ The drift record additionally requires `maximum_error_rate` with canonical
 nonnegative `numerator` and positive `denominator`, plus `rate_source_ref`,
 `calibration_source_ref`, `monotonic_mapping_rule_ref` and `adjustment_rule_ref`.
 The exact finite fraction is declared nanosecond error per elapsed nanosecond.
-Neither its presence nor a Frequency, jitter or synchronized value establishes
+Neither its presence nor a Frequency, jitter or synchronised value establishes
 an independently supported physical drift bound.
 
 The uncertainty record additionally requires `holdover_rule_ref`,
@@ -408,13 +408,13 @@ exactly these additional fields: `monotonic_domain_ref`, `ticks_per_second`,
 `before`, `after`, `raw_synchronization_refs`, `measured_offset_source_ref`,
 `sample_bounds` and the six rule references listed for the uncertainty record.
 This is data under the existing owned uncertainty slot, not a public schema or
-an executable selected by the artifact. The previous uncertainty method is
+an executable selected by the artefact. The previous uncertainty method is
 unsupported; a missing original annual dependency is not filled from a later use.
 
 Each annual `before` and `after` association contains exactly
 `clock_sample_raw_ref` and `ntp_ref`. The sample reference matches that original
 annual sample, and each selected packet belongs to the complete original annual
-synchronization population. `measured_offset_source_ref` selects one of those
+synchronisation population. `measured_offset_source_ref` selects one of those
 associated packets; its exact signed calculated offset must equal the annual
 `measured_ntp_offset_ns`. The complete original context and six rule selections
 must match. Both positive rational tick rates are compared exactly, so equivalent
@@ -437,7 +437,7 @@ The later use record additionally requires `subject_ref`, `profile_ref`,
 `after_raw_ref`, `use_raw_ref`, `use_monotonic_ticks`, `use_error_bound_ns`,
 `sample_bounds`, `use_terms` and `entry_terms`. All whole references and request
 values match the original frozen subject/profile/samples. Both packet references
-belong to the witness's complete raw synchronization population. The record is
+belong to the witness's complete raw synchronisation population. The record is
 created after S1/H and precedes the witness; actual E is acquired separately.
 
 Each of `sample_bounds.before` and `sample_bounds.after` has exactly
@@ -498,7 +498,7 @@ equal that invocation's complete selected base reference.
 The finite ordered selection must correspond exactly to the explicitly supplied
 control envelopes. Each expected operation selects its fixed native target
 schema. Verification checks the whole separately acquired statement and target,
-purpose, signer, authorizing state, authorization and scope. The envelope digest
+purpose, signer, authorising state, authorisation and scope. The envelope digest
 covers its original supplied bytes, including JSON whitespace; a canonical
 digest cannot substitute for those bytes. Repeating the same canonical receipt
 with different whitespace is still a duplicate.
@@ -574,13 +574,13 @@ those predicates remain required before reproduction or class admission.
 A source-compatible protected ordinary receipt now checks the unchanged native V2
 signature equation using the selected certificate's actual bounded raw32 public
 key data. Length and the original SHA-256 key identity must match before provider
-initialization. The existing canonical-point, small-order, scalar and exact-domain
+initialisation. The existing canonical-point, small-order, scalar and exact-domain
 checks apply to the full original message. The result retains the complete key
 reference and bytes under the same quota. It supplies no certificate issuer,
-root, custody, identity, possession, Clock or current-use authorization. Encoded
+root, custody, identity, possession, Clock or current-use authorisation. Encoded
 key-source objects require their actual selected decoder and are never guessed
 from a generic reference or media label. Empty protected receipt populations
-initialize no verifier for this mathematical check.
+initialise no verifier for this mathematical check.
 
 The delegated source path checks the entire conservative capture-through-entry interval
 against the selected grant lifetime and snapshot window, then each matched ordinary
@@ -651,7 +651,7 @@ supplies no signature, custody, Clock or accepted-state qualification.
 
 Protected verification also compares complete selected control targets with their
 matched receipts. A grant's root key and full independent root-selection reference
-must match; a certificate's issuer and full parent authorization must match; a new
+must match; a certificate's issuer and full parent authorisation must match; a new
 snapshot's current issuer must match its signer. Conflicts locate the target's
 exact field. These checks follow complete original source closure and preserve
 earlier source errors. Rotation and owner withdrawal keep their separate rules;

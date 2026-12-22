@@ -72,7 +72,7 @@ def test_real_missing_provider_does_not_replace_v2_method_errors_or_legacy_recov
     -----
     The operational policy carrier explicitly has no Clock witness. It is not qualified
     time or authority and cannot produce V2 success. The existing native-state boundary
-    must refuse it without initializing an unrelated legacy verification provider.
+    must refuse it without initialising an unrelated legacy verification provider.
     """
     environment = os.environ.copy()
     for key in ("PYTHONPATH", "MYPYPATH"):

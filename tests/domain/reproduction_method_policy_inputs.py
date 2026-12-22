@@ -45,7 +45,7 @@ def comparison_policy_input(
     rules : dict
         Whole independent selected method inputs, mutable only before context capture.
     base : BlobRef
-        Entire earlier artifact policy; it is deliberately NOT a comparison method.
+        Entire earlier artefact policy; it is deliberately NOT a comparison method.
     directory : Path
         Actual owned whole source population, including each independently selected rule.
     limits : Limits

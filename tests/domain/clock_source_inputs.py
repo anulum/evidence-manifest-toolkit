@@ -164,7 +164,7 @@ def software_manifest_receipt(
     -------
     tuple
         Whole canonical receipt identity and actual original bytes. Its published-key
-        signature proves mathematical target/key only, not native authorization or custody.
+        signature proves mathematical target/key only, not native authorisation or custody.
     """
     content = canonicalize_json(content, limits=limits)
     content_ref = reference_bytes(

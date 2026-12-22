@@ -39,7 +39,7 @@ _CASES: list[_Case] = json.loads(
 
 
 def _consumer_value(value: object) -> object:
-    """Serialize public diagnostic containers without using private toolkit helpers.
+    """Serialise public diagnostic containers without using private toolkit helpers.
 
     Parameters
     ----------

@@ -85,9 +85,9 @@ The hosted tests job installs systemd-timesyncd, sets its poll interval to
 not ignored, and runs the suite with `TEST_WORKERS=4`, one worker per processor
 of the hosted runner.
 
-The first command acquires every artifact that `dependency-provenance.json`
+The first command acquires every artefact that `dependency-provenance.json`
 selects into a new `ENVIRONMENT_INPUTS` directory, and it needs the network.
-Registry artifacts come only over verified HTTPS from `files.pythonhosted.org`,
+Registry artefacts come only over verified HTTPS from `files.pythonhosted.org`,
 with no credentials, port, query or fragment. Any status other than 200,
 including every redirect, is unavailable (exit 3). The declared length and the
 received bytes must equal the pins (exit 2), and the read stops one byte after

@@ -68,10 +68,10 @@ directory `vendor/rfc8785`. Unknown includes or options, unpinned requirements,
 malformed names or versions and duplicate canonical package names are invalid
 configuration (exit 4); no received include path or download URL is followed.
 
-The maintained RFC 8785 wheel has a separate local-artifact declaration. Its exact
+The maintained RFC 8785 wheel has a separate local-artefact declaration. Its exact
 wheel, provenance, annotation patch, builder and Apache license bytes are checked
 against their source bindings, and its hash remains in the development lock. A
-received artifact descriptor cannot choose another path or pretend the local
+received artefact descriptor cannot choose another path or pretend the local
 build is an upstream download. These checks read data only; they do not rebuild,
 install, download or qualify an audit result.
 
@@ -130,16 +130,16 @@ a hosted run, and preflight does not accept the optional flag.
 
 The prepared workflow references use the dedicated same-repository syntax on github.com. GitHub Enterprise Server is outside this prepared profile. References bind the caller commit and accept neither an explicit ref nor an expression. This is checked locally; no hosted run or service configuration is inferred.
 
-After `make environment`, run `make prepare-test-inputs` before tests on a clean checkout. It acquires the pinned native archives, CodeQL input, strace fixture and unsupported-patch interpreter, then runs the real strict dependency audit. The prepared test workflow uses this order. Fixture acquisition uses the original HTTPS URLs and verifies the retained artifact digests. The separate explicit audit operation queries OSV for the exact 104 registry distributions and publishes its original output with a private, source-bound current admission receipt. The historical audit declaration in dependency provenance remains unchanged; it cannot renew current trust. Current admission binds all 105 installed metadata bodies, the interpreter, registry population and trusted tooling policy, with the same one-day freshness and five-minute future limits. An altered, stale, incomplete or failed current attempt remains unavailable or refused.
+After `make environment`, run `make prepare-test-inputs` before tests on a clean checkout. It acquires the pinned native archives, CodeQL input, strace fixture and unsupported-patch interpreter, then runs the real strict dependency audit. The prepared test workflow uses this order. Fixture acquisition uses the original HTTPS URLs and verifies the retained artefact digests. The separate explicit audit operation queries OSV for the exact 104 registry distributions and publishes its original output with a private, source-bound current admission receipt. The historical audit declaration in dependency provenance remains unchanged; it cannot renew current trust. Current admission binds all 105 installed metadata bodies, the interpreter, registry population and trusted tooling policy, with the same one-day freshness and five-minute future limits. An altered, stale, incomplete or failed current attempt remains unavailable or refused.
 
 The POSIX publication tests use the pinned Ubuntu strace 6.8 fixture on Linux amd64. `make prepare-test-fixtures` prepares that fixture independently. Preparation verifies the package, executable and original third-party copyright; `dpkg-deb` extracts into the repository cache without installing a host package. The fixture traces only its own child processes and exercises real syscall errors and interruption boundaries. A missing fixture is unavailable, and cannot yield a passing test result.
 
 The current development graph has 105 genuine installed producers. Environment refusal fixtures verify their interpreter, complete installed versions and original METADATA digests before use. A cache from an earlier graph remains unavailable until coherently renewed. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. Package and maintained-wheel declaration cases start from genuine current native admission, alter one actual source or declaration, require refusal, and verify byte-exact recovery. The local RFC fork is not assigned a registry clean result: its separately recorded upstream query and source security review have distinct scope.
 
-Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first acquires the two required original wheel artifacts through `make prepare-test-wheels`. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
+Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first acquires the two required original wheel artefacts through `make prepare-test-wheels`. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
 
 `make prepare-major-interpreter-fixture` prepares the independently pinned
-CPython 3.14.7 artifact and its genuine coverage wheel. The metadata and
+CPython 3.14.7 artefact and its genuine coverage wheel. The metadata and
 dependency tests exercise this actual unsupported major version as well as
 the older patch version. Each isolated interpreter has exactly packaging and
 coverage with the original producer metadata. `make prepare-test-inputs`
@@ -155,10 +155,10 @@ notices and invisible document headers use their respective native syntax.
 Every ordinary source declaration retains its separate SPDX conflict check.
 
 The exact maintained wheel, patch and original Apache notices are checked as
-licensed byte artifacts. The typing marker must remain empty. Original raw
+licensed byte artefacts. The typing marker must remain empty. Original raw
 fixture objects retain their hash filenames and required notices; they are not
 decoded as source code. Whole strict JSON fixture vectors may have array roots.
-The recognized original fixture notice stays byte-identical and native REUSE
+The recognised original fixture notice stays byte-identical and native REUSE
 still checks the complete licensing cohort. Four original BlobRef, empty Signer,
 inspection and JSON-reference vector datasets retain exact byte lengths, hashes
 and original notices. Their intentional refusal inputs remain opaque test data;
@@ -190,10 +190,10 @@ the separately maintained RFC 8785 fork. The four declared application
 dependencies remain exact pins; declaration agreement grants no domain
 qualification.
 
-Supply a flat directory containing every selected artifact from
+Supply a flat directory containing every selected artefact from
 dependency-provenance.json, including the maintained RFC wheel, or let the
 first command below create it. It is the one networked step: registry
-artifacts come only over verified HTTPS from files.pythonhosted.org, any status
+artefacts come only over verified HTTPS from files.pythonhosted.org, any status
 other than 200 is unavailable, the declared length and the bytes must equal
 the pins, the maintained wheel is copied from its tracked path, and a failure
 leaves no directory. Then run:
@@ -206,7 +206,7 @@ make environment BASE_PYTHON=/path/to/python3.13 ENVIRONMENT_INPUTS=/path/to/art
 
 The check command reads only data. The same check runs before environment or
 installer preparation. It binds the original lock and provenance, every
-selected artifact and all maintained RFC derivation inputs under one total
+selected artefact and all maintained RFC derivation inputs under one total
 byte budget. Missing, altered, linked or incompatible inputs refuse before
 writes. Installation is offline, hash required and followed by the native
 compatibility and package hardlink checks. The installer cache and environment
@@ -214,7 +214,7 @@ must share a filesystem.
 
 Prepared workflow definitions select the same interpreter and run
 `make fetch-environment-inputs` before the environment target, so each hosted
-job acquires the pinned artifacts itself. No first-party artifact download
+job acquires the pinned artefacts itself. No first-party artefact download
 URL or hosted execution result is implied by these definitions.
 
 The hosted suite runs in sixteen duration-balanced shards. One plan job assigns

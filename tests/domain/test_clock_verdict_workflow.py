@@ -6,13 +6,13 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — the calculated Clock checks over a whole real workflow
 
-"""Read synchronization and the uncertainty budget from a real Clock calculation.
+"""Read synchronisation and the uncertainty budget from a real Clock calculation.
 
 Each case runs the whole unsigned workflow over a real timesyncd capture, with the acceptance
 declaring one calculated check ``pass``. The verdict the verification computed is read back by
 wrapping the real function, which still runs unchanged. The fixture's drift record states
 1/1000000 and a 1000 ns holdover, below RFC 5905's 15/1000000 floor and short of the capture's
-age, so its declared budget is contradicted, while its synchronization reproduces.
+age, so its declared budget is contradicted, while its synchronisation reproduces.
 
 The qualified cases declare 15/1000000 and derive each sample's holdover from that run's own
 capture, so an unsigned caller's time is qualified by consistency and its common mode is
@@ -59,7 +59,7 @@ def _recorded(monkeypatch: pytest.MonkeyPatch) -> list[ClockVerdict]:
 def test_a_declared_synchronization_reproduces_from_the_real_calculation(
     tmp_path: Path, capfd: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The real exchange and samples hold, so synchronization passes; the report is unchanged."""
+    """The real exchange and samples hold, so synchronisation passes; the report is unchanged."""
     verdicts = _recorded(monkeypatch)
     assert_whole_clock_source_workflow(
         "sig_exception",

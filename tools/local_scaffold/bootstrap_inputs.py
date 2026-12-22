@@ -122,7 +122,7 @@ def _target(root: Path, raw: str, artifacts: Path, reader: _Reader) -> None:
     Raises
     ------
     Fault
-        The destination is linked, overlaps the artifact tree, or is an incompatible
+        The destination is linked, overlaps the artefact tree, or is an incompatible
         or nonempty uninitialised environment directory.
     """
     target = Path(os.path.abspath(root / raw))
@@ -162,15 +162,15 @@ def verify(
     *,
     max_input_bytes: int = MAX_TREE,
 ) -> None:
-    """Require the complete frozen source and artifact set before bootstrap writes.
+    """Require the complete frozen source and artefact set before bootstrap writes.
 
     Parameters
     ----------
     root : Path
         Independently selected repository supplying the exact frozen lock inputs.
     artifacts : Path
-        Explicit flat directory of all original selected package artifacts,
-        and the maintained RFC artifact.
+        Explicit flat directory of all original selected package artefacts,
+        and the maintained RFC artefact.
     environment : str
         Operator-selected destination, inspected only as data.
     max_input_bytes : int
@@ -185,7 +185,7 @@ def verify(
     Raises
     ------
     Fault
-        Runtime, destination, source, artifact or resource requirements refuse.
+        Runtime, destination, source, artefact or resource requirements refuse.
         No file, directory, cache, environment, process or network is created.
     """
     if (

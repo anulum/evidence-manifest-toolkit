@@ -25,7 +25,7 @@ from tests.conftest import SOURCE, admission_lease, payload, source_python
 def partial_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Install only three verified genuine wheels in a real isolated interpreter.
 
-    The wheels come from the verified environment inputs, which hold every artifact
+    The wheels come from the verified environment inputs, which hold every artefact
     the dependency provenance selects; each digest is checked against that record.
     """
     artifacts = Path(

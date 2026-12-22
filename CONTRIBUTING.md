@@ -17,7 +17,7 @@ python3.13 -m venv --copies .venv
 .venv/bin/python -m pip install --require-hashes --build-constraint requirements-dev.txt -r requirements-dev.txt
 ```
 
-The lock includes the verified source builder required for REUSE. Native Actionlint and Gitleaks artifacts are named with their immutable publisher URLs and SHA-256 in `dependency-provenance.json`; place verified extractions at their recorded `.tool-cache` paths. CodeQL workflow preparation is for the separately authorised hosting lifecycle. Genuine local Python source security analysis uses Bandit. Do not interpret preparation as a hosted CodeQL result.
+The lock includes the verified source builder required for REUSE. Native Actionlint and Gitleaks artefacts are named with their immutable publisher URLs and SHA-256 in `dependency-provenance.json`; place verified extractions at their recorded `.tool-cache` paths. CodeQL workflow preparation is for the separately authorised hosting lifecycle. Genuine local Python source security analysis uses Bandit. Do not interpret preparation as a hosted CodeQL result.
 
 Run `make quality`, `make test`, `make docs` and the guard commands in [VALIDATION.md](VALIDATION.md). Every maintained Python module, test and helper requires native documentation and strict typing. New guard code requires meaningful 100% statement and branch coverage through public command/file/process behaviour. Missing tools remain failures; do not use skips, mocks or lowered thresholds to clear acceptance.
 

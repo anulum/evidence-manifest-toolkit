@@ -60,7 +60,7 @@ def project_documentation_configuration(data: bytes, root: Path, templates: Path
     Raises
     ------
     Fault
-        A required captured structure or recognized source selection differs, or a path is unsafe.
+        A required captured structure or recognised source selection differs, or a path is unsafe.
     """
     configuration = _object(parse_yaml(data, "mkdocs.yml"))
     watch = configuration.get("watch")

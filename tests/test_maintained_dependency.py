@@ -85,7 +85,7 @@ def test_complete_maintained_artifact_descriptor_refusal_and_recovery(
     package_root : Path
         Genuine full dependency input copies, without synthesized producer or audit values.
     case : str
-        Exact original artifact field changed independently of the product checks.
+        Exact original artefact field changed independently of the product checks.
     """
     before = snapshots(package_root)
     baseline = run_guard("dependency_alignment", package_root)

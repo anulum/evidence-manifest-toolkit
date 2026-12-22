@@ -45,7 +45,7 @@ def test_native_material_refusal_and_full_original_byte_recovery(
     ownership_root : Path
         Complete small genuine source cohort including the native REUSE producer inputs.
     case : str
-        One actual fixed third-party artifact, marker or original raw fixture disagreement.
+        One actual fixed third-party artefact, marker or original raw fixture disagreement.
 
     Notes
     -----

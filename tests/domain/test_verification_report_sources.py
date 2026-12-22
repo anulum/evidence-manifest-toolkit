@@ -159,7 +159,7 @@ class _FileResolver:
     Parameters
     ----------
     population : dict
-        Exact original digest/basis lookup population with real materialized overrides.
+        Exact original digest/basis lookup population with real materialised overrides.
     """
 
     def __init__(self, population: dict[str, Path]) -> None:

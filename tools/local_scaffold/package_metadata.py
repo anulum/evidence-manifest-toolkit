@@ -82,7 +82,7 @@ def direct_input_pins(root: Path) -> dict[str, str]:
     Raises
     ------
     Fault
-        A line is unpinned, duplicated or malformed, or selects an unrecognized include
+        A line is unpinned, duplicated or malformed, or selects an unrecognised include
         or download option. Actual input read faults retain their native diagnostics.
     """
     result: dict[str, str] = {}

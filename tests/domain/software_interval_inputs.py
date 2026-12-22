@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — actual complete software interval source controls
 
-"""Choose whole authorization rows before real S0 without claiming physical support."""
+"""Choose whole authorisation rows before real S0 without claiming physical support."""
 
 import time
 from datetime import UTC, datetime, timedelta

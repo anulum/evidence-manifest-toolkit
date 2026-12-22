@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — actual public software table/current/history source boundaries
 
-"""Exercise complete software source initialization before Clock through public verify."""
+"""Exercise complete software source initialisation before Clock through public verify."""
 
 import base64
 import hashlib
@@ -48,7 +48,7 @@ def _stored_source(value: object, directory: Path, *, schema_id: str | None = No
     Parameters
     ----------
     value : object
-        Entire declared source, without claiming native authorization or Clock acceptance.
+        Entire declared source, without claiming native authorisation or Clock acceptance.
     directory : Path
         Owned flat content-addressed input store.
     schema_id : str or None
@@ -170,7 +170,7 @@ def test_public_software_source_history_precedes_clock_without_protected_state(
 
     Notes
     -----
-    Positive source initialization reaches the deliberately unknown Clock entry method.
+    Positive source initialisation reaches the deliberately unknown Clock entry method.
     It proves no possession of a key, no qualification of curve or signature, and no accepted
     Clock or authority.
     No protected root is supplied and no cryptographic provider is needed for source reads.

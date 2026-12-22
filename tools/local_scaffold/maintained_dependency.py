@@ -49,14 +49,14 @@ MAINTAINED_SOURCE_INPUTS = (
 
 
 def check_maintained_dependency(root: Path, artifact: Json, lock: str, report: Report) -> None:
-    """Bind one exact local dependency artifact to its complete already reviewed derivation.
+    """Bind one exact local dependency artefact to its complete already reviewed derivation.
 
     Parameters
     ----------
     root : Path
         Bounded caller source root containing the original maintained wheel and inputs.
     artifact : Json
-        Entire declared source artifact; received paths never select files or executables.
+        Entire declared source artefact; received paths never select files or executables.
     lock : str
         Complete development lock retaining the exact local wheel SHA-256.
     report : Report

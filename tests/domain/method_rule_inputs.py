@@ -33,20 +33,20 @@ def method_rule_inputs(
     Parameters
     ----------
     earlier_source : BlobRef
-        Whole already materialized earlier source used as an unqualified semantic law.
+        Whole already materialised earlier source used as an unqualified semantic law.
         Method declarations retain actual implementation/runtime bytes but their
         qualification is explicitly unavailable. Its bytes are NOT asserted to be
         qualified launcher, possession, comparison, foreign trust or execution evidence.
     directory : Path
         Owned real flat input directory.
     profile_class : str
-        Explicit independently paired caller class, without authorizing that class.
+        Explicit independently paired caller class, without authorising that class.
     foreign : bool
         Whether to construct the optional whole foreign rule and declared trust reference.
 
     launcher_implementation_bytes : bytes or None
         Whole independently frozen source input for actual isolated installation faults.
-        None reads the current whole descriptor; this never changes product behavior.
+        None reads the current whole descriptor; this never changes product behaviour.
 
     Returns
     -------

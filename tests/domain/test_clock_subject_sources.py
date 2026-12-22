@@ -199,7 +199,7 @@ def _synchronization(directory: Path, *, exchange_after_us: int = 0) -> tuple[Bl
     -------
     tuple
         Entire original reply reference and exact signed reported offset in nanoseconds.
-        Source authorization, installed mapping and physical bounds remain unqualified.
+        Source authorisation, installed mapping and physical bounds remain unqualified.
     """
     result = subprocess.run(
         [

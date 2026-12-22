@@ -71,7 +71,7 @@ def _original(digest: str) -> bytes:
     Parameters
     ----------
     digest : str
-        Exact original SHA-256, not an artifact locator or execution path.
+        Exact original SHA-256, not an artefact locator or execution path.
 
     Returns
     -------
@@ -84,7 +84,7 @@ def _original(digest: str) -> bytes:
 
 
 def _wire(value: object) -> _Wire:
-    """Retain every original JSON value for the maintained canonicalization oracle.
+    """Retain every original JSON value for the maintained canonicalisation oracle.
 
     Parameters
     ----------
@@ -368,7 +368,7 @@ def test_original_missing_provider_cli_whole_error_storage_and_report_recovery(
     Parameters
     ----------
     case_id : str
-        Original provider-absence or initialization-failure source and whole error oracle.
+        Original provider-absence or initialisation-failure source and whole error oracle.
     tmp_path : Path
         Owned original caller inputs, object store, isolated libraries and output destinations.
 
@@ -376,7 +376,7 @@ def test_original_missing_provider_cli_whole_error_storage_and_report_recovery(
     -----
     Actual source-module CLI runs use ordinary interpreter resolution from the
     canonical source directory. A complete original provider copy with its real
-    Ed25519 library unreadable supplies initialization failure. Restoring original
+    Ed25519 library unreadable supplies initialisation failure. Restoring original
     permissions supplies recovery in the same isolated interpreter. Provider
     absence recovers in the healthy canonical environment. These runs do not
     exercise the other two provider conditions, qualified Signer, installed

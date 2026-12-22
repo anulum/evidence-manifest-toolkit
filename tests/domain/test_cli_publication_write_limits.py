@@ -163,7 +163,7 @@ def test_native_write_limit_removes_stage_and_preserves_whole_recovery(
     Notes
     -----
     Only the child process resource limit and SIGXFSZ disposition change. Product
-    imports, filesystem calls, serializers and exception handlers remain unmodified.
+    imports, filesystem calls, serialisers and exception handlers remain unmodified.
     """
     destination = tmp_path / "output"
     flag = "--output" if command == "seal" else "--report"

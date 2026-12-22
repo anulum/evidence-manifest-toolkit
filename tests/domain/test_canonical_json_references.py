@@ -61,13 +61,13 @@ class SourceCase(TypedDict):
     schema_id_declaration : str or None
         Exact declaration label without registration or schema acceptance.
     expected_code, expected_error_class : str or None
-        Original before-call refusal code/type, absent for successful canonicalization.
+        Original before-call refusal code/type, absent for successful canonicalisation.
     expected_raw_BlobRef, expected_canonical_BlobRef : dict or None
         Entire independently frozen five-field value expectations, including optional None.
     original_recovery_id : str or None
         Explicit original distinct repair case, without replacing the failed input.
     raw_hex, expected_canonical_hex : str or None
-        Entire original source and expected canonical bytes; failed canonicalization has None.
+        Entire original source and expected canonical bytes; failed canonicalisation has None.
     """
 
     case_id: str
@@ -113,7 +113,7 @@ def _canonical_case(case: SourceCase) -> None:
 
 
 def _reference_case(case: SourceCase, basis: DigestBasis) -> None:
-    """Compare every public returned reference field without changing source serialization.
+    """Compare every public returned reference field without changing source serialisation.
 
     Parameters
     ----------
@@ -193,7 +193,7 @@ def test_reference_original_basis_whole_fields_and_recovery(
 
 @pytest.mark.parametrize("leaf", (b'"\\u0001"', b'{"\\u0001":null}'))
 def test_canonical_native_recursion_refusal_and_same_process_recovery(leaf: bytes) -> None:
-    """Keep deep-document failures typed across acquisition and canonical serialization.
+    """Keep deep-document failures typed across acquisition and canonical serialisation.
 
     Parameters
     ----------

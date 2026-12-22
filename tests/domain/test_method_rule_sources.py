@@ -81,7 +81,7 @@ def test_public_whole_method_rule_sources_and_class_joins(condition: str, tmp_pa
 
     Notes
     -----
-    Valid rule initialization reaches the deliberately unqualified native Clock method.
+    Valid rule initialisation reaches the deliberately unqualified native Clock method.
     Opaque earlier source refs are not claimed as qualified launcher, key, comparison or
     foreign trust evidence. No helper/network/provider or protected state is fabricated.
     """

@@ -109,6 +109,7 @@ capability is qualified.
 
 ### Repository hygiene
 
+- The prose of the documents, tools and tests uses British spelling.
 - New tests reach 302 statements and 112 branches that had none.
 - The tests rebuild the maintained `rfc8785` wheel from the upstream wheel in
   `tests/fixtures` and require the same bytes as the vendored wheel.

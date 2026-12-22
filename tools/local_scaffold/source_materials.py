@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — explicit original data material identity
 
-"""Check byte-preserved licensed artifacts and original opaque fixture identities."""
+"""Check byte-preserved licensed artefacts and original opaque fixture identities."""
 
 import hashlib
 import re
@@ -75,7 +75,7 @@ _ORIGINAL_VECTORS = {
 
 
 def check_source_material(root: Path, name: str, report: Report) -> bool:
-    """Check one explicitly recognized material without decoding it as source code.
+    """Check one explicitly recognised material without decoding it as source code.
 
     Parameters
     ----------
@@ -89,7 +89,7 @@ def check_source_material(root: Path, name: str, report: Report) -> bool:
     Returns
     -------
     bool
-        True only for a recognized material that has been checked, including failures.
+        True only for a recognised material that has been checked, including failures.
         Other files remain subject to the ordinary source and native license checks.
 
     Raises
