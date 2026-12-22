@@ -19,6 +19,8 @@ capability is qualified.
 
 ### Security
 
+- The CodeQL actions move from 4.39.4 to 4.39.7, which fixes GHSA-r4rr-x8p7-qv2x.
+  The workflow sets neither affected input.
 - The development lock moves `filelock` from 4.2.9 to 4.3.0, which fixes its
   open advisories of medium and low severity.
 - The provenance guard runs the installed REUSE tool in isolated Python mode, so
@@ -81,6 +83,7 @@ capability is qualified.
 - The hosted suite runs in sixteen shards that are balanced by recorded durations.
   The `Infrastructure tests` job requires every shard and applies the 100 %
   coverage threshold to the combined data.
+- The CodeQL analysis uses four threads and 12 GiB of memory.
 - The shard plan reads `tools/ci_test_timings_seed.json` when the Actions cache
   holds no duration record.
 - The Clock subject conditions run in eight test modules and the native possession
