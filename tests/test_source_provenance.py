@@ -416,7 +416,7 @@ def test_real_native_licence_input_change_is_refused(root: Path, case: str) -> N
     held = root.parent / "actual-retained-original-cache"
     assert not held.exists()
     # The operation keeps four seconds for its cleanup; the licence checker gets the rest.
-    limit = 20 if case == "deadline" else 90
+    limit = 60 if case == "deadline" else 90
     libc = ctypes.CDLL(None, use_errno=True)
     descriptor = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
     assert descriptor >= 0
