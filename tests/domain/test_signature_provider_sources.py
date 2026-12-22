@@ -340,7 +340,7 @@ def _provider_library_copy(python: Path, environment: dict[str, str]) -> dict[Pa
     root = python.parent.parent
     assert root in site.parents
     package = distribution("pycryptodome")
-    assert package.version == "3.24.0" and package.files
+    assert package.version == "4.8.0" and package.files
     copied: dict[Path, bytes] = {}
     for entry in package.files:
         destination = (site / str(entry)).resolve()

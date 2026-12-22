@@ -88,6 +88,8 @@ capability is qualified.
 - The development lock moves 57 packages to their newest compatible releases and gains
   `ast-serialize`, which mypy requires. The runtime lock moves `rpds-py` from 2026.6.3
   to 2026.9.1.
+- The runtime dependency `pycryptodome` moves from 3.24.0 to 4.8.0. The signature module
+  accepts this version only.
 - The CodeQL analysis uses four threads and 12 GiB of memory.
 - The shard plan reads `tools/ci_test_timings_seed.json` when the Actions cache
   holds no duration record.
@@ -103,6 +105,8 @@ capability is qualified.
   content digest.
 - The native implementation descriptor lists `offline.py`, so an installed
   self-bound launch accepts the installation.
+- Four valid Ed25519 encodings, those with the y coordinates 3 and 4, are decoded as
+  RFC 8032 requires. The former signature provider refused them.
 - Bounded input reads close their file exactly once when they are cancelled.
 - The dependency guard reports a scalar or an array in place of the `tool` and
   `mypy` tables with its policy reason.

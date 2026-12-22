@@ -11,11 +11,11 @@
 import hashlib
 
 import Crypto
-from Crypto.PublicKey.ECC import EccPoint
+from Crypto.PublicKey.ECC import EccKey
 from Crypto.Signature.eddsa import import_public_key
 
 _ORDER = 2**252 + 27742317777372353535851937790883648493
-_PROVIDER_VERSION = "3.24.0"
+_PROVIDER_VERSION = "4.8.0"
 _BASE = b"\x58" + b"\x66" * 31
 _TEST_KEY = bytes.fromhex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
 _TEST_SIGNATURE = bytes.fromhex(
@@ -24,23 +24,23 @@ _TEST_SIGNATURE = bytes.fromhex(
 )
 
 
-def _encoding(point: EccPoint) -> bytes:
+def _encoding(x: int, y: int) -> bytes:
     """Encode maintained Edwards point coordinates canonically.
 
     Parameters
     ----------
-    point : EccPoint
-        Actual maintained-provider curve point.
+    x, y : int
+        Affine coordinates of an actual maintained-provider curve point.
 
     Returns
     -------
     bytes
         Raw32 little-endian y with the exact x parity bit.
     """
-    return (int(point.y) | ((int(point.x) & 1) << 255)).to_bytes(32, "little")
+    return (y | ((x & 1) << 255)).to_bytes(32, "little")
 
 
-def _point(encoded: bytes) -> EccPoint | None:
+def _key(encoded: bytes) -> EccKey | None:
     """Admit canonical non-small-order points through maintained public operations.
 
     Parameters
@@ -50,18 +50,19 @@ def _point(encoded: bytes) -> EccPoint | None:
 
     Returns
     -------
-    EccPoint or None
-        Canonical admitted point, or explicit length/codec/small-order refusal.
+    EccKey or None
+        Key of the canonical admitted point, or explicit length/codec/small-order refusal.
     """
     if len(encoded) != 32:
         return None
     try:
-        point = import_public_key(encoded).pointQ
-        if _encoding(point) != encoded or (point * 8).is_point_at_infinity():
+        key = import_public_key(encoded)
+        point = key.pointQ
+        if _encoding(*point.xy) != encoded or (point * 8).is_point_at_infinity():
             return None
     except ValueError:
         return None
-    return point
+    return key
 
 
 class NativeVerifier:
@@ -103,7 +104,7 @@ class NativeVerifier:
             Whether the project point/length/small-order guards admit this key.
             Admitted mixed-order keys remain subject to the exact signature equation.
         """
-        return isinstance(public_key, bytes) and _point(public_key) is not None
+        return isinstance(public_key, bytes) and _key(public_key) is not None
 
     def verify(self, public_key: bytes, message: bytes, signature: bytes) -> bool:
         """Check the complete selected message with canonical points and reduced challenge.
@@ -132,13 +133,12 @@ class NativeVerifier:
         scalar = int.from_bytes(signature[32:], "little")
         if scalar >= _ORDER:
             return False
-        key_point = _point(public_key)
-        r_point = _point(signature[:32])
-        if key_point is None or r_point is None:
+        key = _key(public_key)
+        if key is None or _key(signature[:32]) is None:
             return False
         challenge = (
             int.from_bytes(hashlib.sha512(signature[:32] + public_key + message).digest(), "little")
             % _ORDER
         )
-        reconstructed = self._base * scalar + -(key_point * challenge)
-        return _encoding(reconstructed) == signature[:32]
+        reconstructed = self._base * scalar + -(key.pointQ * challenge)
+        return _encoding(*reconstructed.xy) == signature[:32]

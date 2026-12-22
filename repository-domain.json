@@ -4,7 +4,7 @@
   "domain_runtime_dependencies": [
     "jsonschema==4.26.0",
     "referencing==0.37.0",
-    "pycryptodome==3.24.0",
+    "pycryptodome==4.8.0",
     "rfc8785==0.1.4+emt.1"
   ],
   "evidence_maturity": "architecture_only",
@@ -26,7 +26,7 @@
   "tooling_python": {
     "actual_version": "3.13.18",
     "design_baseline": "3.13",
-    "development_lock_sha256": "10b63ca06ead06fbc2ef18fdf529a9e01ad3d5ee2781b22b7d75e99f77a4d02a",
+    "development_lock_sha256": "15f6798f9aba4e6169f459a6ad285feab6a5c9444b36580aae951451d5a0c5c7",
     "supported_range": ">=3.13.18,<3.14"
   },
   "validation_profile": {
