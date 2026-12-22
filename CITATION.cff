@@ -7,7 +7,7 @@
 # EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 cff-version: 1.2.0
-message: Cite this repository when using its repository validation design or tooling.
+message: Cite this repository when using its evidence manifests, contracts or repository validation tooling.
 title: Evidence Manifest Toolkit
 authors:
   - family-names: Šotek

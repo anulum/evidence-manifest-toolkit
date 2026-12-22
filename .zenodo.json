@@ -6,7 +6,7 @@
       "orcid": "0009-0009-3560-0851"
     }
   ],
-  "description": "Repository validation infrastructure and architecture for planned portable evidence manifests. No qualified evidence runtime is released.",
+  "description": "Portable evidence manifests: canonical JSON identity, byte references, and offline sealing, verification, inspection and comparison of manifests in Python and on the command line, with versioned contracts and conformance vectors. The runtime is tested, not qualified, and no signing service or key store is released.",
   "keywords": [
     "evidence provenance",
     "repository validation",

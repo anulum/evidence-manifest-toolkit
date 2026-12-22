@@ -8,9 +8,9 @@ Contact: www.anulum.li | protoscience@anulum.li
 EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 -->
 
-# Planned capability roadmap
+# Capability roadmap
 
-The local infrastructure maintains explicit `architecture_only` state with empty capability and claim inventories. Planned evidence work includes manifests, signed statements, trust snapshots, registry snapshots, group certificates, target descriptors, adapter conformance and Studio mappings.
+The local infrastructure maintains explicit `architecture_only` state with empty capability and claim inventories. The source has schemas for manifests, signed statements, trust snapshots, registry snapshots, group certificates, target descriptors, adapter conformance and Studio mappings, and its runtime seals, verifies, inspects and compares manifests. None of this is qualified.
 
 Each capability needs a complete owned schema, semantic refusal criteria, independently supplied vectors, real producer/consumer integration and independent verification before qualification. Signing additionally requires explicit key, trust and operational authority. Registry, deployment and hosted-service changes require separate acceptance evidence.
 

@@ -28,7 +28,9 @@ cancelled or unrun work. Supplied values do not authenticate a hosted run.
 .venv/bin/python tools/preflight.py --root . --profile local-scaffold --json
 ```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for the locked development environment, [VALIDATION.md](VALIDATION.md) for result semantics and [ARCHITECTURE.md](ARCHITECTURE.md) for the boundary. Planned evidence formats are described in [ROADMAP.md](ROADMAP.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the locked development environment, [VALIDATION.md](VALIDATION.md) for result semantics and [ARCHITECTURE.md](ARCHITECTURE.md) for the boundary. What qualification still needs is in [ROADMAP.md](ROADMAP.md).
+
+Version 0.1.0 is the first archived source release. No package is published to a package index, and no service is hosted.
 
 The licence is [AGPL-3.0-or-later](LICENSE). Commercial licensing enquiries use protoscience@anulum.li. Security reports use the private route in [SECURITY.md](SECURITY.md). No donor roster has been supplied; no sponsorship identities are claimed.
 

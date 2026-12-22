@@ -12,7 +12,17 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ## [Unreleased]
 
-Initial local repository metadata, deterministic infrastructure guards, safe workflow preparation, locked development tools, native documentation and public-boundary conformance tests. No runtime package or public release is declared.
+## [0.1.0] - 2026-12-22
+
+The first archived source release: the evidence runtime with its Python API and
+offline commands, the evidence core contracts to version 3 with their vectors,
+and the repository validation tooling. No package is published to a package
+index, and no capability is qualified.
+
+The package version becomes `0.1.0`. It implements version 3 of the evidence core
+contract, as `0.0.0.dev2` does. The archive description, the roadmap and the
+support page now describe the runtime as present and unqualified; they had still
+called it planned.
 
 The archive metadata titles the record "SC NEUROMORPHIC COMPUTING
 SYSTEMS Evidence Manifest Toolkit", so it names the group the repository
