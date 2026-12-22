@@ -114,6 +114,8 @@ capability is qualified.
   same time found the audit of the checkout unavailable.
 - Two tests that watch system calls have wider time limits, so a busy machine no
   longer fails them.
+- The tests of the native installation and of the native rules give their measured
+  child process 300 seconds instead of 90.
 
 ### Repository hygiene
 

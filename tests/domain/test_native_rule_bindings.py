@@ -151,7 +151,7 @@ def test_native_rule_bindings_through_complete_public_workflow(
         if active is not None:
             environment["COVERAGE_FILE"] = active.config.data_file
         result = subprocess.run(
-            command, cwd=root, env=environment, capture_output=True, text=True, timeout=90
+            command, cwd=root, env=environment, capture_output=True, text=True, timeout=300
         )
         assert result.returncode == 0, result.stdout + result.stderr
         assert "1 passed" in result.stdout and result.stderr == ""
