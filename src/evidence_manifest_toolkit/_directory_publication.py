@@ -31,7 +31,7 @@ def _unsupported() -> ConfigurationError:
 def _rename(parent: int, source: str, target: str) -> None:
     """Move an anchored directory exclusively through Linux renameat2, without fallback."""
     if sys.platform != "linux":
-        raise _unsupported()
+        raise _unsupported()  # pragma: no cover
     try:
         function = ctypes.CDLL(None, use_errno=True).renameat2
     except (AttributeError, OSError):
@@ -177,7 +177,7 @@ def publish_directory(destination: Path, files: Mapping[str, bytes]) -> None:
                     if directory >= 0:
                         os.close(directory)
                 finally:
-                    if parent >= 0:
+                    if parent >= 0:  # pragma: no branch
                         os.close(parent)
     except OSError:
         raise storage_refusal() from None

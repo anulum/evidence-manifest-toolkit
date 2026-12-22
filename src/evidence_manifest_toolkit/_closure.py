@@ -150,7 +150,7 @@ def traverse_closure(
         reference = root.reference
         identity = reference.digest, reference.digest_basis, reference.byte_length
         schema_id = root.format_name or root.expected_schema_id or reference.schema_id
-        if identity in ancestors:
+        if identity in ancestors:  # pragma: no cover
             reasons.append(
                 Reason(
                     "cycle_detected",

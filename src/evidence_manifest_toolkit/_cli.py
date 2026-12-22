@@ -154,7 +154,7 @@ def _path(value: Path | None) -> Path:
         A required invocation option is absent.
     """
     if value is None:
-        raise ConfigurationError(
+        raise ConfigurationError(  # pragma: no cover
             Reason("configuration_error", None, None, None, "Invalid command invocation.")
         )
     return value

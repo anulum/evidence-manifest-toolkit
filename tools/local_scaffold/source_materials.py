@@ -33,6 +33,14 @@ _PINNED = {
         379,
         "41937a3e4bb478bd69bf28fa010b75bfbbef53628a6357f54631045ad2fb8332",
     ),
+    "tests/fixtures/rfc8785-0.1.4-py3-none-any.whl": (
+        9240,
+        "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+    ),
+    "tests/fixtures/rfc8785-0.1.4-py3-none-any.whl.license": (
+        372,
+        "c099bcdba2fe52b8d31599d710473b1f2fa25eb1c9a909dee83bc807a37a6de0",
+    ),
 }
 _OBJECTS = "tests/domain/fixtures/evidence-command-sources/objects/"
 _FIXTURES = "tests/domain/fixtures/evidence-command-sources/"

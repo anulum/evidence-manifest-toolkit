@@ -17,7 +17,7 @@ from .reports import Report
 _WHEEL = "vendor/rfc8785/rfc8785-0.1.4+emt.1-py3-none-any.whl"
 _WHEEL_SHA256 = "e04761706fcbbb5f0afd5fa74a7e6ea7484ce97f073adb5372ab8ee93230c48e"
 _PROVENANCE = "vendor/rfc8785/source-provenance.json"
-_PROVENANCE_SHA256 = "548226480527c0a1d254f769c670277d5cf204fa74390323aee6eee3aad90ffe"
+_PROVENANCE_SHA256 = "8721f9d1f55c2e42a1767743b2ae5066226a8b8ce594a8ae954e1a7f5525f85f"
 MAINTAINED_ARTIFACT = {
     "kind": "maintained_wheel",
     "filename": "rfc8785-0.1.4+emt.1-py3-none-any.whl",
@@ -37,8 +37,8 @@ MAINTAINED_SOURCE_INPUTS = (
     ),
     (
         "tools/vendor_rfc8785.py",
-        6692,
-        "9c0cb9b6ecb839557a8d86d9ade25e67d766224698a6538cebc2245ca870d2fe",
+        6782,
+        "7e30769930ebdbd2b5334dafcf89d842bbffa72e7187ac220d8e28759f514ee9",
     ),
     (
         "LICENSES/Apache-2.0.txt",

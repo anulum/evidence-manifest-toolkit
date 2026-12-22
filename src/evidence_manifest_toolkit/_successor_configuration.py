@@ -71,7 +71,7 @@ def decode_successor_trust(value: dict[str, JsonValue]) -> SuccessorTrust:
     load_fixed_format(namespace, pointer="/trust").validate_configuration(value, pointer="/trust")
     try:
         evaluation_time = Utc(cast(str, value["evaluation_time"]))
-    except InputRefused as error:
+    except InputRefused as error:  # pragma: no cover
         raise configuration_refusal("/trust/evaluation_time") from error
     mode = cast(Literal["current", "historical"], value["evaluation_mode"])
     profile_class = cast(str, value["profile_class"])

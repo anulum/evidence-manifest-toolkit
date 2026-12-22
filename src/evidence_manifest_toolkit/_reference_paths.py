@@ -292,7 +292,7 @@ def select_positions(
                 for index in range(len(value) - 1, -1, -1)
             )
     if require_all and not found:
-        raise refuse("")
+        raise refuse("")  # pragma: no cover
     if requested - found:
         raise refuse(sorted(requested - found)[0])
     return tuple(selected)

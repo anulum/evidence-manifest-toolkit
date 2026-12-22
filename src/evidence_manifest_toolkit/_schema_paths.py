@@ -99,7 +99,7 @@ def validate_schema_path(static: StaticSchema, path: ReferencePath, *, pointer: 
             children: list[tuple[Schema, str]] = []
             for node, uri in _expanded(selected, static):
                 if isinstance(node, bool):
-                    continue
+                    continue  # pragma: no cover
                 if step["kind"] == "member":
                     properties: object = node.get("properties")
                     if isinstance(properties, dict):
@@ -134,7 +134,7 @@ def validate_schema_path(static: StaticSchema, path: ReferencePath, *, pointer: 
             selected = children
         for node, _ in _expanded(selected, static):
             if isinstance(node, bool):
-                continue
+                continue  # pragma: no cover
             properties = node.get("properties")
             if (
                 isinstance(properties, dict)

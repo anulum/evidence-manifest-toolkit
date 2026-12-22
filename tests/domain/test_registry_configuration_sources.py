@@ -299,6 +299,20 @@ def _registry_case(fixture: _Fixture, case: str) -> SchemaRegistry:
                 ),
             ),
         ),
+        "dependency-digest-line-feed": lambda: _extended(
+            registry,
+            _custom(
+                registry,
+                schema_dependencies=(
+                    SchemaDependency(
+                        "urn:fixture-tool:dependency",
+                        dataclasses.replace(
+                            manifest.schema_ref, digest=manifest.schema_ref.digest + "\n"
+                        ),
+                    ),
+                ),
+            ),
+        ),
         "dependency-uri-not-the-schema-id": lambda: _extended(
             registry,
             _custom(
@@ -336,6 +350,8 @@ def _registry_case(fixture: _Fixture, case: str) -> SchemaRegistry:
             "dependency-cached-length-mismatch",
             "/registry/entries/8/schema_dependencies/0/schema_ref",
         ),
+        # A pattern's ``$`` admits a final line feed; the reference decoder does not.
+        ("dependency-digest-line-feed", "/registry/entries/8/schema_dependencies/0/schema_ref"),
         ("dependency-uri-not-the-schema-id", "/registry/entries/8/schema_dependencies/0"),
     ),
 )

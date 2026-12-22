@@ -267,12 +267,12 @@ def _validate_decoded(value: object, pointer: str, number_tokens: dict[str, str]
         result: dict[str, JsonValue] = {}
         for key, child in value.items():
             if not isinstance(key, str):
-                raise _refuse("invalid_json")
+                raise _refuse("invalid_json")  # pragma: no cover
             key.encode("utf-8")
             escaped = key.replace("~", "~0").replace("/", "~1")
             result[key] = _validate_decoded(child, pointer + "/" + escaped, number_tokens)
         return result
-    raise _refuse("invalid_json")
+    raise _refuse("invalid_json")  # pragma: no cover
 
 
 def acquire_document(data: bytes, *, limits: Limits) -> AcquiredDocument:
@@ -372,7 +372,7 @@ def canonicalize_json(data: bytes, *, limits: Limits) -> bytes:
     value = parse_document(data, limits=limits)
     try:
         return rfc8785.dumps(value)
-    except rfc8785.CanonicalizationError as error:
+    except rfc8785.CanonicalizationError as error:  # pragma: no cover
         raise _refuse("unsupported_canonical_number") from error
     except RecursionError as error:
         raise _refuse("limit_exceeded") from error

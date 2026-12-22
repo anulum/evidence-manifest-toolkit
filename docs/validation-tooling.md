@@ -20,8 +20,10 @@ format, strict typing and native documentation commands. `make test` defaults to
 `TEST_WORKERS` explicitly; the local preflight test role also defaults to
 serial execution. Full-suite runs remain separate from focused local checks.
 The full test role requires 100% statement and branch coverage for both tooling
-and `evidence_manifest_toolkit`; the prepared SAST command includes runtime and
-tooling sources. Command configuration alone does not establish a passing run.
+and `evidence_manifest_toolkit`. [Coverage debt](coverage-debt.md) lists the few
+guards that no input reaches, each with its reason and test. The prepared SAST
+command includes runtime and tooling sources. Command configuration alone does not
+establish a passing run.
 
 `run_process` terminates and reaps only descendants that stay in the child's
 original process group. Trusted commands must preserve that membership.

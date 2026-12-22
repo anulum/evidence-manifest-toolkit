@@ -156,6 +156,46 @@ def test_real_tree_faults(root: Path, case: str) -> None:
     )
 
 
+def test_package_configuration_that_changes_after_its_check_is_invalid(root: Path) -> None:
+    """A pyproject.toml that another process breaks after the source check is refused by name.
+
+    The source check refuses broken TOML itself. The guard runs unchanged; a monitoring
+    callback breaks the actual file when the guard has finished checking the tracked files.
+
+    Parameters
+    ----------
+    root : Path
+        Complete owned repository copy.
+    """
+    program = """import pathlib,sys
+sys.path.insert(0,sys.argv[1])
+from local_scaffold import inventory
+from local_scaffold.cli import main
+monitoring=sys.monitoring
+def checked(code,offset,value):
+    with (pathlib.Path(sys.argv[2])/"pyproject.toml").open("a") as stream:
+        stream.write("[unclosed\\n")
+monitoring.use_tool_id(4,"change")
+monitoring.register_callback(4,monitoring.events.PY_RETURN,checked)
+monitoring.set_local_events(4,inventory.verify_tracking.__code__,monitoring.events.PY_RETURN)
+sys.exit(main("repository_inventory",["--root",sys.argv[2],"--json"]))
+"""
+    result = subprocess.run(
+        source_python("-I", "-c", program, str(SOURCE / "tools"), str(root)),
+        cwd=SOURCE,
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    reasons = payload(result, 4)["reasons"]
+    assert isinstance(reasons, list)
+    assert any(
+        isinstance(reason, dict)
+        and (reason["code"], reason["location"]) == ("configuration_invalid", "pyproject.toml")
+        for reason in reasons
+    )
+
+
 def test_inventory_goldens_and_readonly(root: Path) -> None:
     """Compare independently specified golden state and repeated verification."""
     metadata = (root / "repository-domain.json").read_bytes()

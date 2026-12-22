@@ -289,7 +289,7 @@ def acquire_policy_selection(
         and (declaration.namespace != "operational" or not declaration.requires_clock)
     ):
         raise _refusal(policy.policy_ref.digest, "/whole_legacy_artifact_policy_ref")
-    if declaration is not None:
+    if declaration is not None:  # pragma: no branch
         for name, actual, expected in (
             ("required_claim_ids", declaration.required_claim_ids, policy.required_claim_ids),
             ("required_purposes", declaration.required_purposes, policy.required_purposes),

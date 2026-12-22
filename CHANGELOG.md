@@ -22,7 +22,7 @@ The source provenance check no longer carries a second, unreachable skip
 of `docs/internal/` names that was excluded from coverage: the
 owned-tree walk never enters that directory and reports it when it is
 not one, and the existing test of private documentation covers that
-exclusion. No exclusion marker remains in the repository.
+exclusion.
 
 The development lock moves filelock from 4.2.9 to 4.3.0, the release
 that fixes the open filelock security advisories Dependabot reports
@@ -61,6 +61,31 @@ local measurements. The snapshot now holds the hosted durations of that run for
 every module. `tests/domain/test_native_possession_sources.py`, which alone filled
 one of the two shards, now runs its 78 conditions in four modules, that module and
 `_part_1` to `_part_3`; a test requires them to select every condition exactly once.
+
+That run was also the first that combined the coverage of all shards. It measured
+96.96 %: 302 statements and 112 branches had no test. New tests reach them through
+the commands and documented operations, with faults that a real host can produce: a
+failing or held kernel call, a directory that another process replaces, an object
+that grows while it is read, a C library without `renameat2`, a 32-bit personality,
+a changed installed resource, a missing or damaged signature provider, and callers,
+receipts and snapshots that contradict each other.
+
+Eighteen guards that no input reaches, because an earlier check already
+guarantees what they check, now carry an exclusion marker. `docs/coverage-debt.md`
+lists each with its reason and the test that proves it, and a test refuses any
+other marker and any marked function that changed since.
+
+The signers that a trusted installation owns now have their own module,
+`_signer_associations.py`. The published package still associates none and refuses
+every signed command before it signs. An installation that owns a signer supplies
+it there and thereby becomes another implementation with its own descriptor. A
+test completes the signed command this way with the public RFC 8032 test key, and
+shows that a descriptor that differs signs nothing.
+
+The tests now rebuild the maintained `rfc8785` wheel from the unchanged upstream
+wheel, which `tests/fixtures` holds under its Apache-2.0 licence, and require the
+same bytes as the vendored wheel. The builder's marked lines change its digest, so
+its recorded digests follow; the wheel it builds is unchanged.
 
 Canonical JSON identity is now injective on numeric values. A number
 spelling is admitted only when its exact decimal value equals that of

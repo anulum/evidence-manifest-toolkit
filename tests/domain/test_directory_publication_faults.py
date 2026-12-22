@@ -112,12 +112,14 @@ _STORAGE = ("storage_error", "Output could not be stored.")
             ("configuration_error", "Native publication is unavailable."),
         ),
         ("inject=renameat2:error=EACCES", 3, _STORAGE),
+        ("inject=renameat2:error=EACCES:when=2", 3, _STORAGE),
         ("inject=renameat2:error=EACCES:when=3", 3, _STORAGE),
     ),
     ids=(
         "exchange-unsupported",
         "exchange-not-supported-by-the-filesystem",
         "probe-rename-denied",
+        "exclusion-probe-denied",
         "final-rename-denied",
     ),
 )

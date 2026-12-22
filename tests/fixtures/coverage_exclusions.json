@@ -1,0 +1,170 @@
+{
+  "schema": "evidence_manifest_toolkit.coverage_exclusions.v1",
+  "rulings": [
+    "Owner rule for the whole ecosystem 2026-12-21: an unreachable guard keeps a pragma, an invariant test, a documented reason and a coverage-debt entry, and is never removed for coverage (decision record 2026-12-21T16:56:21Z)"
+  ],
+  "registered": [
+    {
+      "path": "src/evidence_manifest_toolkit/_cli.py",
+      "function": "_path",
+      "pragma": "pragma: no cover",
+      "statement": "raise ConfigurationError( # pragma: no cover Reason(\"configuration_error\", None, None, None, \"Invalid command invocation.\") )",
+      "function_sha256": "d0595798a22820d92ba67ce1979d03f35bb4d088791924febf8ff3f20e1d5d33",
+      "justification": "The argument parser requires every path option that an operation reads and refuses the command before the operation starts.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_the_parser_requires_every_path_that_an_operation_reads"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_closure.py",
+      "function": "traverse_closure",
+      "pragma": "pragma: no cover",
+      "statement": "identity in ancestors",
+      "function_sha256": "b79c41c42672dda2d2f9f316afe7b690c9292a89217479c7cf377ba1e997737e",
+      "justification": "A cycle would need a document that contains its own SHA-256 digest. Every document's bytes are compared with its reference before its own references are followed.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_no_document_contains_its_own_digest"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_directory_publication.py",
+      "function": "_rename",
+      "pragma": "pragma: no cover",
+      "statement": "raise _unsupported()",
+      "function_sha256": "bb6c0fe5b67416f83e37a2ee6490fc7425f1668e90f3184512d1a733a816a752",
+      "justification": "The tests run on Linux. Any other platform lacks `renameat2`, and the next statement gives a C library without it the same refusal.",
+      "invariant_test": "tests/domain/test_directory_publication_races.py::test_a_c_library_without_renameat2_is_unsupported"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_directory_publication.py",
+      "function": "publish_directory",
+      "pragma": "pragma: no branch",
+      "statement": "parent >= 0",
+      "function_sha256": "9a0892a15c9815c101089ceeb412308d864eda63a167f96a2930936c5639d55b",
+      "justification": "Only a failed open of the parent leaves the descriptor negative. That failure leaves the block as an exception, which coverage does not count as an exit of this branch.",
+      "invariant_test": "tests/domain/test_directory_publication_races.py::test_a_missing_parent_directory_is_a_storage_refusal"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_json.py",
+      "function": "_validate_decoded",
+      "pragma": "pragma: no cover",
+      "statement": "raise _refuse(\"invalid_json\")",
+      "function_sha256": "297adc5b1e0c27a7399e6cf807b0c73558d80cc022931b87bf1e50f28ba5f39b",
+      "justification": "The JSON decoder gives every object member a string name.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_the_parser_yields_only_json_values"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_json.py",
+      "function": "_validate_decoded",
+      "pragma": "pragma: no cover",
+      "statement": "raise _refuse(\"invalid_json\")",
+      "function_sha256": "297adc5b1e0c27a7399e6cf807b0c73558d80cc022931b87bf1e50f28ba5f39b",
+      "justification": "The JSON decoder yields only null, Booleans, number tokens, strings, arrays and objects, and each of them is handled before.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_the_parser_yields_only_json_values"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_json.py",
+      "function": "canonicalize_json",
+      "pragma": "pragma: no cover",
+      "statement": "except rfc8785.CanonicalizationError",
+      "function_sha256": "ba48e4438b3fe51636069baf02e161ae710ee32b456eefd90d00754abbe53ce6",
+      "justification": "The strict parser already refuses each number and string that has no RFC 8785 form.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_a_value_without_a_canonical_form_is_refused_by_the_parser"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_policy_selection.py",
+      "function": "acquire_policy_selection",
+      "pragma": "pragma: no branch",
+      "statement": "declaration is not None",
+      "function_sha256": "b26961f8555c2ee07091de24dd2e9dd253d4c7d0d0ffdac45296c969ad9672d6",
+      "justification": "A missing or invalid policy was returned or refused before, so a policy that reaches the comparison has a parsed declaration. The condition narrows the type.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_only_a_missing_policy_has_no_declaration"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_reference_paths.py",
+      "function": "select_positions",
+      "pragma": "pragma: no cover",
+      "statement": "raise refuse(\"\")",
+      "function_sha256": "21b494c784283d0b63d5539a9a02c78e248da4344d877c37fb5da04a7a1af83c",
+      "justification": "When every instance is required, each step refuses an absent, null or empty value itself, so the walk selects a position or has already refused.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_a_required_path_ends_at_a_position_or_a_refusal"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_schema_paths.py",
+      "function": "validate_schema_path",
+      "pragma": "pragma: no cover",
+      "statement": "continue",
+      "function_sha256": "1d11d30d424cd69daec433e8a97fc97193d45196edbf239d2181d2a1d2cb699a",
+      "justification": "The expansion that supplies the nodes leaves out Boolean schemas. The condition narrows the type.",
+      "invariant_test": "tests/domain/test_schema_selector_contracts.py::test_a_boolean_schema_offers_no_position"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_schema_paths.py",
+      "function": "validate_schema_path",
+      "pragma": "pragma: no cover",
+      "statement": "continue",
+      "function_sha256": "1d11d30d424cd69daec433e8a97fc97193d45196edbf239d2181d2a1d2cb699a",
+      "justification": "The expansion that supplies the nodes leaves out Boolean schemas. The condition narrows the type.",
+      "invariant_test": "tests/domain/test_schema_selector_contracts.py::test_a_boolean_schema_offers_no_position"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_signing_authority.py",
+      "function": "signing_public_key",
+      "pragma": "pragma: no cover",
+      "statement": "raise refuse(\"/group_certificate_digest\")",
+      "function_sha256": "70a4dd300b9cb28456c682ca087353538e8cc28dd76280f162bc797a90f9117c",
+      "justification": "A control link that is neither missing nor refused has a reference and a document. The condition narrows the types.",
+      "invariant_test": "tests/domain/test_schema_selector_contracts.py::test_a_control_link_needs_an_admitted_field_and_digest"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_signing_authority.py",
+      "function": "signing_public_key",
+      "pragma": "pragma: no cover",
+      "statement": "raise InputRefused(authentication.reasons[0])",
+      "function_sha256": "70a4dd300b9cb28456c682ca087353538e8cc28dd76280f162bc797a90f9117c",
+      "justification": "The trust state already authenticated every delegated certificate with the same key and envelopes and refused a failure.",
+      "invariant_test": "tests/domain/test_trust_and_closure_contracts.py::test_a_certificate_without_its_root_envelope_delegates_nothing"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_software_sources.py",
+      "function": "_history",
+      "pragma": "pragma: no cover",
+      "statement": "raise _refuse( # pragma: no cover child.fixed.source.reference.digest, \"/previous_authorization_ref\", code=\"cycle_detected\", )",
+      "function_sha256": "24238a04d87b06c9837f2a13db053119d97409cf31dad6c566ffac54fdeeb36f",
+      "justification": "A repeated table would need to contain its own SHA-256 digest. Every table's bytes are compared with its reference before its predecessor is read.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_no_software_table_precedes_itself"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_successor_configuration.py",
+      "function": "decode_successor_trust",
+      "pragma": "pragma: no cover",
+      "statement": "except InputRefused",
+      "function_sha256": "e80d1b8e4d53c11f05081dc4e5051c9b0157292c6e3a10699929d92c0ff75487",
+      "justification": "The caller grammar applies the same UTC check to the field before the value is constructed.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_the_caller_grammar_refuses_every_instant_that_utc_refuses"
+    },
+    {
+      "path": "tools/vendor_rfc8785.py",
+      "function": "build_wheel",
+      "pragma": "pragma: no cover",
+      "statement": "raise ValueError( # pragma: no cover \"Exact upstream wheel member population is required.\" )",
+      "function_sha256": "ff25634e06ab33792df90c75a770df24730e95e9258e95325d35b76e7dceb69c",
+      "justification": "The digest of the whole upstream wheel is checked first, which fixes its members.",
+      "invariant_test": "tests/test_vendor_wheel_builder.py::test_another_source_or_name_builds_nothing"
+    },
+    {
+      "path": "tools/vendor_rfc8785.py",
+      "function": "build_wheel",
+      "pragma": "pragma: no cover",
+      "statement": "raise ValueError(\"Exact whole upstream implementation is required.\")",
+      "function_sha256": "ff25634e06ab33792df90c75a770df24730e95e9258e95325d35b76e7dceb69c",
+      "justification": "The digest of the whole upstream wheel is checked first, which fixes its implementation.",
+      "invariant_test": "tests/test_vendor_wheel_builder.py::test_another_source_or_name_builds_nothing"
+    },
+    {
+      "path": "tools/vendor_rfc8785.py",
+      "function": "build_wheel",
+      "pragma": "pragma: no cover",
+      "statement": "raise ValueError(\"Exact selected annotation correction is required.\")",
+      "function_sha256": "ff25634e06ab33792df90c75a770df24730e95e9258e95325d35b76e7dceb69c",
+      "justification": "The digest of the whole upstream wheel is checked first, which fixes the corrected implementation.",
+      "invariant_test": "tests/test_vendor_wheel_builder.py::test_another_source_or_name_builds_nothing"
+    }
+  ]
+}

@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 
+from local_scaffold.limits import MAX_FILE, MAX_TREE
 from local_scaffold.provenance import analyse_reuse
 from local_scaffold.reports import Fault
 from tests.conftest import SOURCE, change, payload, run_guard, snapshots, source_python
@@ -381,6 +382,16 @@ def test_actual_public_copy_exhausts_tiny_licence_budget(root: Path) -> None:
         analyse_reuse(root, 0.000000001)
     assert error.value.code == "tool_timeout" and error.value.exit_code == 3
     assert snapshots(root) == before
+
+
+def test_a_tree_at_the_size_limit_leaves_no_room_for_the_licence_report(tmp_path: Path) -> None:
+    """A tree that uses the whole byte budget is refused before a producer is started."""
+    for index in range(MAX_TREE // MAX_FILE):
+        with (tmp_path / f"part-{index}").open("wb") as stream:
+            stream.truncate(MAX_FILE)
+    with pytest.raises(Fault) as error:
+        analyse_reuse(tmp_path)
+    assert (error.value.code, error.value.exit_code) == ("resource_limit", 2)
 
 
 @pytest.mark.parametrize("case", ["source-bytes", "cache-kind", "deadline"])

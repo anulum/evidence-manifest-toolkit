@@ -39,8 +39,8 @@
     },
     {
       "filename": "_cli.py",
-      "byte_length": "12425",
-      "sha256": "8004931259b6a883ed4970529caffc2354332fb9c57615b2a9ec4dfc6ff2b5e5"
+      "byte_length": "12445",
+      "sha256": "aaac08c83080853b36dc7df5abe8f056ddb62cdbf71574fdab089fb4f78d984f"
     },
     {
       "filename": "_cli_operations.py",
@@ -134,8 +134,8 @@
     },
     {
       "filename": "_closure.py",
-      "byte_length": "19245",
-      "sha256": "390cf53db677074e4394888b42704f0e306366360bc90e7da64b7e9aa4c0e9d9"
+      "byte_length": "19265",
+      "sha256": "cc6aaf15be5532f3263d71aec450f44601a5268fd9065a5b18797cc59fd11112"
     },
     {
       "filename": "_codecs.py",
@@ -189,8 +189,8 @@
     },
     {
       "filename": "_directory_publication.py",
-      "byte_length": "7032",
-      "sha256": "878ece7ee3c745a7cb95155cb8eda96d8f38152e1b0347ca77b6e14da7c73320"
+      "byte_length": "7073",
+      "sha256": "66675e84337ccfaaca218eeae08cacf1a8546f524bd018f6b532cd1aef54ef65"
     },
     {
       "filename": "_entry_binding.py",
@@ -244,8 +244,8 @@
     },
     {
       "filename": "_json.py",
-      "byte_length": "11384",
-      "sha256": "2166500c085c2e255e26d37b0aa3acf9399e4fa234c2cbe7589df8e933a2cfef"
+      "byte_length": "11444",
+      "sha256": "786ce1b43918ecc2d55a2a6403900335861b07e7a7a8540f55d3c1585f4fc5d9"
     },
     {
       "filename": "_leaps.py",
@@ -339,8 +339,8 @@
     },
     {
       "filename": "_policy_selection.py",
-      "byte_length": "15088",
-      "sha256": "cbd53c5ba97c4791815a250d56680aa5d4f63659255571c813e301d3b90f0848"
+      "byte_length": "15109",
+      "sha256": "a1263325e7425eb92dffe1b5e69bb292c52226ede20671015200ca479fbd98ea"
     },
     {
       "filename": "_policy_source.py",
@@ -454,8 +454,8 @@
     },
     {
       "filename": "_reference_paths.py",
-      "byte_length": "10361",
-      "sha256": "6ad76250252766c4e9b169d483342c79d5ac37cf6ba2a37f32d97d2572435ae2"
+      "byte_length": "10381",
+      "sha256": "0fe1d12891b006fbcbfe6ce6da7394112ce33346ba5af7be3e5c80a1c1f9f66b"
     },
     {
       "filename": "_references.py",
@@ -544,8 +544,8 @@
     },
     {
       "filename": "_schema_paths.py",
-      "byte_length": "6142",
-      "sha256": "fb5e39a3c11a95671ae7955f4912b95e092e078728bc470ca6b21c953b5dd15e"
+      "byte_length": "6182",
+      "sha256": "ab84042088949e926acf0cbe428a22e2af6eacc4f9c0717951b36949cb10275a"
     },
     {
       "filename": "_schema_resources.py",
@@ -703,9 +703,14 @@
       "sha256": "37be1b7f210235ddb10b5afacb7fbac06f9f664c54cf2db38bc8ebc01ee1d256"
     },
     {
+      "filename": "_signer_associations.py",
+      "byte_length": "1757",
+      "sha256": "3c99d4d33e90dbc617b22c3c8a1bbdbbfc52cab737f23ac9ff9a7ca7d80fa9c7"
+    },
+    {
       "filename": "_signer_installation.py",
-      "byte_length": "3148",
-      "sha256": "5419186c620976e9c3b38955b56e37fd228397adb5573211461af9c401cf5d8f"
+      "byte_length": "2470",
+      "sha256": "1c5be77507e6c8c143d4407b72ae0d73d2d66781226d0f9a7213c71450e1142a"
     },
     {
       "filename": "_signer_response.py",
@@ -714,8 +719,8 @@
     },
     {
       "filename": "_signing_authority.py",
-      "byte_length": "8118",
-      "sha256": "2195ac092ee11e3536b38571539165cd6c0b0514f0ba4127d004540ada14581e"
+      "byte_length": "8158",
+      "sha256": "76d4b83412c720fc9fbfdffeb9f6be873f07205193420e91e70c3986f47a901d"
     },
     {
       "filename": "_signing_request.py",
@@ -739,8 +744,8 @@
     },
     {
       "filename": "_software_sources.py",
-      "byte_length": "14620",
-      "sha256": "e7f21189a510326e3f1198c706caf884d5ba5669bce1e4cf22ca2ac691265253"
+      "byte_length": "14640",
+      "sha256": "4121c29b565d0e2f1b2dc5c71b08866a4d919de71d1024b766eca0ee4f9d7509"
     },
     {
       "filename": "_statements.py",
@@ -754,8 +759,8 @@
     },
     {
       "filename": "_successor_configuration.py",
-      "byte_length": "5258",
-      "sha256": "59a9d78241a65b5ea649396bfe261813a8acf2fbc20f1999cf68210a77123270"
+      "byte_length": "5278",
+      "sha256": "ec61cc33bfabd2b0a65eb398700e2258eb573ed222aad0be0cab689feeeedda6"
     },
     {
       "filename": "_successor_content.py",

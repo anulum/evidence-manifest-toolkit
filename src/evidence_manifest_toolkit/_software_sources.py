@@ -268,7 +268,7 @@ def _history(
     while (previous := history[-1].previous_reference) is not None:
         child = history[-1]
         if previous in seen:
-            raise _refuse(
+            raise _refuse(  # pragma: no cover
                 child.fixed.source.reference.digest,
                 "/previous_authorization_ref",
                 code="cycle_detected",

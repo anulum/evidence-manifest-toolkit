@@ -480,6 +480,52 @@ def test_real_interruption_retains_every_outcome(root: Path) -> None:
     validate_child(record, "preflight", 3)
 
 
+def test_an_interruption_between_two_roles_keeps_the_first_outcome(root: Path) -> None:
+    """A termination signal after the first role keeps its outcome and marks the rest not run.
+
+    The public preflight runs its real first guard. A monitoring callback then sends the
+    process an actual SIGTERM at the start of the next iteration, outside any child call.
+
+    Parameters
+    ----------
+    root : Path
+        Complete owned repository copy.
+    """
+    program = """import os,signal,sys
+sys.path.insert(0,sys.argv[1])
+from local_scaffold import orchestration
+from local_scaffold.cli import main
+monitoring=sys.monitoring
+sent=[]
+def reached(code,line):
+    if len(sys._getframe(1).f_locals["report"].checks)==1 and not sent:
+        sent.append(line)
+        os.kill(os.getpid(),signal.SIGTERM)
+monitoring.use_tool_id(4,"interruption")
+monitoring.register_callback(4,monitoring.events.LINE,reached)
+monitoring.set_local_events(4,orchestration.run_plan.__code__,monitoring.events.LINE)
+sys.exit(main("preflight",["--root",sys.argv[2],"--json"]))
+"""
+    result = subprocess.run(
+        source_python("-I", "-c", program, str(SOURCE / "tools"), str(root)),
+        cwd=SOURCE,
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    value = payload(result, 3)
+    checks = value["checks"]
+    assert isinstance(checks, list) and len(checks) == 17
+    first, *rest = checks
+    assert isinstance(first, dict)
+    assert (first["role"], first["status"]) == ("repository_metadata", "passed")
+    assert all(isinstance(check, dict) and check["status"] == "not_run" for check in rest)
+    reasons = value["reasons"]
+    assert isinstance(reasons, list)
+    assert any(isinstance(reason, dict) and reason["code"] == "interrupted" for reason in reasons)
+    validate_child(value, "preflight", 3)
+
+
 def test_received_python_configuration_cannot_execute(root: Path) -> None:
     """Real tool invocations cannot import received Python modules or mypy plugins."""
     from local_scaffold.orchestration import configured_roles

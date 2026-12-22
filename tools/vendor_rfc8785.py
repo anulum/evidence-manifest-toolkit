@@ -91,17 +91,19 @@ def build_wheel(upstream: Path, destination: Path) -> str:
     }
     with zipfile.ZipFile(io.BytesIO(original)) as archive:
         if set(archive.namelist()) != expected or len(archive.namelist()) != len(expected):
-            raise ValueError("Exact upstream wheel member population is required.")
+            raise ValueError(  # pragma: no cover
+                "Exact upstream wheel member population is required."
+            )
         members = {
             name.replace(old_metadata, new_metadata): archive.read(name)
             for name in sorted(expected - {old_metadata + "RECORD"})
         }
     implementation = members["rfc8785/_impl.py"]
     if hashlib.sha256(implementation).hexdigest() != ORIGINAL_IMPLEMENTATION_SHA256:
-        raise ValueError("Exact whole upstream implementation is required.")
+        raise ValueError("Exact whole upstream implementation is required.")  # pragma: no cover
     patched = implementation.replace(b"match: re.Match)", b"match: re.Match[str])")
     if hashlib.sha256(patched).hexdigest() != PATCHED_IMPLEMENTATION_SHA256:
-        raise ValueError("Exact selected annotation correction is required.")
+        raise ValueError("Exact selected annotation correction is required.")  # pragma: no cover
     members["rfc8785/_impl.py"] = patched
     members["rfc8785/__init__.py"] = members["rfc8785/__init__.py"].replace(
         b'__version__ = "0.1.4"', ('__version__ = "' + LOCAL_VERSION + '"').encode("ascii")

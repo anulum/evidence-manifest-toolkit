@@ -8,35 +8,12 @@
 
 """Acquire an existing installation-owned signer without enrollment or artifact-selected code."""
 
-from collections.abc import Mapping
-from dataclasses import dataclass
-from types import MappingProxyType
-
 from ._errors import SignerUnavailable
 from ._interfaces import Signer
 from ._reference_paths import configuration_refusal
+from ._signer_associations import INSTALLATION
 from ._trust_types import SignerConfig
 from ._values import Reason
-
-
-@dataclass(frozen=True, slots=True)
-class _Association:
-    """Hold only an independently selected descriptor and an actual existing Signer.
-
-    Attributes
-    ----------
-    descriptor : SignerConfig
-        Exact original four-field identity independently selected by the trusted installation.
-    signer : Signer
-        Actual already qualified owner-controlled object; this value performs no enrollment,
-        device discovery, code import, factory call or qualification transaction.
-    """
-
-    descriptor: SignerConfig
-    signer: Signer
-
-
-_INSTALLATION: Mapping[str, _Association] = MappingProxyType({})
 
 
 def installed_signer(configuration: SignerConfig) -> Signer:
@@ -67,7 +44,7 @@ def installed_signer(configuration: SignerConfig) -> Signer:
     Only trusted installed application custody supplies associations. No public setter,
     configuration field, environment variable, plugin group or callable factory populates them.
     """
-    association = _INSTALLATION.get(configuration.adapter_ref)
+    association = INSTALLATION.get(configuration.adapter_ref)
     if association is None:
         raise SignerUnavailable(
             Reason(

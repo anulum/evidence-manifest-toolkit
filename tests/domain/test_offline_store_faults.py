@@ -11,13 +11,15 @@
 The real ``verify`` process reads every object through the directory named by
 ``--objects``. Each case makes that directory or one of its entries unsafe, or makes one
 read or close of it fail under the pinned strace. Each run exits with status 3 and exactly
-one storage reason, and writes no report.
+one storage reason, and writes no report. An object that grows while it is read is refused
+at the caller's bound, and the store itself refuses a call that its contract excludes.
 """
 
 import json
 import os
 import shutil
 import subprocess
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -25,6 +27,9 @@ import pytest
 from tests.conftest import actual_strace as actual_strace
 from tests.conftest import source_python
 from tests.domain.test_cli_evidence_sources import _inputs, _source
+
+from evidence_manifest_toolkit import ConfigurationError, StorageError
+from evidence_manifest_toolkit.offline import OfflineStore
 
 _SOURCE_ROOT = Path(__file__).resolve().parents[2] / "src"
 _REFUSAL = json.dumps(
@@ -207,3 +212,96 @@ def test_a_failing_object_store_call_is_a_storage_refusal(
     assert (result.returncode, result.stdout, result.stderr) == (3, _REFUSAL, b"")
     assert any(b"EIO" in line and b"INJECTED" in line for line in trace.read_bytes().splitlines())
     assert not (tmp_path / "report.json").exists()
+
+
+def test_an_object_that_grows_while_it_is_read_is_refused(
+    tmp_path: Path, actual_strace: Path
+) -> None:
+    """An object that passes its size check and then grows is refused at the blob bound.
+
+    The pinned strace holds the first read of the object. The test appends to the object once
+    the trace shows that its size was already measured.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned command directory.
+    actual_strace : Path
+        The pinned strace.
+    """
+    command, objects = _command(tmp_path)
+    limits = json.loads(Path(command[command.index("--limits") + 1]).read_bytes())
+    path = sorted(objects.iterdir())[0]
+    trace = tmp_path / "native.trace"
+    traced = [str(actual_strace), "-f", "-qq", "-o", str(trace), "-P", str(path)]
+    traced += ["-e", "trace=fstat,newfstatat,read", "-e", "inject=read:delay_enter=3000000:when=1"]
+    traced += source_python("-B", "-m", "evidence_manifest_toolkit", *command)
+    environment = os.environ.copy()
+    for key in ("PYTHONPATH", "MYPYPATH"):
+        environment.pop(key, None)
+    environment.update(
+        PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp_path), TMP=str(tmp_path), TEMP=str(tmp_path)
+    )
+    with subprocess.Popen(
+        traced,
+        cwd=_SOURCE_ROOT,
+        env=environment,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    ) as process:
+        deadline = time.monotonic() + 60
+        while not (trace.exists() and b"st_size=" in trace.read_bytes()):
+            assert process.poll() is None and time.monotonic() < deadline
+            time.sleep(0.001)
+        with path.open("ab") as stream:
+            stream.write(b" " * limits["max_blob_bytes"])
+        output, errors = process.communicate(timeout=60)
+    assert (process.returncode, errors) == (2, b"")
+    (reason,) = json.loads(output)["reasons"]
+    assert (reason["code"], reason["subject_digest"]) == ("limit_exceeded", "sha256:" + path.name)
+    assert b"DELAYED" in trace.read_bytes()
+    assert not (tmp_path / "report.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("digest", "maximum", "pointer"),
+    (("sha256:short", 1, "/resolver/digest"), ("sha256:" + "a" * 64, 0, "/resolver/max_bytes")),
+    ids=("digest", "bound"),
+)
+def test_a_lookup_outside_the_contract_is_a_configuration_error(
+    tmp_path: Path, digest: str, maximum: int, pointer: str
+) -> None:
+    """A malformed digest or a bound of zero is refused before the store is read.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned empty store.
+    digest : str
+        The requested digest.
+    maximum : int
+        The requested bound.
+    pointer : str
+        Expected position.
+    """
+    with OfflineStore(tmp_path) as store, pytest.raises(ConfigurationError) as caught:
+        store.resolve_digest(digest, max_bytes=maximum)
+    assert caught.value.reason.pointer == pointer
+
+
+def test_a_closed_store_reads_nothing(tmp_path: Path) -> None:
+    """Closing twice changes nothing, and a closed store refuses every lookup.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned store with one object.
+    """
+    (tmp_path / ("a" * 64)).write_bytes(b"{}")
+    store = OfflineStore(tmp_path)
+    assert store.resolve_digest("sha256:" + "a" * 64, max_bytes=2) == b"{}"
+    store.close()
+    store.close()
+    with pytest.raises(StorageError) as caught:
+        store.resolve_digest("sha256:" + "a" * 64, max_bytes=2)
+    assert caught.value.reason.code == "storage_error"

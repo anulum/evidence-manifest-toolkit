@@ -53,6 +53,8 @@ def ownership_root(tmp_path: Path) -> Path:
         "vendor/rfc8785/rfc8785-0.1.4+emt.1-py3-none-any.whl.license",
         "vendor/rfc8785/upstream-typing.patch",
         "vendor/rfc8785/upstream-typing.patch.license",
+        "tests/fixtures/rfc8785-0.1.4-py3-none-any.whl",
+        "tests/fixtures/rfc8785-0.1.4-py3-none-any.whl.license",
         "tests/domain/fixtures/diagnostic-source-vectors.json",
         "tests/domain/fixtures/diagnostic-source-vectors.json.license",
         "tests/domain/fixtures/blobref-mapping-source-vectors.json",

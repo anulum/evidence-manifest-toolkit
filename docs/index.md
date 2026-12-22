@@ -16,7 +16,7 @@ Evidence Manifest Toolkit is part of the **SC Neuromorphic Computing Systems** g
 
 The [Evidence core contract, version 3](contracts/evidence-core-v3.md) adds scoped admission of detached assertions to [version 2](contracts/evidence-core-v2.md), which specifies the canonical form, byte identity, the evidence-manifest schema and the legacy signed-statement profile as the source implements them. Each version is a specification, not a capability claim. Versions 1 and 2 are frozen and unchanged. Release `0.0.0.dev0` implements [version 1](contracts/evidence-core-v1.md), `0.0.0.dev1` implements version 2, and `0.0.0.dev2` implements version 3.
 
-Read [Architecture](ARCHITECTURE.md), [Validation tooling](validation-tooling.md), [Threat model](THREAT_MODEL.md) and the [Repository boundary decision](adr/0001-repository-boundary.md). Repository guard reports cover finite local repository checks. Evidence reports preserve separate common, domain and current results; scientific acceptance remains with the corresponding evidence owner.
+Read [Architecture](ARCHITECTURE.md), [Validation tooling](validation-tooling.md), [Coverage debt](coverage-debt.md), [Threat model](THREAT_MODEL.md) and the [Repository boundary decision](adr/0001-repository-boundary.md). Repository guard reports cover finite local repository checks. Evidence reports preserve separate common, domain and current results; scientific acceptance remains with the corresponding evidence owner.
 
 ![ANULUM](assets/anulum_logo_company.jpg)
 ![Fortis Studio](assets/fortis_studio_logo.jpg)
