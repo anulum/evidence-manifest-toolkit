@@ -149,6 +149,15 @@
       "invariant_test": "tests/domain/test_guard_invariants.py::test_the_caller_grammar_refuses_every_instant_that_utc_refuses"
     },
     {
+      "path": "src/evidence_manifest_toolkit/_verification_report.py",
+      "function": "compose_verification_report",
+      "pragma": "pragma: no branch",
+      "statement": "reference is not None",
+      "function_sha256": "391bc1c707eb49ee43fe39bcf1339fb0d03727a921e0f67e979a59d72ccb1a6c",
+      "justification": "The claim schema requires the record reference of an independently reproduced claim, and an inventory that violates the schema has no obligations. The condition narrows the type.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_a_reproduced_claim_without_a_record_reference_has_no_obligations"
+    },
+    {
       "path": "tools/local_scaffold/provenance.py",
       "function": "verify",
       "pragma": "pragma: no cover",

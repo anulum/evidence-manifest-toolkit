@@ -64,7 +64,7 @@ capability is qualified.
   owns. The published package associates none.
 - Optional bounded outcome file with the six workflow roles for the workflow guard.
 - `docs/coverage-debt.md` and a registered inventory of every coverage exclusion,
-  with a reason and an invariant test for each. Twenty guards are registered.
+  with a reason and an invariant test for each. Twenty-one guards are registered.
 - Local repository validation tooling, described in `docs/validation-tooling.md`.
 
 ### Changed

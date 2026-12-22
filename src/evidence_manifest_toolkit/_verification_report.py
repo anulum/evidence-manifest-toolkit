@@ -210,7 +210,7 @@ def compose_verification_report(
                 )
             if obligation.validation_record_signature_required:
                 reference = obligation.validation_record
-                if reference is not None:
+                if reference is not None:  # pragma: no branch
                     reasons.append(
                         Reason(
                             "signature_required",

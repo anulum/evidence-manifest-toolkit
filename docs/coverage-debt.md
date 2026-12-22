@@ -14,7 +14,7 @@ The combined hosted coverage of `src/evidence_manifest_toolkit` and `tools`
 must be 100 % of statements and branches. No file is omitted and no pattern is
 excluded.
 
-Twenty guards carry a `pragma: no cover` or `pragma: no branch`, because no
+Twenty-one guards carry a `pragma: no cover` or `pragma: no branch`, because no
 input reaches them: an earlier check already guarantees what they check. They
 stay in the code in case that check changes, and are never removed for
 coverage.
@@ -42,6 +42,7 @@ difference between the inventory and this table.
 | `src/evidence_manifest_toolkit/_signing_authority.py` | `signing_public_key` | The trust state already authenticated every delegated certificate with the same key and envelopes and refused a failure. | `test_a_certificate_without_its_root_envelope_delegates_nothing` |
 | `src/evidence_manifest_toolkit/_software_sources.py` | `_history` | A repeated table would need to contain its own SHA-256 digest. Every table's bytes are compared with its reference before its predecessor is read. | `test_no_software_table_precedes_itself` |
 | `src/evidence_manifest_toolkit/_successor_configuration.py` | `decode_successor_trust` | The caller grammar applies the same UTC check to the field before the value is constructed. | `test_the_caller_grammar_refuses_every_instant_that_utc_refuses` |
+| `src/evidence_manifest_toolkit/_verification_report.py` | `compose_verification_report` | The claim schema requires the record reference of an independently reproduced claim, and an inventory that violates the schema has no obligations. The condition narrows the type. | `test_a_reproduced_claim_without_a_record_reference_has_no_obligations` |
 | `tools/local_scaffold/provenance.py` | `verify` | The walk that supplies the names never enters the private document directory. | `test_the_owned_tree_never_names_a_private_document` |
 | `tools/vendor_rfc8785.py` | `build_wheel` | The digest of the whole upstream wheel is checked first, which fixes its members. | `test_another_source_or_name_builds_nothing` |
 | `tools/vendor_rfc8785.py` | `build_wheel` | The digest of the whole upstream wheel is checked first, which fixes its implementation. | `test_another_source_or_name_builds_nothing` |

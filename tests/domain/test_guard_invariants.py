@@ -34,8 +34,10 @@ from evidence_manifest_toolkit import (
     ReferenceRequirement,
     Utc,
     canonicalize_json,
+    verify,
 )
 from evidence_manifest_toolkit._budget import ReferenceBudget
+from evidence_manifest_toolkit._claims import claim_inventory, claim_obligations
 from evidence_manifest_toolkit._cli import main
 from evidence_manifest_toolkit._format_sources import acquire_fixed_source, close_fixed_sources
 from evidence_manifest_toolkit._json import parse_document
@@ -277,3 +279,53 @@ def test_only_a_missing_policy_has_no_declaration(fixture: _Fixture, present: bo
         budget=budget,
     )
     assert (selection.declaration is not None) is present
+
+
+def test_a_reproduced_claim_without_a_record_reference_has_no_obligations(
+    fixture: _Fixture,
+) -> None:
+    """Only a reproduced claim with a complete record reference asks for a signed record.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    """
+    value = json.loads(fixture.content)
+    second = value["claims"][1]
+    record = value["claims"][0]["source_refs"][0]
+    validation = {
+        "status": "independently_reproduced",
+        "runner_id": "another-runner",
+        "independent_of_producer": True,
+    }
+    second.update(origin="executed", evidence_maturity="validated")
+    second["validation"] = {**validation, "record_ref": record}
+    claims, failures = claim_inventory(value, subject=_SUBJECT, limits=fixture.limits)
+    assert failures == ()
+    needed = [
+        (claim.claim_id, claim.validation_record)
+        for claim in claim_obligations(claims, subject=_SUBJECT)
+        if claim.validation_record_signature_required
+    ]
+    assert needed == [(second["claim_id"], BlobRef(**record))]
+    for defect in ({}, {"record_ref": None}, {"record_ref": {"digest": record["digest"]}}):
+        second["validation"] = {**validation, **defect}
+        claims, failures = claim_inventory(value, subject=_SUBJECT, limits=fixture.limits)
+        assert claims == ()
+        assert {(reason.code, reason.claim_id) for reason in failures} == {
+            ("invalid_claim", second["claim_id"])
+        }
+        report = verify(
+            canonicalize_json(json.dumps(value).encode("utf-8"), limits=fixture.limits),
+            schema_id=_MANIFEST,
+            envelopes=(fixture.evidence,),
+            registry=fixture.registry,
+            resolver=_FileResolver(fixture.population),
+            limits=fixture.limits,
+            policy=_policy(),
+            trust=fixture.trust,
+        )
+        codes = {reason.code for reason in report.reasons}
+        assert "invalid_schema" in codes
+        assert "signature_required" not in codes
