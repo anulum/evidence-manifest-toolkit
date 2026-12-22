@@ -10,7 +10,7 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 # Evidence Manifest Toolkit
 
-This repository provides local validation infrastructure and an evidence runtime under development. Read the [Python API](api.md) for the six source operations and immutable values, and the [Offline CLI](offline-cli.md) for four command grammars and complete output transport. Its maturity remains `architecture_only`, with no qualified runtime inventory or released signing service.
+This repository provides local validation infrastructure and an evidence runtime under development. Read the [Python API](api.md) for the seven source operations and immutable values, and the [Offline CLI](offline-cli.md) for the five commands and complete output transport. Its maturity remains `architecture_only`, with no qualified runtime inventory or released signing service.
 
 Evidence Manifest Toolkit is part of the **SC Neuromorphic Computing Systems** group (SC-NEUROMORPHIC-COMPUTING-SYSTEMS). The [group and project map](https://github.com/anulum/sc-neurocore/blob/main/docs/ecosystem.md) shows the whole programme and where this repository sits in it.
 

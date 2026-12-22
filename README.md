@@ -10,7 +10,7 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 # Evidence Manifest Toolkit
 
-Local repository validation infrastructure and a Python evidence runtime under development. The source module exports canonicalisation, byte references, inspection, difference, seal and verification operations, with four offline command grammars. Read the [Python API](docs/api.md) and [Offline CLI](docs/offline-cli.md) for their inputs and result semantics.
+Local repository validation infrastructure and a Python evidence runtime under development. The source module exports canonicalisation, byte references, inspection, difference, seal, verification and detached-assertion admission, with five offline commands. Read the [Python API](docs/api.md) and [Offline CLI](docs/offline-cli.md) for their inputs and result semantics.
 
 Evidence Manifest Toolkit is part of the **SC Neuromorphic Computing Systems** group (SC-NEUROMORPHIC-COMPUTING-SYSTEMS). The [group and project map](https://github.com/anulum/sc-neurocore/blob/main/docs/ecosystem.md) shows the whole programme and where this repository sits in it.
 

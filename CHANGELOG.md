@@ -109,6 +109,8 @@ capability is qualified.
 
 ### Repository hygiene
 
+- The API page describes all 42 public names, and the public pages count seven
+  operations and five commands. A test holds the API page to the exported names.
 - The prose of the documents, tools and tests uses British spelling.
 - New tests reach 302 statements and 112 branches that had none.
 - The tests rebuild the maintained `rfc8785` wheel from the upstream wheel in

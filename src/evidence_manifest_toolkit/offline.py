@@ -19,7 +19,7 @@ imports a private module and never re-implements a contract the Toolkit defines:
 - ``acquire_document`` acquires bounded strict JSON and keeps its original numeric tokens, and
   ``AcquiredDocument`` is its result.
 
-They are not among the package's six pure operations, and the package root does not export them.
+They are not among the package's seven pure operations, and the package root does not export them.
 """
 
 from ._configuration_wire import decode_limits, decode_policy, decode_registry, decode_trust

@@ -12,6 +12,7 @@ import ast
 import hashlib
 import inspect as signatures
 import json
+import re
 from collections.abc import Callable
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -43,6 +44,7 @@ from evidence_manifest_toolkit import (
     TrustContext,
     Utc,
     VerificationPolicy,
+    offline,
 )
 
 _FIXTURES = Path(__file__).parent / "fixtures/evidence-command-sources"
@@ -282,6 +284,29 @@ def test_the_exported_names_are_the_pinned_forty_two() -> None:
     assert toolkit.__file__ is not None
     package = Path(toolkit.__file__).parent
     assert sorted(path.stem for path in package.glob("[!_]*.py")) == ["offline", "self_bound"]
+
+
+def test_the_api_page_describes_every_public_name_and_counts_the_operations() -> None:
+    """The page names each exported object in code marks, and no public text counts another number."""
+    root = Path(__file__).resolve().parents[2]
+    page = (root / "docs/api.md").read_text(encoding="utf-8")
+    missing = [name for name in _EXPORTED if re.search(rf"`{name}\b", page) is None]
+    assert missing == []
+    functions = [name for name in _EXPORTED if signatures.isfunction(getattr(toolkit, name))]
+    rows = re.findall(r"(?m)^\| `(\w+)` \| .* \| .* \|$", page.partition("All six limit fields")[0])
+    assert sorted(rows) == sorted(functions)
+    texts = [page, (root / "README.md").read_text(encoding="utf-8"), str(offline.__doc__)]
+    texts += [
+        (root / name).read_text(encoding="utf-8") for name in ("ARCHITECTURE.md", "docs/index.md")
+    ]
+    counts = [
+        found
+        for text in texts
+        for found in re.findall(
+            r"(\w+) (?:pure|source|evidence) operations", " ".join(text.split())
+        )
+    ]
+    assert set(counts) == {"seven"}
 
 
 def test_the_operations_are_the_seven_functions() -> None:

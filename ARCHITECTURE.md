@@ -10,7 +10,7 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 # Architecture
 
-This standalone repository owns local governance validation and a common evidence runtime under development. Python modules under `tools/local_scaffold` implement repository checks, while `src/evidence_manifest_toolkit` supplies the six evidence operations and four offline CLI grammars. Governance checks consume finite local source/configuration files and installed development tools. They produce diagnostic reports and an exclusive empty capability inventory; these outputs are not registered scientific evidence.
+This standalone repository owns local governance validation and a common evidence runtime under development. Python modules under `tools/local_scaffold` implement repository checks, while `src/evidence_manifest_toolkit` supplies the seven evidence operations and five offline commands. Governance checks consume finite local source/configuration files and installed development tools. They produce diagnostic reports and an exclusive empty capability inventory; these outputs are not registered scientific evidence.
 
 Dependency alignment admits only the original scaffold declaration or the complete
 known development package metadata. Its exact local runtime include is part of

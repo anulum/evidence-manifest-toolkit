@@ -64,6 +64,24 @@ Explicit software receipts additionally undergo whole content, selected table, s
 
 Unsigned `seal` uses `signing=None`, `signer=None` and `trust=None`. Signed construction requires all three together and current authority. The actual caller-owned `Signer` exposes raw public-key bytes and `sign(message: bytes) -> bytes`. The signature covers the complete context-specific message and is checked before an envelope is returned. A signer failure does not trigger unsigned construction. Initial root issuance and adapter qualification are outside these functions.
 
+## Supporting types
+
+These exported types are the parts of the inputs and results above. Every class
+among them is a frozen value.
+
+| Type | Contents |
+|---|---|
+| `Digest` | A `str`: `sha256:` and the 64 lower-case hexadecimal digits of the SHA-256 digest. |
+| `DigestBasis` | `"raw_bytes"` or `"jcs_content"`, the bytes that a digest covers. |
+| `Envelope` | A detached `statement` mapping and its `signature` text. It stays outside the content identity. |
+| `SigningRequest` | `statement_fields`, the exact statement fields without the four that `seal` computes. |
+| `SignerConfig` | `adapter_ref`, `signer_key_id`, `public_key` and `profile_id` of a locally enrolled signer. It holds no secret. |
+| `SchemaDependency` | `uri` of one external schema resource and `schema_ref`, the `BlobRef` that pins its bytes. |
+| `ReferencePath` | `path_id`, the `steps` to a reference, whether an `absent` or a `null` value is allowed, and the `requirement`. |
+| `PathStep` | A mapping of text to text: one step of a `ReferencePath` by member name, by index or over each array item. |
+| `ReferenceRequirement` | `subject_digest`, `schema_id`, `path_id` and the required `instances`. |
+| `ReferenceObservation` | One followed reference: `subject_digest`, `path_id`, `pointer`, `required`, `reference`, `outcome` and `reasons`. |
+
 ## UTC values
 
 `Utc(raw)` validates an original string using the Gregorian calendar, the selected leap-second history and the complete fractional token. It is an immutable string subtype. It preserves the original spelling, including the distinction between `T` and `t`, and uses ordinary string equality for wire identity.
@@ -93,7 +111,7 @@ The complete selected V2 identity and validation method rules are acquired after
 
 ## The offline submodule: the store, configuration decoders and document acquisition
 
-The module `evidence_manifest_toolkit.offline` exports, unchanged, the objects the Toolkit itself uses to read local evidence. A consumer imports them from here instead of from a private module. The package root does not export them, and they are not among the six pure operations.
+The module `evidence_manifest_toolkit.offline` exports, unchanged, the objects the Toolkit itself uses to read local evidence. A consumer imports them from here instead of from a private module. The package root does not export them, and they are not among the seven pure operations.
 
 | Name | What it is |
 |---|---|
@@ -109,7 +127,7 @@ Each name is the identical object from its private module, so behaviour, refusal
 
 ## The self-bound launch: a route that reads the host and writes files
 
-The module `evidence_manifest_toolkit.self_bound` holds `verify_self_bound` and its result `SelfBoundRequest`. The package root does not export them. **This is not one of the six pure operations above.** Those take bytes and a resolver; this route reads the host and writes files:
+The module `evidence_manifest_toolkit.self_bound` holds `verify_self_bound` and its result `SelfBoundRequest`. The package root does not export them. **This is not one of the seven pure operations above.** Those take bytes and a resolver; this route reads the host and writes files:
 
 - **It reads the host:** the boot identifier, this process's `/proc/self/stat`, the runtime environment through the native entry method, the installed native entry method record, the realtime and raw monotonic clocks, and timesyncd's NTP reply through one fixed `/usr/bin/busctl` call.
 - **It writes,** only after verification returns: the request's new records into the object store, linked under their digests and never replacing a file; and a fresh request directory with `policy.json`, `trust.json` and `request.json`.
