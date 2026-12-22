@@ -237,8 +237,11 @@ def test_public_context_reads_actual_source_and_producer_transitions(
     prefix = genuine_graph_python.parents[1]
     with genuine_graph_lock(prefix.parent):
         qualify_complete_graph(genuine_graph_python)
-        metadata = prefix / "lib/python3.13/site-packages/zizmor-1.33.1.dist-info/METADATA"
+        release = "1.33.1"
+        packages = prefix / "lib/python3.13/site-packages"
+        metadata = packages / f"zizmor-{release}.dist-info/METADATA"
         original = metadata.read_bytes()
+        version = f"Version: {release}\n".encode()
         held = metadata.with_name("METADATA.context-original")
         assert not held.exists()
         tools = audited_clone / "tools"
@@ -301,9 +304,9 @@ sys.exit(report.emit(True))
                     if transition != "missing-metadata":
                         changes = {
                             "invalid-name": (b"Name: zizmor\n", b"Name:\n"),
-                            "invalid-version": (b"Version: 1.30.1\n", b"Version:\n"),
+                            "invalid-version": (version, b"Version:\n"),
                             "duplicate-name": (b"Name: zizmor\n", b"Name: packaging\n"),
-                            "changed-version": (b"Version: 1.30.1\n", b"Version: 1.30.0\n"),
+                            "changed-version": (version, b"Version: 0.0.0\n"),
                         }
                         old, new = changes[transition]
                         changed = original.replace(old, new, 1)
