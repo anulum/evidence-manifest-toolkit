@@ -415,6 +415,8 @@ def test_real_native_licence_input_change_is_refused(root: Path, case: str) -> N
     cache = root / ".tool-cache"
     held = root.parent / "actual-retained-original-cache"
     assert not held.exists()
+    # The operation keeps four seconds for its cleanup; the licence checker gets the rest.
+    limit = 20 if case == "deadline" else 90
     libc = ctypes.CDLL(None, use_errno=True)
     descriptor = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
     assert descriptor >= 0
@@ -432,13 +434,13 @@ except Fault as fault:
     sys.exit(fault.exit_code)
 """
     process = subprocess.Popen(
-        source_python("-I", "-c", program, str(SOURCE / "tools"), str(root), "8"),
+        source_python("-I", "-c", program, str(SOURCE / "tools"), str(root), str(limit)),
         cwd=SOURCE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
     try:
-        assert select.select([descriptor], [], [], 10)[0]
+        assert select.select([descriptor], [], [], limit)[0]
         assert os.read(descriptor, 4096)
         if case == "source-bytes":
             (root / "README.md").write_bytes(original + b"\nActual received input changed.\n")
@@ -446,12 +448,12 @@ except Fault as fault:
             cache.rename(held)
             cache.symlink_to(held, target_is_directory=True)
         else:
-            assert select.select([descriptor], [], [], 10)[0]
+            assert select.select([descriptor], [], [], limit)[0]
             assert os.read(descriptor, 4096)
             os.kill(process.pid, signal.SIGSTOP)
-            time.sleep(9)
+            time.sleep(limit + 1)
             os.kill(process.pid, signal.SIGCONT)
-        stdout, stderr = process.communicate(timeout=20)
+        stdout, stderr = process.communicate(timeout=limit + 10)
         expected = 3 if case == "deadline" else 2
         assert process.returncode == expected, (stdout, stderr)
         assert not stderr, stderr

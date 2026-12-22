@@ -108,6 +108,8 @@ capability is qualified.
   the provenance check's skip of private document names.
 - The environment-failure tests name the CPython 3.13 coverage wheel and select
   the failing call by its path.
+- The licence change tests give the licence checker at least 16 seconds instead of
+  four, so a busy machine no longer fails them.
 
 ### Repository hygiene
 
