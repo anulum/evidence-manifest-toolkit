@@ -19,7 +19,7 @@ Seven public guards accept `--root DIRECTORY --json`. The preflight guard also a
 | 3 | Required input, tooling or execution unavailable |
 | 4 | Invalid invocation or configuration |
 
-Multiple outcomes use precedence 4, 3, 2, 0. Reports have fixed authored codes and safe relative locations. They are diagnostic outputs, not registered evidence or scientific verdicts. Preflight records each of its 17 required roles. `not_run` cannot pass.
+Multiple outcomes use precedence 4, 3, 2, 0. Reports have fixed authored codes and safe relative locations. They are diagnostic outputs, not registered evidence or scientific verdicts. Preflight records each of its 17 required roles. `not_run` cannot pass. Each role has 120 seconds and the complete run has 600. The role `infrastructure_tests_coverage` starts the complete test suite, which needs longer, so on the complete checkout it reports `tool_timeout` and preflight exits with 3. Only `make test` or the hosted shards give the result of the suite.
 
 Private working documents and assets stay outside built documentation and its
 search index. The documentation guard refuses any private output path with

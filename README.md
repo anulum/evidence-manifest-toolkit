@@ -28,6 +28,10 @@ cancelled or unrun work. Supplied values do not authenticate a hosted run.
 .venv/bin/python tools/preflight.py --root . --profile local-scaffold --json
 ```
 
+Preflight gives each of its 17 roles 120 seconds. The complete test suite needs
+longer, so its role reports `unavailable` and preflight then exits with 3. Run the
+suite with `make test`; the hosted workflow runs it in sixteen parts.
+
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the locked development environment, [VALIDATION.md](VALIDATION.md) for result semantics and [ARCHITECTURE.md](ARCHITECTURE.md) for the boundary. What qualification still needs is in [ROADMAP.md](ROADMAP.md).
 
 Version 0.1.0 is the first archived source release. No package is published to a package index, and no service is hosted.
