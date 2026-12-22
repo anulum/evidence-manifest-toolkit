@@ -47,9 +47,9 @@ def missing_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("missing-tool-environment")
     python = directory / "bin/python"
     # The wheelhouse also holds the CPython 3.14 wheel, and a directory lists in any order.
-    (wheel,) = (SOURCE / ".tool-cache/wheelhouse").glob("coverage-7.16.2-cp313-cp313-*.whl")
+    (wheel,) = (SOURCE / ".tool-cache/wheelhouse").glob("coverage-7.18.0-cp313-cp313-*.whl")
     assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
-        "4358b9c8c0125b460407f3017c6cce8156e904b32772c5630d27112f52bdbfe5"
+        "c81ae6c62807cca4aa5df15912f77c2c35584ed5f2b0273953f99789a98d6247"
     )
     subprocess.run(
         [sys.executable, "-m", "venv", "--without-pip", "--copies", str(directory)],
@@ -223,7 +223,7 @@ def genuine_graph(base: Path) -> Path:
             )
             assert json.loads(marker.read_text()) == {
                 "source_graph_sha256": fingerprint,
-                "producer_count": 105,
+                "producer_count": 106,
                 "native_clone": "complete-original-package-copy",
             }
         else:
@@ -246,7 +246,7 @@ def genuine_graph(base: Path) -> Path:
                 json.dump(
                     {
                         "source_graph_sha256": fingerprint,
-                        "producer_count": 105,
+                        "producer_count": 106,
                         "native_clone": "complete-original-package-copy",
                     },
                     stream,
@@ -268,7 +268,7 @@ def genuine_graph_python() -> Path:
 
 
 def qualify_complete_graph(python: Path) -> None:
-    """Read the full actual 105-producer graph and exact original METADATA bytes."""
+    """Read the full actual 106-producer graph and exact original METADATA bytes."""
     check = subprocess.run(
         [
             str(python),
@@ -288,7 +288,7 @@ def qualify_complete_graph(python: Path) -> None:
         canonicalize_name(x["name"]): x["version"]
         for x in json.loads((SOURCE / "dependency-provenance.json").read_text())["packages"]
     }
-    assert actual == expected and len(actual) == len(observed) == 105
+    assert actual == expected and len(actual) == len(observed) == 106
     expected_metadata = {
         canonicalize_name(x["name"]): x["metadata_sha256"]
         for x in json.loads((SOURCE / "dependency-provenance.json").read_text())["packages"]
@@ -346,7 +346,7 @@ def test_actual_complete_producer_graph_refusals(
                 assert altered != original
                 metadata.write_bytes(altered)
             elif case == "empty-version":
-                altered = original.replace(b"Version: 26.3\n", b"Version:\n", 1)
+                altered = original.replace(b"Version: 26.4\n", b"Version:\n", 1)
                 assert altered != original
                 metadata.write_bytes(altered)
             else:
@@ -398,7 +398,7 @@ def test_actual_producer_metadata_disappears_after_graph_read(
     prefix = genuine_graph_python.parents[1]
     with genuine_graph_lock(prefix.parent), admission_lease(exclusive=False):
         qualify_complete_graph(genuine_graph_python)
-        metadata = prefix / "lib/python3.13/site-packages/zizmor-1.30.1.dist-info/METADATA"
+        metadata = prefix / "lib/python3.13/site-packages/zizmor-1.33.1.dist-info/METADATA"
         original = metadata.read_bytes()
         held = metadata.with_name("METADATA.actual-retained")
         assert not held.exists()

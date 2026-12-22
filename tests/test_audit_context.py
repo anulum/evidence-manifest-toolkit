@@ -159,7 +159,7 @@ from packaging.utils import canonicalize_name
 expected={row['name']:(row['version'],row['metadata_sha256']) for row in json.loads(Path(sys.argv[1]).read_bytes())['packages']}
 distributions=list(metadata.distributions())
 actual={canonicalize_name(d.metadata['Name']):(d.version,hashlib.sha256(d.read_text('METADATA').encode()).hexdigest()) for d in distributions}
-assert len(distributions)==len(actual)==105 and actual==expected
+assert len(distributions)==len(actual)==106 and actual==expected
 """
     result = subprocess.run(
         [str(python), "-I", "-B", "-c", program, str(SOURCE / "dependency-provenance.json")],
@@ -237,7 +237,7 @@ def test_public_context_reads_actual_source_and_producer_transitions(
     prefix = genuine_graph_python.parents[1]
     with genuine_graph_lock(prefix.parent):
         qualify_complete_graph(genuine_graph_python)
-        metadata = prefix / "lib/python3.13/site-packages/zizmor-1.30.1.dist-info/METADATA"
+        metadata = prefix / "lib/python3.13/site-packages/zizmor-1.33.1.dist-info/METADATA"
         original = metadata.read_bytes()
         held = metadata.with_name("METADATA.context-original")
         assert not held.exists()

@@ -89,7 +89,7 @@ def test_actual_dependency_refusals(root: Path, case: str) -> None:
         path = root / "requirements-dev.in"
         text = path.read_text()
         path.write_text(
-            text.replace("ruff==0.16.10", "ruff==0")
+            text.replace("ruff==0.17.8", "ruff==0")
             if case == "direct-version"
             else text + "execnet==2.1.2\n"
         )

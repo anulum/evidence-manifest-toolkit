@@ -134,7 +134,7 @@ After `make environment`, run `make prepare-test-inputs` before tests on a clean
 
 The POSIX publication tests use the pinned Ubuntu strace 6.8 fixture on Linux amd64. `make prepare-test-fixtures` prepares that fixture independently. Preparation verifies the package, executable and original third-party copyright; `dpkg-deb` extracts into the repository cache without installing a host package. The fixture traces only its own child processes and exercises real syscall errors and interruption boundaries. A missing fixture is unavailable, and cannot yield a passing test result.
 
-The current development graph has 105 genuine installed producers. Environment refusal fixtures verify their interpreter, complete installed versions and original METADATA digests before use. A cache from an earlier graph remains unavailable until coherently renewed. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. Package and maintained-wheel declaration cases start from genuine current native admission, alter one actual source or declaration, require refusal, and verify byte-exact recovery. The local RFC fork is not assigned a registry clean result: its separately recorded upstream query and source security review have distinct scope.
+The current development graph has 106 genuine installed producers. Environment refusal fixtures verify their interpreter, complete installed versions and original METADATA digests before use. A cache from an earlier graph remains unavailable until coherently renewed. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. Package and maintained-wheel declaration cases start from genuine current native admission, alter one actual source or declaration, require refusal, and verify byte-exact recovery. The local RFC fork is not assigned a registry clean result: its separately recorded upstream query and source security review have distinct scope.
 
 Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first acquires the two required original wheel artefacts through `make prepare-test-wheels`. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
 
@@ -185,7 +185,7 @@ code, licence rules, source bytes and native findings remain in force.
 ## Offline development environment
 
 The primary development interpreter is CPython 3.13.18 on Linux x86-64.
-The development lock contains 105 distributions: 104 registry packages and
+The development lock contains 106 distributions: 105 registry packages and
 the separately maintained RFC 8785 fork. The four declared application
 dependencies remain exact pins; declaration agreement grants no domain
 qualification.

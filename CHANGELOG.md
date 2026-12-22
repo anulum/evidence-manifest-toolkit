@@ -23,7 +23,7 @@ capability is qualified.
   The workflow sets neither affected input.
 - The CodeQL analysis uses the command-line tool 2.27.7 instead of 2.27.1, which fixes
   GHSA-xxjw-29hm-5vc9.
-- The development lock moves `filelock` from 4.2.9 to 4.3.0, which fixes its
+- The development lock moves `filelock` from 4.2.9 to 4.7.0, which fixes its
   open advisories of medium and low severity.
 - The provenance guard runs the installed REUSE tool in isolated Python mode, so
   a received repository module cannot replace it.
@@ -85,6 +85,9 @@ capability is qualified.
 - The hosted suite runs in sixteen shards that are balanced by recorded durations.
   The `Infrastructure tests` job requires every shard and applies the 100 %
   coverage threshold to the combined data.
+- The development lock moves 57 packages to their newest compatible releases and gains
+  `ast-serialize`, which mypy requires. The runtime lock moves `rpds-py` from 2026.6.3
+  to 2026.9.1.
 - The CodeQL analysis uses four threads and 12 GiB of memory.
 - The shard plan reads `tools/ci_test_timings_seed.json` when the Actions cache
   holds no duration record.
