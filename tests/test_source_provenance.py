@@ -21,9 +21,10 @@ from pathlib import Path
 
 import pytest
 
+from local_scaffold.inventory import owned_tree
 from local_scaffold.limits import MAX_FILE, MAX_TREE
 from local_scaffold.provenance import analyse_reuse
-from local_scaffold.reports import Fault
+from local_scaffold.reports import Fault, Report
 from tests.conftest import SOURCE, change, payload, run_guard, snapshots, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 
@@ -130,6 +131,19 @@ def test_private_documentation_is_outside_provenance_scope(root: Path) -> None:
     before = snapshots(root)
     payload(run_guard("source_provenance", root), 0)
     assert snapshots(root) == before
+
+
+def test_the_owned_tree_never_names_a_private_document(root: Path) -> None:
+    """The walk that supplies every checked name leaves out the private directory at any depth."""
+    nested = root / "docs/internal/nested"
+    nested.mkdir(parents=True)
+    for path in (nested.parent / "private-input.txt", nested / "private-input.md"):
+        path.write_text("Confidential finite input outside published source ownership.\n")
+    report = Report("source_provenance")
+    names = owned_tree(root, report)
+    assert report.reasons == []
+    assert "docs/index.md" in names
+    assert not [name for name in names if name.startswith("docs/internal")]
 
 
 def test_original_unused_license_cannot_pass(root: Path) -> None:

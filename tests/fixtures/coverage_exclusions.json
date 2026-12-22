@@ -23,6 +23,15 @@
       "invariant_test": "tests/domain/test_guard_invariants.py::test_no_document_contains_its_own_digest"
     },
     {
+      "path": "src/evidence_manifest_toolkit/_detached_admission.py",
+      "function": "_resolve",
+      "pragma": "pragma: no cover",
+      "statement": "raise _Refusal( # pragma: no cover \"kind_unresolved\", pointer, \"Extractor pointer is not absolute.\" )",
+      "function_sha256": "1e03a9c74706219f70f2630be01b9f9901d7d714edc6fb9560d8e274f17f9225",
+      "justification": "The admission refuses a policy whose extractor pointers are not absolute before it reads any content.",
+      "invariant_test": "tests/domain/test_detached_admission.py::test_each_policy_defect_refuses_policy_invalid"
+    },
+    {
       "path": "src/evidence_manifest_toolkit/_directory_publication.py",
       "function": "_rename",
       "pragma": "pragma: no cover",
@@ -138,6 +147,15 @@
       "function_sha256": "e80d1b8e4d53c11f05081dc4e5051c9b0157292c6e3a10699929d92c0ff75487",
       "justification": "The caller grammar applies the same UTC check to the field before the value is constructed.",
       "invariant_test": "tests/domain/test_guard_invariants.py::test_the_caller_grammar_refuses_every_instant_that_utc_refuses"
+    },
+    {
+      "path": "tools/local_scaffold/provenance.py",
+      "function": "verify",
+      "pragma": "pragma: no cover",
+      "statement": "continue",
+      "function_sha256": "9f872c34317600aeb6595a5226e271fcb15cac195ae043bf279b5e30ca7693ad",
+      "justification": "The walk that supplies the names never enters the private document directory.",
+      "invariant_test": "tests/test_source_provenance.py::test_the_owned_tree_never_names_a_private_document"
     },
     {
       "path": "tools/vendor_rfc8785.py",

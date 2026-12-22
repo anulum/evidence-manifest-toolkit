@@ -60,7 +60,7 @@ capability is qualified.
   owns. The published package associates none.
 - Optional bounded outcome file with the six workflow roles for the workflow guard.
 - `docs/coverage-debt.md` and a registered inventory of every coverage exclusion,
-  with a reason and an invariant test for each. Eighteen guards are registered.
+  with a reason and an invariant test for each. Twenty guards are registered.
 - Local repository validation tooling, described in `docs/validation-tooling.md`.
 
 ### Changed
@@ -99,6 +99,8 @@ capability is qualified.
 - The dependency guard reports a scalar or an array in place of the `tool` and
   `mypy` tables with its policy reason.
 - Ignored cache directories no longer use up the time limit of the licence check.
+- Two defensive guards are back: the extractor's refusal of a relative pointer and
+  the provenance check's skip of private document names.
 - The environment-failure tests name the CPython 3.13 coverage wheel and select
   the failing call by its path.
 

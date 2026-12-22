@@ -470,6 +470,10 @@ def _resolve(document: JsonValue, pointer: str) -> JsonValue:
 
     Stage 0 admits only absolute pointers, so a pointer always names a member below the document root.
     """
+    if not pointer.startswith("/"):
+        raise _Refusal(  # pragma: no cover
+            "kind_unresolved", pointer, "Extractor pointer is not absolute."
+        )
     node = document
     for token in pointer[1:].split("/"):
         key = token.replace("~1", "/").replace("~0", "~")

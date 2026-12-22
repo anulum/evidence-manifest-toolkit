@@ -185,6 +185,8 @@ def verify(root: Path, report: Report) -> None:
     """
     files = owned_tree(root, report)
     for name in files:
+        if name.startswith("docs/internal/"):
+            continue  # pragma: no cover
         try:
             if check_source_material(root, name, report):
                 continue

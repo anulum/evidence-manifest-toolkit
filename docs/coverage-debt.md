@@ -14,7 +14,7 @@ The combined hosted coverage of `src/evidence_manifest_toolkit` and `tools`
 must be 100 % of statements and branches. No file is omitted and no pattern is
 excluded.
 
-Eighteen guards carry a `pragma: no cover` or `pragma: no branch`, because no
+Twenty guards carry a `pragma: no cover` or `pragma: no branch`, because no
 input reaches them: an earlier check already guarantees what they check. They
 stay in the code in case that check changes, and are never removed for
 coverage.
@@ -28,6 +28,7 @@ difference between the inventory and this table.
 | --- | --- | --- | --- |
 | `src/evidence_manifest_toolkit/_cli.py` | `_path` | The argument parser requires every path option that an operation reads and refuses the command before the operation starts. | `test_the_parser_requires_every_path_that_an_operation_reads` |
 | `src/evidence_manifest_toolkit/_closure.py` | `traverse_closure` | A cycle would need a document that contains its own SHA-256 digest. Every document's bytes are compared with its reference before its own references are followed. | `test_no_document_contains_its_own_digest` |
+| `src/evidence_manifest_toolkit/_detached_admission.py` | `_resolve` | The admission refuses a policy whose extractor pointers are not absolute before it reads any content. | `test_each_policy_defect_refuses_policy_invalid` |
 | `src/evidence_manifest_toolkit/_directory_publication.py` | `_rename` | The tests run on Linux. Any other platform lacks `renameat2`, and the next statement gives a C library without it the same refusal. | `test_a_c_library_without_renameat2_is_unsupported` |
 | `src/evidence_manifest_toolkit/_directory_publication.py` | `publish_directory` | Only a failed open of the parent leaves the descriptor negative. That failure leaves the block as an exception, which coverage does not count as an exit of this branch. | `test_a_missing_parent_directory_is_a_storage_refusal` |
 | `src/evidence_manifest_toolkit/_json.py` | `_validate_decoded` | The JSON decoder gives every object member a string name. | `test_the_parser_yields_only_json_values` |
@@ -41,6 +42,7 @@ difference between the inventory and this table.
 | `src/evidence_manifest_toolkit/_signing_authority.py` | `signing_public_key` | The trust state already authenticated every delegated certificate with the same key and envelopes and refused a failure. | `test_a_certificate_without_its_root_envelope_delegates_nothing` |
 | `src/evidence_manifest_toolkit/_software_sources.py` | `_history` | A repeated table would need to contain its own SHA-256 digest. Every table's bytes are compared with its reference before its predecessor is read. | `test_no_software_table_precedes_itself` |
 | `src/evidence_manifest_toolkit/_successor_configuration.py` | `decode_successor_trust` | The caller grammar applies the same UTC check to the field before the value is constructed. | `test_the_caller_grammar_refuses_every_instant_that_utc_refuses` |
+| `tools/local_scaffold/provenance.py` | `verify` | The walk that supplies the names never enters the private document directory. | `test_the_owned_tree_never_names_a_private_document` |
 | `tools/vendor_rfc8785.py` | `build_wheel` | The digest of the whole upstream wheel is checked first, which fixes its members. | `test_another_source_or_name_builds_nothing` |
 | `tools/vendor_rfc8785.py` | `build_wheel` | The digest of the whole upstream wheel is checked first, which fixes its implementation. | `test_another_source_or_name_builds_nothing` |
 | `tools/vendor_rfc8785.py` | `build_wheel` | The digest of the whole upstream wheel is checked first, which fixes the corrected implementation. | `test_another_source_or_name_builds_nothing` |
