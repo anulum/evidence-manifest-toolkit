@@ -28,6 +28,13 @@ The archive metadata titles the record "SC NEUROMORPHIC COMPUTING
 SYSTEMS Evidence Manifest Toolkit", so it names the group the repository
 belongs to; only the title changes.
 
+The environment-failure tests no longer depend on the state of the checkout.
+The missing-tool fixture names the CPython 3.13 coverage wheel; it had taken the
+first of two wheels in directory order. The test of an unreadable owned entry
+selects the failing call by its path; it had used the call's ordinal, which differs
+between the first run after a checkout, which writes the bytecode cache, and every
+later run.
+
 The source provenance check no longer carries a second, unreachable skip
 of `docs/internal/` names that was excluded from coverage: the
 owned-tree walk never enters that directory and reports it when it is

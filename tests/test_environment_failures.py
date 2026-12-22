@@ -46,7 +46,8 @@ def missing_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Build an actual isolated interpreter with only the verified trace producer."""
     directory = tmp_path_factory.mktemp("missing-tool-environment")
     python = directory / "bin/python"
-    wheel = next((SOURCE / ".tool-cache/wheelhouse").glob("coverage-7.16.2-*.whl"))
+    # The wheelhouse also holds the CPython 3.14 wheel, and a directory lists in any order.
+    (wheel,) = (SOURCE / ".tool-cache/wheelhouse").glob("coverage-7.16.2-cp313-cp313-*.whl")
     assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
         "4358b9c8c0125b460407f3017c6cce8156e904b32772c5630d27112f52bdbfe5"
     )
@@ -648,30 +649,11 @@ def test_public_cli_actual_unhandled_stat_fault_is_safe(
     command = source_python(
         str(SOURCE / "tools/check_repository_inventory.py"), "--root", str(root), "--json"
     )
-    probe = tmp_path / "actual_original_public_owned_entry.native-trace"
-    result = subprocess.run(
-        [
-            str(actual_strace),
-            "-qq",
-            "-s",
-            "4096",
-            "-o",
-            str(probe),
-            "-e",
-            "trace=lstat,newfstatat",
-            *command,
-        ],
-        cwd=SOURCE,
-        capture_output=True,
-        timeout=30,
-    )
+    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=30)
     payload(result, 0)
-    lines = probe.read_bytes().splitlines()
+    # The path selects the call. Its ordinal among all calls is no stable address: the first run
+    # after a checkout also writes the bytecode cache, which costs calls no later run repeats.
     # An interpreter built against a current glibc reaches lstat through newfstatat.
-    first = next(line for line in lines if os.fsencode(target) in line)
-    syscall = first.split(b"(", 1)[0].decode()
-    calls = [line for line in lines if line.startswith(syscall.encode() + b"(")]
-    ordinal = calls.index(first) + 1
     trace = tmp_path / "actual_public_owned_entry_EIO.native-trace"
     result = subprocess.run(
         [
@@ -681,10 +663,12 @@ def test_public_cli_actual_unhandled_stat_fault_is_safe(
             "4096",
             "-o",
             str(trace),
+            "-P",
+            str(target),
             "-e",
-            "trace=" + syscall,
+            "trace=lstat,newfstatat",
             "-e",
-            "inject=" + syscall + ":error=EIO:when=" + str(ordinal),
+            "inject=lstat,newfstatat:error=EIO:when=1",
             *command,
         ],
         cwd=SOURCE,
