@@ -110,6 +110,10 @@ capability is qualified.
   the failing call by its path.
 - The licence change tests give the licence checker at least 16 seconds instead of
   four, so a busy machine no longer fails them.
+- The test of the audit producer works in its own copy. Before, checks that ran at the
+  same time found the audit of the checkout unavailable.
+- Two tests that watch system calls have wider time limits, so a busy machine no
+  longer fails them.
 
 ### Repository hygiene
 

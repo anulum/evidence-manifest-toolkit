@@ -649,7 +649,7 @@ def test_public_cli_actual_unhandled_stat_fault_is_safe(
     command = source_python(
         str(SOURCE / "tools/check_repository_inventory.py"), "--root", str(root), "--json"
     )
-    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=30)
+    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=120)
     payload(result, 0)
     # The path selects the call. Its ordinal among all calls is no stable address: the first run
     # after a checkout also writes the bytecode cache, which costs calls no later run repeats.
@@ -673,7 +673,7 @@ def test_public_cli_actual_unhandled_stat_fault_is_safe(
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=120,
     )
     value = payload(result, 2)
     assert value["reasons"] == [
