@@ -17,5 +17,5 @@ SOURCE_PINS: Final = {
     "requirements-dev.in": "4befc8e16f07989488cad8cfd56c2a34122563c45bfb5a72d69a5eec2880c692",
     "requirements-dev.txt": "de9f7ca912bd05b77ae99a29385981ab73318c84fbf92b52002e3f34b30e8105",
     "requirements-runtime.txt": "77447e22a0ed70905472e26ee12dd3eb0af4e7f447deff5faa7e550353c66845",
-    "dependency-provenance.json": "f3b515bffcbb6666a4c8032ba6cbf35a2d7128b8ea38cf61b0ad6aa5b35fd01b",
+    "dependency-provenance.json": "f3dec035f7d9daa4fe53094f4ec88a4239288a2604d72e9902517a7a1b485ea1",
 }

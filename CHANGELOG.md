@@ -21,6 +21,8 @@ capability is qualified.
 
 - The CodeQL actions move from 4.39.4 to 4.39.7, which fixes GHSA-r4rr-x8p7-qv2x.
   The workflow sets neither affected input.
+- The CodeQL analysis uses the command-line tool 2.27.7 instead of 2.27.1, which fixes
+  GHSA-xxjw-29hm-5vc9.
 - The development lock moves `filelock` from 4.2.9 to 4.3.0, which fixes its
   open advisories of medium and low severity.
 - The provenance guard runs the installed REUSE tool in isolated Python mode, so
