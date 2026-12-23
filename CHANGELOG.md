@@ -18,6 +18,11 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   for all versions. `CITATION.cff` carries the version, the release date and both
   DOIs, and the documentation check accepts only these two.
 
+### Changed
+
+- The development lock moves `jsonpointer` from 3.12 to 3.13 and the type stubs of
+  jsonschema, Markdown and PyYAML to their releases of 23 December 2026.
+
 ### Fixed
 
 - The page of evidence-core version 3 shows its lists as lists. Eight followed their
