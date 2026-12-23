@@ -21,7 +21,6 @@ from pathlib import Path
 from typing import Literal
 
 import pytest
-from tests.conftest import CHILD_SECONDS
 from tests.domain.test_verification_report_sources import _array, _mapping, _object, _text
 
 from evidence_manifest_toolkit import (
@@ -303,6 +302,10 @@ def test_public_constructor_refuses_missing_or_changed_whole_packaged_resource(
     tmp_path : Path
         Owned complete package copies, native child entry scripts and coverage data.
     """
+    # A program that runs with a package copy imports this module without the repository's tools,
+    # which the shared configuration needs. Only this test loads it.
+    from tests.conftest import CHILD_SECONDS
+
     binding, _, originals = _sources()
     package = _ROOT / "src/evidence_manifest_toolkit"
     original_schema = (package / "_schemas/successor_caller_trust.json").read_bytes()
