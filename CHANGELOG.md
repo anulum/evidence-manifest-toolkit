@@ -20,6 +20,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ### Fixed
 
+- The page of evidence-core version 3 shows its lists as lists. Eight followed their
+  sentence without a blank line and two inner lists had too little indentation, so the
+  site ran 39 points into the text around them.
 - The tests that read a record of system calls join a call which the record splits when
   another process reports before the call ends. Such a call counted as missing before.
 - The tests give each child process at least 120 seconds before it counts as hung.

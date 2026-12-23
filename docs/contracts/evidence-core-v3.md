@@ -39,11 +39,13 @@ a detached assertion is admitted, and the operation `admit_detached_assertion` i
 ### 5.1 The carrier
 
 A detached assertion is an envelope with exactly two members:
+
 - `statement`, valid against `evidence_manifest_toolkit.signed_statement.v2`;
 - `signature`, 64 raw Ed25519 bytes in canonical unpadded base64url.
 
 **The statement.** It holds the fields of `signed_statement.v1`, with `signature_context` fixed to
 `group_statement`, plus two more:
+
 - `assertion_kind`: the kind of record within its content schema;
 - `assertion_scope`: an object of axis names to string values.
 
@@ -67,16 +69,17 @@ bytes:
 
 The caller selects one snapshot, `evidence_manifest_toolkit.assertion_policy.v1`, independently of the assertion, by
 the SHA-256 of its exact bytes. The snapshot holds:
+
 - **Its trust class.**
 - **The public keys it knows**, each under its key identity.
 - **Assertion profiles.** For each content schema identifier, a JSON Pointer to the content's kind and to its stable
   principal, the closed set of scope axes, and the axes required.
 - **Grant rows** (`evidence_manifest_toolkit.assertion_grant.v1`). Each row has:
-  - a row identity, a principal and a key identity;
-  - an opaque role;
-  - its permitted (schema identifier, kind) pairs and permitted purposes;
-  - its scope selectors;
-  - a half-open validity `[valid_from, valid_until)`.
+    - a row identity, a principal and a key identity;
+    - an opaque role;
+    - its permitted (schema identifier, kind) pairs and permitted purposes;
+    - its scope selectors;
+    - a half-open validity `[valid_from, valid_until)`.
 - **Revoked keys and revoked rows.**
 - **The principals that may countersign an admission receipt**, each with its key and validity.
 
@@ -118,6 +121,7 @@ when the key is not revoked and every row naming it is.
 
 **Several complete rows.** When several complete rows remain, each authorises the same assertion on its own. The
 decision names all of them, sorted by row digest. Nothing else creates authority:
+
 - no file order;
 - no sort winner;
 - no union of partial rows;
@@ -126,18 +130,20 @@ decision names all of them, sorted by row digest. Nothing else creates authority
 ### 5.4 Trusted time
 
 The trusted time is never the claimed signing time.
+
 - **Current mode** takes it from the caller's qualified clock.
 - **Historical mode** takes it from an `evidence_manifest_toolkit.admission_receipt.v1` that a policy-named principal
   countersigned. The receipt binds:
-  - the digest of the exact envelope;
-  - the signer key and the principal;
-  - the snapshot digest;
-  - the complete sorted set of eligible row digests;
-  - the countersigner, its key, and the trusted time.
+    - the digest of the exact envelope;
+    - the signer key and the principal;
+    - the snapshot digest;
+    - the complete sorted set of eligible row digests;
+    - the countersigner, its key, and the trusted time.
 
-  Its message is `GOTM-EMT-ADMISSION-RECEIPT-V1`, one line feed, and the RFC 8785 serialisation of the receipt.
+    Its message is `GOTM-EMT-ADMISSION-RECEIPT-V1`, one line feed, and the RFC 8785 serialisation of the receipt.
 
 **Receipt refusals.**
+
 - A receipt for another assertion, key, principal or snapshot refuses, and so does one that binds another row set.
 - The countersigner's own authority is decided by the qualified clock, never by another receipt: it must be named
   with that key, unrevoked and valid at the clock time.
@@ -158,6 +164,7 @@ The operation returns an `AdmissionDecision`. The decision fields are, in order:
 `detail`, `eligible_row_digests`, `policy_digest`, `key_id`, `time_source`, `trusted_time`, `stage_counts`.
 
 The decision reports:
+
 - the outcome, and the refusal code, pointer and reason when it refuses;
 - every eligible row digest;
 - the snapshot digest and the signer key identity;
@@ -189,6 +196,7 @@ owns. Consumers of versions 1 and 2 are unaffected.
 ## Freeze
 
 Version 3 counts as frozen only when four things exist together:
+
 - this page, at a recorded digest;
 - the conformance vector pack for version 3;
 - a passing run of that pack against this repository;
