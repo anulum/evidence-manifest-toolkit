@@ -25,7 +25,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   site ran 39 points into the text around them.
 - The tests that read a record of system calls join a call which the record splits when
   another process reports before the call ends. Such a call counted as missing before.
-- The tests give each child process at least 120 seconds before it counts as hung.
+- The tests give a child process 120 seconds before it counts as hung. Two tests check that a
+  call ends before its own deadline; that deadline now lies above the limit of the test.
 - The test of a timed-out process group gives the group ten seconds to start instead of two.
 
 ## [0.1.0] - 2026-12-22

@@ -71,10 +71,11 @@ def test_one_byte_over_the_bound_is_refused() -> None:
 
 
 def test_a_large_reply_is_refused_and_the_child_is_stopped() -> None:
-    """A child that keeps writing is killed once the bound is passed, long before it ends."""
+    """A child that keeps writing is killed once the bound is passed, long before its deadline."""
     started = time.monotonic()
     _refused(
-        _python("import sys, time\nwhile True: sys.stdout.write('x' * 65536); sys.stdout.flush()")
+        _python("import sys, time\nwhile True: sys.stdout.write('x' * 65536); sys.stdout.flush()"),
+        timeout=2 * CHILD_SECONDS,
     )
     assert time.monotonic() - started < CHILD_SECONDS
 

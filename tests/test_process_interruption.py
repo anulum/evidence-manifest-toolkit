@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.processes import run_process
-from tests.conftest import CHILD_SECONDS, SOURCE, source_python
+from tests.conftest import SOURCE, source_python
 
 CHILD = (
     "import os,sys,time;"
@@ -35,7 +35,7 @@ INTERRUPTED_PROGRAM = (
     "signal.signal(signal.SIGTERM, interrupted)\n"
     "try:\n"
     "    result = run_process([sys.executable, '-I', '-c', " + repr(CHILD) + ", sys.argv[2]],"
-    " Path(sys.argv[1]), 60)\n"
+    " Path(sys.argv[1]), 120)\n"
     "except KeyboardInterrupt:\n"
     "    print('interrupted', signal.getsignal(signal.SIGTERM) is interrupted,"
     " signal.getsignal(signal.SIGINT) is signal.default_int_handler)\n"
@@ -93,7 +93,7 @@ def test_actual_interruption_at_any_loop_point_ends_cleanly(
             *source_python("-c", INTERRUPTED_PROGRAM, str(tmp_path), str(child)),
         ],
         capture_output=True,
-        timeout=CHILD_SECONDS,
+        timeout=90,  # Below the 120 seconds of the call, so one that waits for its deadline fails.
     )
     assert (result.returncode, result.stdout, result.stderr) == (0, b"interrupted True True\n", b"")
     assert "--- " + signum + " " in trace.read_text()
