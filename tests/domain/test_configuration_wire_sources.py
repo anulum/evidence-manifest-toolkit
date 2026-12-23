@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
-from tests.conftest import source_python
+from tests.conftest import CHILD_SECONDS, source_python
 from tests.domain.test_cli_evidence_sources import _inputs, _run, _source
 
 _SIGNED_SOURCE = Path(__file__).parent / "fixtures/cli-signer-empty-installation-source.json"
@@ -270,7 +270,7 @@ def test_malformed_signing_configuration_file_is_refused(tmp_path: Path, case: s
         cwd=Path(__file__).resolve().parents[2] / "src",
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stdout, result.stderr) == (

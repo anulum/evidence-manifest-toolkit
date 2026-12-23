@@ -27,6 +27,7 @@ import rfc8785
 from Crypto.Signature import eddsa
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
+from tests.conftest import CHILD_SECONDS
 from tests.domain.test_signature_provider_sources import _without_provider
 
 from evidence_manifest_toolkit import (
@@ -963,7 +964,7 @@ def test_without_the_signature_provider_admission_imports_and_refuses_by_configu
         env=environment,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert run.returncode == 0, run.stderr

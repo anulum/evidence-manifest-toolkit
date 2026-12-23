@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import SOURCE, payload, run_guard, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, snapshots, source_python
 
 #: The published inventory must equal the committed one, which the repository-inventory gate
 #: holds to the committed domain file. Reading it here, rather than keeping a second literal
@@ -41,7 +41,7 @@ def actual_strace() -> Path:
         "40e4ca01654c733c06fabee65168da4c177117b1bd084f3a752bc8a989736e04"
     )
     version = subprocess.run(
-        [str(executable), "--version"], capture_output=True, timeout=10, check=True
+        [str(executable), "--version"], capture_output=True, timeout=CHILD_SECONDS, check=True
     )
     assert b"strace -- version 6.8" in version.stdout
     return executable

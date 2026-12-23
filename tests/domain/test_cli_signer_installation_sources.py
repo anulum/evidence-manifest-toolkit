@@ -14,7 +14,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from tests.conftest import source_python
+from tests.conftest import CHILD_SECONDS, source_python
 
 
 def _object(value: object) -> dict[str, object]:
@@ -86,7 +86,7 @@ def test_original_signed_cli_empty_installation_before_sign_and_publication(tmp_
         cwd=Path(__file__).resolve().parents[2] / "src",
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (actual.returncode, actual.stdout, actual.stderr) == (

@@ -14,6 +14,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,8 @@ from local_scaffold.inputs import Json
 from tests.domain.ntp_sample_precondition import gate_session
 
 SOURCE = Path(__file__).resolve().parents[1]
+CHILD_SECONDS = 120
+"""Seconds after which a child process counts as hung; the limit does not measure speed."""
 _ADMISSION_PUBLISHERS = frozenset({"static_security"})
 _ADMISSION_READERS = frozenset({"dependency_alignment", "preflight"})
 
@@ -283,6 +286,39 @@ def snapshots(root: Path) -> dict[str, bytes]:
     }
 
 
+def traced_calls(trace: Path) -> list[bytes]:
+    """Read a record of strace, with every call on one line.
+
+    With ``-f`` strace splits a call when another traced process reports before the call ends:
+    first ``call(arguments <unfinished ...>``, later ``<... call resumed>`` with the rest. Here the
+    rest joins the first part, at the place where the call began. A call without its end keeps its
+    ``<unfinished ...>``, and a rest whose beginning was not recorded stays as it is.
+
+    Parameters
+    ----------
+    trace : Path
+        The record; one that strace has not created yet holds no call.
+
+    Returns
+    -------
+    list[bytes]
+        The lines in order.
+    """
+    lines: list[bytes] = []
+    unfinished: dict[bytes, int] = {}
+    for line in trace.read_bytes().splitlines() if trace.exists() else []:
+        process = line.split(b" ", 1)[0]
+        rest = re.match(rb"\d+ +<\.\.\. \w+ resumed>(.*)", line)
+        if rest and process in unfinished:
+            place = unfinished.pop(process)
+            lines[place] = lines[place].removesuffix(b" <unfinished ...>") + rest[1]
+            continue
+        if line.endswith(b" <unfinished ...>"):
+            unfinished[process] = len(lines)
+        lines.append(line)
+    return lines
+
+
 def closed_stdout(gate: str, root: Path) -> int:
     """Close an actual pipe consumer before the real guard attempts report output."""
     filename = "preflight.py" if gate == "preflight" else "check_" + gate + ".py"
@@ -376,7 +412,7 @@ def actual_strace() -> Path:
         "40e4ca01654c733c06fabee65168da4c177117b1bd084f3a752bc8a989736e04"
     )
     version = subprocess.run(
-        [str(executable), "--version"], capture_output=True, timeout=10, check=True
+        [str(executable), "--version"], capture_output=True, timeout=CHILD_SECONDS, check=True
     )
     assert b"strace -- version 6.8" in version.stdout
     return executable

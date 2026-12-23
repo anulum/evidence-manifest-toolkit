@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import SOURCE, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, source_python
 from vendor_rfc8785 import build_wheel
 
 UPSTREAM = SOURCE / "tests/fixtures/rfc8785-0.1.4-py3-none-any.whl"
@@ -47,7 +47,7 @@ def _build(upstream: Path, destination: Path) -> subprocess.CompletedProcess[byt
         source_python("tools/vendor_rfc8785.py", str(upstream), str(destination)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
 

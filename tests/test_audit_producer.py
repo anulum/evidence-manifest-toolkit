@@ -16,7 +16,15 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import SOURCE, clone_dependency, payload, run_guard, snapshots, source_python
+from tests.conftest import (
+    SOURCE,
+    clone_dependency,
+    payload,
+    run_guard,
+    snapshots,
+    source_python,
+    traced_calls,
+)
 from tests.conftest import actual_strace as actual_strace
 
 
@@ -177,7 +185,7 @@ def test_public_producer_native_startup_failures_retain_attempt(
     old_caches = {p.name for p in store.glob("http-*")}
     source_before = snapshots(audited_clone)
     syscall = fault.partition(":")[0]
-    lines = baseline_trace.read_bytes().splitlines()
+    lines = traced_calls(baseline_trace)
     marker = b'"http-' if case == "cache-mkdir" else b"prctl(PR_SET_CHILD_SUBREAPER, 1)"
     matched = next(line for line in lines if marker in line)
     parent = matched.split(maxsplit=1)[0]

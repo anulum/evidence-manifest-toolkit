@@ -21,8 +21,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests.conftest import CHILD_SECONDS, source_python, traced_calls
 from tests.conftest import actual_strace as actual_strace
-from tests.conftest import source_python
 from tests.domain.test_cli_evidence_sources import _inputs, _source
 
 _SOURCE_ROOT = Path(__file__).resolve().parents[2] / "src"
@@ -62,9 +62,14 @@ def _seal_with_denied_open(
         PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(directory), TMP=str(directory), TEMP=str(directory)
     )
     result = subprocess.run(
-        command, cwd=_SOURCE_ROOT, env=environment, capture_output=True, timeout=60, check=False
+        command,
+        cwd=_SOURCE_ROOT,
+        env=environment,
+        capture_output=True,
+        timeout=CHILD_SECONDS,
+        check=False,
     )
-    return result, trace.read_bytes().splitlines()
+    return result, traced_calls(trace)
 
 
 @pytest.mark.parametrize("name", ("registry_snapshot.json", "manifest.json"))

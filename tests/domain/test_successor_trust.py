@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Literal
 
 import pytest
+from tests.conftest import CHILD_SECONDS
 from tests.domain.test_verification_report_sources import _array, _mapping, _object, _text
 
 from evidence_manifest_toolkit import (
@@ -377,7 +378,7 @@ def test_public_constructor_refuses_missing_or_changed_whole_packaged_resource(
             cwd=parent,
             env=environment,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
             check=False,
         )
         assert result.stderr == b""

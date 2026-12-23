@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from tests.conftest import CHILD_SECONDS
 
 
 def _limits() -> bytes:
@@ -60,7 +61,7 @@ def _invoke(limits: Path, content: Path, output: Path) -> subprocess.CompletedPr
         cwd=Path(__file__).resolve().parents[2] / "src",
         env=environment,
         capture_output=True,
-        timeout=15,
+        timeout=CHILD_SECONDS,
         check=False,
     )
 

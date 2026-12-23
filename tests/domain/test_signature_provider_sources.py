@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 import rfc8785
+from tests.conftest import CHILD_SECONDS
 
 type _Wire = None | bool | int | float | str | list[_Wire] | dict[str, _Wire]
 
@@ -220,7 +221,7 @@ def _without_provider(root: Path, environment: dict[str, str]) -> Path:
         ],
         env=uv_environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     python = root / "bin/python"
@@ -246,7 +247,7 @@ def _without_provider(root: Path, environment: dict[str, str]) -> Path:
         ],
         env=uv_environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert b"falling back" not in synced.stderr.lower()
@@ -254,7 +255,7 @@ def _without_provider(root: Path, environment: dict[str, str]) -> Path:
         [str(python), "-B", "-I", "-c", "import sysconfig;print(sysconfig.get_path('purelib'))"],
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert observed.stderr == b""
@@ -303,7 +304,7 @@ def _without_provider(root: Path, environment: dict[str, str]) -> Path:
         ],
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert inspected.stderr == b""
@@ -332,7 +333,7 @@ def _provider_library_copy(python: Path, environment: dict[str, str]) -> dict[Pa
         [str(python), "-B", "-I", "-c", "import sysconfig;print(sysconfig.get_path('purelib'))"],
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert observed.stderr == b""
@@ -438,14 +439,14 @@ def test_original_missing_provider_cli_whole_error_storage_and_report_recovery(
         backend = next(path for path in copied if path.name == "_ed25519.abi3.so")
         original_mode = backend.stat().st_mode & 0o777
         healthy = subprocess.run(
-            probe, env=environment, capture_output=True, timeout=30, check=True
+            probe, env=environment, capture_output=True, timeout=CHILD_SECONDS, check=True
         )
         assert (healthy.stdout, healthy.stderr) == (b"ready\n", b"")
         backend.chmod(0)
         with pytest.raises(PermissionError):
             backend.read_bytes()
         failed_probe = subprocess.run(
-            probe, env=environment, capture_output=True, timeout=30, check=False
+            probe, env=environment, capture_output=True, timeout=CHILD_SECONDS, check=False
         )
         assert failed_probe.returncode == 1
         assert b"OSError" in failed_probe.stderr and b"_ed25519" in failed_probe.stderr
@@ -470,7 +471,7 @@ def test_original_missing_provider_cli_whole_error_storage_and_report_recovery(
             cwd=_SOURCE / "src",
             env=environment,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
             check=False,
         )
     finally:
@@ -497,7 +498,7 @@ def test_original_missing_provider_cli_whole_error_storage_and_report_recovery(
         cwd=_SOURCE / "src",
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (recovered.returncode, recovered.stderr) == (0, b"")

@@ -26,6 +26,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from tests.conftest import actual_strace as actual_strace
+from tests.conftest import traced_calls
 from tests.domain.self_bound_inputs import self_bound_inputs
 from tests.domain.test_entry_method_read_faults import _METHOD, _command, _launch
 
@@ -34,12 +35,12 @@ from evidence_manifest_toolkit._clock_verdict import CHECK_IDS
 _QUALIFIED = Fraction(15, 1_000_000)
 
 
-def _request_id_draw(trace: bytes) -> int:
+def _request_id_draw(trace: list[bytes]) -> int:
     """Return the ordinal of the main process's ``getrandom`` that draws the request identifier.
 
     Parameters
     ----------
-    trace : bytes
+    trace : list of bytes
         An unfaulted ``strace -f`` trace of ``openat`` and ``getrandom``, one call per line,
         each line led by its process identifier.
 
@@ -48,9 +49,8 @@ def _request_id_draw(trace: bytes) -> int:
     int
         The one-based ordinal among the main process's ``getrandom`` calls.
     """
-    lines = trace.splitlines()
-    main = lines[0].split(b" ", 1)[0]
-    own = [line for line in lines if line.split(b" ", 1)[0] == main]
+    main = trace[0].split(b" ", 1)[0]
+    own = [line for line in trace if line.split(b" ", 1)[0] == main]
     opened = next(index for index, line in enumerate(own) if str(_METHOD).encode() in line)
     draws = [index for index, line in enumerate(own) if b" getrandom(" in line]
     request = next(i for i in draws if i > opened and own[i].endswith(b", 16, 0) = 16"))
@@ -81,7 +81,7 @@ def test_an_unexpected_local_failure_is_an_unavailable_implementation(
         [*tracing, "-o", str(plain)], _command(first, unfaulted / "report.json"), unfaulted
     )
     assert (result.returncode, result.stderr) == (0, b"")
-    ordinal = _request_id_draw(plain.read_bytes())
+    ordinal = _request_id_draw(traced_calls(plain))
 
     case = self_bound_inputs(faulted, rate=_QUALIFIED, declared_checks=checks)
     report = faulted / "report.json"
@@ -101,7 +101,7 @@ def test_an_unexpected_local_failure_is_an_unavailable_implementation(
         separators=(",", ":"),
     ).encode("ascii")
     assert (result.returncode, result.stdout, result.stderr) == (4, expected, b"")
-    injected = [line for line in trace.read_bytes().splitlines() if b"(INJECTED)" in line]
+    injected = [line for line in traced_calls(trace) if b"(INJECTED)" in line]
     assert len(injected) == 1
     assert b" getrandom(" in injected[0] and b", 16, 0)" in injected[0] and b"EIO" in injected[0]
     assert not report.exists()

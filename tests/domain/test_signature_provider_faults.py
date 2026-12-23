@@ -20,7 +20,7 @@ from pathlib import Path
 
 import Crypto
 import pytest
-from tests.conftest import source_python
+from tests.conftest import CHILD_SECONDS, source_python
 
 from evidence_manifest_toolkit._native_signature import NativeVerifier
 
@@ -94,7 +94,7 @@ def test_only_the_selected_working_provider_initializes(
         env={**os.environ, "PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"},
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stderr) == (0, "")

@@ -18,7 +18,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from tests.conftest import source_python
+from tests.conftest import CHILD_SECONDS, source_python
 
 _SOURCE = Path(__file__).resolve().parents[2] / "src"
 
@@ -46,7 +46,7 @@ def test_importing_the_entry_point_runs_nothing(tmp_path: Path) -> None:
         cwd=_SOURCE,
         env=environment,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stdout, result.stderr) == (

@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 import pytest
+from tests.conftest import CHILD_SECONDS
 
 from evidence_manifest_toolkit import StorageError
 from evidence_manifest_toolkit._timesyncd_capture import (
@@ -75,7 +76,7 @@ def test_a_large_reply_is_refused_and_the_child_is_stopped() -> None:
     _refused(
         _python("import sys, time\nwhile True: sys.stdout.write('x' * 65536); sys.stdout.flush()")
     )
-    assert time.monotonic() - started < 5.0
+    assert time.monotonic() - started < CHILD_SECONDS
 
 
 def test_the_child_reads_dev_null_and_sees_only_lc_all() -> None:
@@ -106,15 +107,15 @@ def test_a_command_that_cannot_start_is_refused(tmp_path: Path) -> None:
 def test_a_command_past_its_timeout_is_refused_and_reaped() -> None:
     """A child still running at the deadline is killed and the capture refused at once."""
     started = time.monotonic()
-    _refused(_python("import time; time.sleep(30)"), timeout=0.5)
-    assert time.monotonic() - started < 5.0
+    _refused(_python("import time; time.sleep(600)"), timeout=0.5)
+    assert time.monotonic() - started < CHILD_SECONDS
 
 
 def test_a_child_that_closes_its_output_and_lingers_is_refused() -> None:
     """The deadline covers the exit too, not only the output."""
     started = time.monotonic()
-    _refused(_python("import os, time; os.close(1); os.close(2); time.sleep(30)"), timeout=0.5)
-    assert time.monotonic() - started < 5.0
+    _refused(_python("import os, time; os.close(1); os.close(2); time.sleep(600)"), timeout=0.5)
+    assert time.monotonic() - started < CHILD_SECONDS
 
 
 def test_the_live_capture_returns_one_whole_ntp_message() -> None:

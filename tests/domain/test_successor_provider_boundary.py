@@ -16,6 +16,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Literal
 
+from tests.conftest import CHILD_SECONDS
 from tests.domain.method_rule_inputs import method_rule_inputs
 from tests.domain.protected_control_inputs import protected_control_inputs
 from tests.domain.protected_state_inputs import protected_state_inputs
@@ -95,7 +96,7 @@ def test_real_missing_provider_does_not_replace_v2_method_errors_or_legacy_recov
         cwd=_ROOT / "src",
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (first.returncode, first.stdout, first.stderr) == (
@@ -218,7 +219,7 @@ def test_real_missing_provider_does_not_replace_v2_method_errors_or_legacy_recov
                     cwd=_ROOT / "src",
                     env=environment,
                     capture_output=True,
-                    timeout=30,
+                    timeout=CHILD_SECONDS,
                     check=False,
                 )
                 assert (result.returncode, result.stdout, result.stderr) == (

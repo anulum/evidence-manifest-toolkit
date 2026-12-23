@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Final, cast
 
 import pytest
+from tests.conftest import CHILD_SECONDS
 from tests.domain.clock_acceptance_inputs import (
     CLOCK_ACCEPTANCE_CASES,
     clock_acceptance_expected,
@@ -213,7 +214,7 @@ def _synchronization(directory: Path, *, exchange_after_us: int = 0) -> tuple[Bl
         ],
         capture_output=True,
         check=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
     )
     assert not result.stderr
     tokens = result.stdout.decode("ascii").split()

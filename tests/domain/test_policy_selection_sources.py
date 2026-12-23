@@ -19,6 +19,7 @@ from typing import cast
 
 import pytest
 from coverage import Coverage
+from tests.conftest import CHILD_SECONDS
 from tests.domain.test_cli_evidence_sources import _inputs, _run, _source, _transport
 from tests.domain.test_verification_report_sources import (
     _array,
@@ -346,7 +347,7 @@ def test_original_whole_policy_scope_refusal_and_cli_recovery(field: str, tmp_pa
             cwd=repository / "src",
             env=environment,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
             check=False,
         )
         assert (actual.returncode, actual.stdout, actual.stderr) == (status, expected, b"")

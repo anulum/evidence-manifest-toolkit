@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 from tests.conftest import actual_strace as actual_strace
-from tests.conftest import source_python
+from tests.conftest import source_python, traced_calls
 from tests.domain.test_cli_qpu_reference_sources import _materialize_store
 from tests.domain.test_qpu_reference_closure_sources import _canonical, _whole_report_sources
 from tests.domain.test_qpu_registry_sources import _construction_sources
@@ -156,7 +156,7 @@ def test_unreadable_qpu_bindings_stop_the_seal(
         {"operation": "seal", "reasons": [reason]}, sort_keys=True, separators=(",", ":")
     ).encode("ascii")
     assert (result.returncode, result.stdout, result.stderr) == (4, expected, b"")
-    injected = [line for line in trace.read_bytes().splitlines() if b"(INJECTED)" in line]
+    injected = [line for line in traced_calls(trace) if b"(INJECTED)" in line]
     assert len(injected) == 1
     assert str(_BINDINGS).encode() in injected[0] and mark in injected[0]
     assert not (tmp_path / "out").exists()

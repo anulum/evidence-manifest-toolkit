@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.processes import run_process
-from tests.conftest import SOURCE, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, source_python
 
 CHILD = (
     "import os,sys,time;"
@@ -93,7 +93,7 @@ def test_actual_interruption_at_any_loop_point_ends_cleanly(
             *source_python("-c", INTERRUPTED_PROGRAM, str(tmp_path), str(child)),
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert (result.returncode, result.stdout, result.stderr) == (0, b"interrupted True True\n", b"")
     assert "--- " + signum + " " in trace.read_text()

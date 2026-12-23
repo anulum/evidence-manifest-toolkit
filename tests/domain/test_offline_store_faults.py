@@ -24,8 +24,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from tests.conftest import CHILD_SECONDS, source_python, traced_calls
 from tests.conftest import actual_strace as actual_strace
-from tests.conftest import source_python
 from tests.domain.test_cli_evidence_sources import _inputs, _source
 
 from evidence_manifest_toolkit import ConfigurationError, StorageError
@@ -90,7 +90,12 @@ def _run(command: list[str], directory: Path) -> subprocess.CompletedProcess[byt
         PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(directory), TMP=str(directory), TEMP=str(directory)
     )
     return subprocess.run(
-        command, cwd=_SOURCE_ROOT, env=environment, capture_output=True, timeout=60, check=False
+        command,
+        cwd=_SOURCE_ROOT,
+        env=environment,
+        capture_output=True,
+        timeout=CHILD_SECONDS,
+        check=False,
     )
 
 
@@ -210,7 +215,7 @@ def test_a_failing_object_store_call_is_a_storage_refusal(
     traced += source_python("-B", "-m", "evidence_manifest_toolkit", *command)
     result = _run(traced, tmp_path)
     assert (result.returncode, result.stdout, result.stderr) == (3, _REFUSAL, b"")
-    assert any(b"EIO" in line and b"INJECTED" in line for line in trace.read_bytes().splitlines())
+    assert any(b"EIO" in line and b"INJECTED" in line for line in traced_calls(trace))
     assert not (tmp_path / "report.json").exists()
 
 
@@ -249,13 +254,13 @@ def test_an_object_that_grows_while_it_is_read_is_refused(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     ) as process:
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + CHILD_SECONDS
         while not (trace.exists() and b"st_size=" in trace.read_bytes()):
             assert process.poll() is None and time.monotonic() < deadline
             time.sleep(0.001)
         with path.open("ab") as stream:
             stream.write(b" " * limits["max_blob_bytes"])
-        output, errors = process.communicate(timeout=60)
+        output, errors = process.communicate(timeout=CHILD_SECONDS)
     assert (process.returncode, errors) == (2, b"")
     (reason,) = json.loads(output)["reasons"]
     assert (reason["code"], reason["subject_digest"]) == ("limit_exceeded", "sha256:" + path.name)

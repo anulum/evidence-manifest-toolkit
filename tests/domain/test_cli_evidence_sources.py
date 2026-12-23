@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
-from tests.conftest import source_python
+from tests.conftest import CHILD_SECONDS, source_python
 
 _FIXTURES = Path(__file__).parent / "fixtures/evidence-command-sources"
 _REPOSITORY = Path(__file__).resolve().parents[2]
@@ -75,7 +75,7 @@ def test_broken_stdout_retains_complete_publication_and_distinct_recovery(
             env=environment,
             stdout=writer,
             stderr=subprocess.PIPE,
-            timeout=30,
+            timeout=CHILD_SECONDS,
             check=False,
         )
     finally:
@@ -456,7 +456,7 @@ def test_unsigned_seal_two_real_writers_preserve_the_complete_winner(tmp_path: P
                 )
             )
         for process in processes:
-            stdout, stderr = process.communicate(timeout=30)
+            stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
             results.append((process.returncode, stdout, stderr))
     finally:
         for process in processes:

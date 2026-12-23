@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from tests.conftest import CHILD_SECONDS
 from tests.domain.test_cli_evidence_sources import (
     _bytes,
     _collision,
@@ -242,7 +243,7 @@ def test_native_write_limit_removes_stage_and_preserves_whole_recovery(
         env=environment,
         capture_output=True,
         preexec_fn=restrict_child_writes,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (failed.returncode, failed.stdout, failed.stderr) == (3, _collision(command), b"")

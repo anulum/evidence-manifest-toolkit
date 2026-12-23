@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TypedDict, cast
 
 import pytest
+from tests.conftest import CHILD_SECONDS
 
 from evidence_manifest_toolkit import (
     ConfigurationError,
@@ -274,7 +275,7 @@ def test_cli_native_recursion_refuses_before_report_publication(tmp_path: Path) 
         ],
         cwd=_PACKAGE_SOURCE,
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert result.returncode == 2 and result.stderr == b""

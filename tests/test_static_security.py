@@ -26,12 +26,14 @@ from check_static_security import main
 from local_scaffold.reports import Fault, Report
 from local_scaffold.static_security import inspect_findings, verify
 from tests.conftest import (
+    CHILD_SECONDS,
     SOURCE,
     admission_lease,
     payload,
     run_guard,
     snapshots,
     source_python,
+    traced_calls,
 )
 from tests.conftest import actual_strace as actual_strace
 
@@ -314,11 +316,11 @@ raise SystemExit(report.exit_code)
     ):
         try:
             while child.poll() is None:
-                assert time.monotonic() - started < 50
+                assert time.monotonic() - started < CHILD_SECONDS
                 if case == "source-during-native" and not acted and trace.exists():
                     native = [
                         line
-                        for line in trace.read_bytes().splitlines()
+                        for line in traced_calls(trace)
                         if b"execve(" in line and b'"bandit"' in line and b"= 0" in line
                     ]
                     if native:
@@ -326,7 +328,7 @@ raise SystemExit(report.exit_code)
                         target.write_bytes(target.read_bytes() + b"\n")
                         acted = True
                 time.sleep(0.01)
-            stdout, stderr = child.communicate(timeout=5)
+            stdout, stderr = child.communicate(timeout=CHILD_SECONDS)
         finally:
             if child.poll() is None:
                 os.killpg(child.pid, signal.SIGKILL)

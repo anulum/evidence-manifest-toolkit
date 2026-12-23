@@ -24,7 +24,7 @@ from typing import cast
 
 import pytest
 
-from tests.conftest import SOURCE, admission_lease, payload, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, admission_lease, payload, snapshots, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -54,7 +54,7 @@ def missing_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     subprocess.run(
         [sys.executable, "-m", "venv", "--without-pip", "--copies", str(directory)],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     subprocess.run(
@@ -69,7 +69,7 @@ def missing_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
             str(wheel),
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     return python
@@ -143,7 +143,7 @@ sys.exit(report.emit(True))
         source_python("-c", program, str(SOURCE / "tools"), str(root)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     record = payload(result, 3)
@@ -230,7 +230,7 @@ def genuine_graph(base: Path) -> Path:
             subprocess.run(
                 [sys.executable, "-I", "-m", "venv", "--without-pip", "--copies", str(directory)],
                 capture_output=True,
-                timeout=30,
+                timeout=CHILD_SECONDS,
                 check=True,
             )
             source = SOURCE / ".venv/lib/python3.13/site-packages"
@@ -277,7 +277,7 @@ def qualify_complete_graph(python: Path) -> None:
             "import email.parser,hashlib,importlib.metadata,json;observed=[]\nfor d in importlib.metadata.distributions():\n raw=d.read_text('METADATA');assert raw is not None\n headers=email.parser.HeaderParser().parsestr(raw.partition('\\n\\n')[0],headersonly=True)\n observed.append({'name':headers['Name'],'version':headers['Version'],'metadata_sha256':hashlib.sha256(raw.encode()).hexdigest()})\nprint(json.dumps(observed,sort_keys=True))",
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     from packaging.utils import canonicalize_name
@@ -419,10 +419,10 @@ def test_actual_producer_metadata_disappears_after_graph_read(
             stderr=subprocess.PIPE,
         )
         try:
-            assert select.select([descriptor], [], [], 10)[0]
+            assert select.select([descriptor], [], [], CHILD_SECONDS)[0]
             assert os.read(descriptor, 4096)
             metadata.rename(held)
-            stdout, stderr = process.communicate(timeout=30)
+            stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
             record = payload(
                 subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
             )
@@ -439,7 +439,7 @@ def test_actual_producer_metadata_disappears_after_graph_read(
         finally:
             if process.poll() is None:
                 process.kill()
-            process.wait(timeout=5)
+            process.wait(timeout=CHILD_SECONDS)
             os.close(descriptor)
             if held.exists():
                 held.rename(metadata)
@@ -492,7 +492,7 @@ def actual_unsupported_python(request: pytest.FixtureRequest) -> Path:
             "import hashlib,importlib.metadata,json,platform;print(json.dumps({'version':platform.python_version(),'producers':[{'name':d.metadata['Name'],'version':d.version,'metadata_sha256':hashlib.sha256(d.read_text('METADATA').encode()).hexdigest()} for d in importlib.metadata.distributions()]}))",
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     value = json.loads(observed.stdout)
@@ -599,7 +599,7 @@ except Fault as fault:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0 and not result.stderr
     assert json.loads(result.stdout) == {"source_identity_verified": True}
@@ -625,7 +625,7 @@ except Fault as fault:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2 and not result.stderr, (result.stdout, result.stderr)
     assert json.loads(result.stdout) == {"code": "source_identity_mismatch", "exit_code": 2}

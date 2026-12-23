@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import SOURCE, payload, run_guard, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, snapshots, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -203,7 +203,7 @@ def test_late_received_template_and_config_changes_cannot_execute(root: Path) ->
     )
     changed = False
     try:
-        deadline = time.monotonic() + 25
+        deadline = time.monotonic() + CHILD_SECONDS
         while not changed and time.monotonic() < deadline:
             assert select.select([descriptor], [], [], max(0, deadline - time.monotonic()))[0]
             data = os.read(descriptor, 65536)
@@ -226,14 +226,14 @@ def test_late_received_template_and_config_changes_cannot_execute(root: Path) ->
                     changed = True
         assert changed
         before = snapshots(root)
-        stdout, stderr = process.communicate(timeout=30)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         payload(subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 0)
         assert not marker.exists()
         assert snapshots(root) == before
     finally:
         if process.poll() is None:
             process.kill()
-        process.wait(timeout=5)
+        process.wait(timeout=CHILD_SECONDS)
         os.close(descriptor)
     assert not any(p.name.startswith(("renderer-", "docs-")) for p in cache.iterdir())
 
@@ -266,7 +266,7 @@ def test_real_renderer_excludes_private_documents_and_assets(root: Path, tmp_pat
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert rendered.returncode == 0, rendered.stderr.decode()
     assert not (output / "internal").exists()
@@ -310,17 +310,17 @@ def test_actual_documentation_interruption_cleans_owned_output(root: Path) -> No
         stderr=subprocess.PIPE,
     )
     try:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + CHILD_SECONDS
         while not list((root / ".tool-cache").glob("docs-*")):
             assert process.poll() is None, "Renderer exited before the interruption boundary."
             assert time.monotonic() < deadline
             time.sleep(0.01)
         os.kill(process.pid, signal.SIGTERM)
-        stdout, stderr = process.communicate(timeout=15)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
     finally:
         if process.poll() is None:
             process.kill()
-        process.wait(timeout=5)
+        process.wait(timeout=CHILD_SECONDS)
     value = payload(
         subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 3
     )
@@ -354,7 +354,7 @@ def test_actual_event_loop_startup_interruption_has_no_resource_warnings(
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     value = payload(result, 3)
     assert value["reasons"] == [
@@ -389,7 +389,7 @@ def test_actual_renderer_success_with_missing_output_is_refused(root: Path, faul
     removed = False
     directory: Path | None = None
     try:
-        deadline = time.monotonic() + 25
+        deadline = time.monotonic() + CHILD_SECONDS
         while not removed and time.monotonic() < deadline:
             assert select.select([descriptor], [], [], max(0, deadline - time.monotonic()))[0]
             data = os.read(descriptor, 65536)
@@ -416,7 +416,7 @@ def test_actual_renderer_success_with_missing_output_is_refused(root: Path, faul
                         (directory / "internal").symlink_to(directory / "absent-private-target")
                     removed = True
         assert removed
-        stdout, stderr = process.communicate(timeout=15)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         value = payload(
             subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
         )
@@ -435,7 +435,7 @@ def test_actual_renderer_success_with_missing_output_is_refused(root: Path, faul
     finally:
         if process.poll() is None:
             process.kill()
-        process.wait(timeout=5)
+        process.wait(timeout=CHILD_SECONDS)
         os.close(descriptor)
     assert snapshots(root) == before
     assert not any(path.name.startswith("docs-") for path in cache.iterdir())
@@ -479,11 +479,11 @@ def test_real_cache_link_after_configuration_read_is_refused(
         start_new_session=True,
     )
     try:
-        assert select.select([descriptor], [], [], 55)[0]
+        assert select.select([descriptor], [], [], CHILD_SECONDS)[0]
         assert os.read(descriptor, 4096)
         cache.rename(held)
         cache.symlink_to(held, target_is_directory=True)
-        stdout, stderr = process.communicate(timeout=25)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         value = payload(
             subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
         )
@@ -501,7 +501,7 @@ def test_real_cache_link_after_configuration_read_is_refused(
     finally:
         if process.poll() is None:
             os.killpg(process.pid, signal.SIGKILL)
-        process.wait(timeout=5)
+        process.wait(timeout=CHILD_SECONDS)
         os.close(descriptor)
         if held.exists():
             cache.unlink()

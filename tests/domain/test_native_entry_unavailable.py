@@ -26,8 +26,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from tests.conftest import CHILD_SECONDS, source_python
 from tests.conftest import actual_strace as actual_strace
-from tests.conftest import source_python
 
 from evidence_manifest_toolkit._entry_observation import process_start_identity
 
@@ -87,7 +87,7 @@ def _observe(directory: Path, prefix: list[str], **changed: str) -> str:
         env={**_environment(directory), **changed},
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stderr) == (0, "")
@@ -299,5 +299,5 @@ def test_a_kernel_that_refuses_the_clock_resolution_is_named(tmp_path: Path) -> 
         _, status = os.waitpid(child.pid, 0)
         assert os.WIFSTOPPED(status) and os.WSTOPSIG(status) == signal.SIGTRAP
         _hide_the_vdso(child.pid)
-        assert child.communicate(timeout=60) == (b"native_read_failed 1\n", b"")
+        assert child.communicate(timeout=CHILD_SECONDS) == (b"native_read_failed 1\n", b"")
     assert child.returncode == 0

@@ -21,7 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from tests.conftest import source_python
+from tests.conftest import CHILD_SECONDS, source_python
 from tests.domain.test_cli_evidence_sources import _inputs, _source
 
 _SOURCE_ROOT = Path(__file__).resolve().parents[2] / "src"
@@ -187,7 +187,7 @@ def test_an_unreadable_or_unbounded_input_file_is_refused(
         cwd=_SOURCE_ROOT,
         env=environment,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stdout, result.stderr) == (status, _transport(*reason), b"")

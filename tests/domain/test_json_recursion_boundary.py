@@ -19,7 +19,7 @@ import os
 import subprocess
 import sys
 
-from tests.conftest import SOURCE, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, source_python
 
 _ENVIRONMENT = {**os.environ, "PYTHONPATH": str(SOURCE / "src")}
 _PROGRAM = """
@@ -85,7 +85,7 @@ def test_exhaustion_of_the_canonical_writer_is_a_limit_refusal() -> None:
         [sys.executable, "-B", "-c", _PROGRAM],
         env=_ENVIRONMENT,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stderr) == (0, b"")
@@ -98,7 +98,7 @@ def test_a_limit_lowered_after_parsing_is_a_limit_refusal() -> None:
         source_python("-B", "-c", _LOWERED),
         env=_ENVIRONMENT,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stderr) == (0, b"")

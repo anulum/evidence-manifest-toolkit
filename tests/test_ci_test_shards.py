@@ -21,7 +21,7 @@ import pytest
 import yaml
 
 import ci_test_shards as shards
-from tests.conftest import SOURCE, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, source_python
 
 
 def _repository(root: Path, names: list[str]) -> Path:
@@ -569,7 +569,7 @@ def test_the_plan_reads_the_committed_durations_only_without_a_record(
         _snapshot(record, {"tests/test_m0.py": 1.0})
     command = ["make", "--no-print-directory", "-n", "test-plan", f"SHARD_TIMINGS={record}"]
     result = subprocess.run(
-        command, cwd=SOURCE, capture_output=True, text=True, check=True, timeout=60
+        command, cwd=SOURCE, capture_output=True, text=True, check=True, timeout=CHILD_SECONDS
     )
     selected = record if recorded else "tools/ci_test_timings_seed.json"
     assert f"--timings {selected} " in result.stdout

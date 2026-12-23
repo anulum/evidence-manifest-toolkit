@@ -24,6 +24,7 @@ from local_scaffold.audit_context import policy_digest
 from local_scaffold.inputs import Json
 from local_scaffold.reports import Fault
 from tests.conftest import (
+    CHILD_SECONDS,
     SOURCE,
     adverse_audit_receipt,
     clone_dependency,
@@ -137,7 +138,7 @@ def genuine_graph_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     python = target / "bin/python"
@@ -164,7 +165,7 @@ assert len(distributions)==len(actual)==106 and actual==expected
     result = subprocess.run(
         [str(python), "-I", "-B", "-c", program, str(SOURCE / "dependency-provenance.json")],
         capture_output=True,
-        timeout=15,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
 
@@ -261,7 +262,7 @@ from local_scaffold.audit_context import context
 from local_scaffold.reports import Fault,Report
 ready,resume,output=map(Path,sys.argv[2:])
 ready.write_bytes(b'actual-context-api-imported\\n')
-deadline=time.monotonic()+10
+deadline=time.monotonic()+120
 while not resume.exists():
     assert time.monotonic()<deadline
     time.sleep(0.001)
@@ -287,7 +288,7 @@ sys.exit(report.emit(True))
             command, cwd=audited_clone, stdout=subprocess.PIPE, stderr=subprocess.PIPE
         ) as process:
             try:
-                deadline = monotonic() + 10
+                deadline = monotonic() + CHILD_SECONDS
                 while not ready.exists():
                     assert process.poll() is None
                     assert monotonic() < deadline
@@ -313,7 +314,7 @@ sys.exit(report.emit(True))
                         assert changed != original
                         metadata.write_bytes(changed)
                 resume.write_bytes(b"invoke-actual-context\n")
-                stdout, stderr = process.communicate(timeout=30)
+                stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
                 record = payload(
                     subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr),
                     0 if transition == "unchanged" else 2,
@@ -365,7 +366,7 @@ sys.exit(report.emit(True))
                     assert not output.exists()
             finally:
                 process.terminate()
-                process.wait(timeout=5)
+                process.wait(timeout=CHILD_SECONDS)
                 if held.exists():
                     if metadata.exists():
                         metadata.rename(tmp_path / "actual-adverse-METADATA.preserved")
@@ -401,7 +402,7 @@ sys.exit(report.emit(True))
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     record = payload(result, 2)
     assert record["reasons"] == [

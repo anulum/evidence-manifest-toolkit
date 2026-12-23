@@ -25,7 +25,16 @@ from local_scaffold.inventory import owned_tree
 from local_scaffold.limits import MAX_FILE, MAX_TREE
 from local_scaffold.provenance import analyse_reuse
 from local_scaffold.reports import Fault, Report
-from tests.conftest import SOURCE, change, payload, run_guard, snapshots, source_python
+from tests.conftest import (
+    CHILD_SECONDS,
+    SOURCE,
+    change,
+    payload,
+    run_guard,
+    snapshots,
+    source_python,
+    traced_calls,
+)
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -200,7 +209,7 @@ def test_actual_REUSE_respects_authorised_tmp_and_parent_Git_isolation(
     original_parent = subprocess.run(
         ["git", "-C", str(directory), "rev-parse", "--show-toplevel"],
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert Path(os.fsdecode(original_parent.stdout.strip())) == root
@@ -245,7 +254,7 @@ sys.exit(result.exit_code)
         cwd=SOURCE,
         env=child_environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 1 and not result.stderr, (result.stdout, result.stderr)
     record = json.loads(result.stdout)
@@ -253,7 +262,7 @@ sys.exit(result.exit_code)
     assert any(file["path"] == name for file in record["files"])
     for key in ("missing_copyright_info", "missing_licensing_info"):
         assert any(path.endswith("/" + name) for path in record["non_compliant"][key])
-    calls = trace.read_bytes().splitlines()
+    calls = traced_calls(trace)
     created = [
         line
         for line in calls
@@ -308,13 +317,13 @@ sys.exit(result.exit_code)
             "TEMP": str(directory),
         },
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0 and not result.stderr, (result.stdout, result.stderr)
     record = json.loads(result.stdout)
     assert any(file["path"] == "git" for file in record["files"])
     selected = b'execve("' + os.fsencode(received) + b'"'
-    assert not any(selected in line for line in trace.read_bytes().splitlines())
+    assert not any(selected in line for line in traced_calls(trace))
     assert received.read_bytes() == original_binary
     assert snapshots(root) == before
     assert not list(directory.iterdir())
@@ -469,7 +478,7 @@ except Fault as fault:
         if process.poll() is None:
             os.kill(process.pid, signal.SIGCONT)
             process.kill()
-        process.wait(timeout=5)
+        process.wait(timeout=CHILD_SECONDS)
         os.close(descriptor)
         (root / "README.md").write_bytes(original)
         if held.exists():

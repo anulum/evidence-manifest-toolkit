@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import SOURCE
+from tests.conftest import CHILD_SECONDS, SOURCE
 
 QUOTED = {("environment", ".venv")}
 """Guards over an overridable Make variable, which the recipe quotes."""
@@ -129,7 +129,10 @@ def test_native_setup_refuses_external_symlinks(tmp_path: Path, target: str, rel
     destination.symlink_to(outside, target_is_directory=True)
     before = sentinel.read_bytes()
     result = subprocess.run(
-        ["make", "--no-print-directory", target], cwd=root, capture_output=True, timeout=10
+        ["make", "--no-print-directory", target],
+        cwd=root,
+        capture_output=True,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2
     guarded = f'"{relative}"' if (target, relative) in QUOTED else relative

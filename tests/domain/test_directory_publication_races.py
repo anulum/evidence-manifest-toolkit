@@ -21,8 +21,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from tests.conftest import CHILD_SECONDS, source_python
 from tests.conftest import actual_strace as actual_strace
-from tests.conftest import source_python
 from tests.domain.test_cli_evidence_sources import _inputs, _source
 from tests.domain.test_directory_publication_faults import _SOURCE_ROOT, _STORAGE, _transport
 
@@ -48,7 +48,7 @@ def _entry(directory: Path, pattern: str) -> Path:
     Path
         The entry.
     """
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + CHILD_SECONDS
     while time.monotonic() < deadline:
         found = list(directory.glob(pattern))
         if found:
@@ -99,7 +99,7 @@ def _seal_while(
         stderr=subprocess.PIPE,
     ) as process:
         change(directory)
-        output, errors = process.communicate(timeout=60)
+        output, errors = process.communicate(timeout=CHILD_SECONDS)
     assert b"DELAYED" in (directory / "native.trace").read_bytes()
     return process.returncode, output, errors
 
@@ -354,7 +354,7 @@ def test_a_c_library_without_renameat2_is_unsupported(tmp_path: Path) -> None:
         cwd=_SOURCE_ROOT,
         env=environment,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stderr) == (0, b"")

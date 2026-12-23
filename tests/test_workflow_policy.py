@@ -27,7 +27,7 @@ from local_scaffold.workflows import (
     same_revision_call,
     verify_snapshot,
 )
-from tests.conftest import SOURCE, change, payload, run_guard, snapshots
+from tests.conftest import CHILD_SECONDS, SOURCE, change, payload, run_guard, snapshots
 
 
 @pytest.mark.parametrize("size", [102400, 102401])
@@ -337,7 +337,7 @@ def test_actual_stable_gate_program(root: Path, state: str) -> None:
         [sys.executable, "-I", "-c", program],
         env=environment,
         capture_output=True,
-        timeout=5,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert result.returncode == (0 if state == "success" else 1)

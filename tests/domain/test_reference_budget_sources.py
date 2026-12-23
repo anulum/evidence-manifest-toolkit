@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from tests.conftest import source_python
+from tests.conftest import CHILD_SECONDS, source_python
 from tests.domain.test_signature_provider_sources import _original
 from tests.domain.test_verification_report_sources import (
     _array,
@@ -271,7 +271,7 @@ def test_native_cli_exhaustion_precedes_unreadable_policy_and_whole_recovery(
             cwd=Path(__file__).resolve().parents[2] / "src",
             env=environment,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
             check=False,
         )
         assert (exhausted.returncode, exhausted.stderr) == (2, b"")
@@ -294,7 +294,7 @@ def test_native_cli_exhaustion_precedes_unreadable_policy_and_whole_recovery(
             cwd=Path(__file__).resolve().parents[2] / "src",
             env=environment,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
             check=False,
         )
         assert (unreadable.returncode, unreadable.stderr) == (3, b"")
@@ -320,7 +320,7 @@ def test_native_cli_exhaustion_precedes_unreadable_policy_and_whole_recovery(
         cwd=Path(__file__).resolve().parents[2] / "src",
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     assert (recovered.returncode, recovered.stderr) == (0, b"")

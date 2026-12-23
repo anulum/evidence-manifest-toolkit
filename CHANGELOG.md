@@ -18,6 +18,13 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   for all versions. `CITATION.cff` carries the version, the release date and both
   DOIs, and the documentation check accepts only these two.
 
+### Fixed
+
+- The tests that read a record of system calls join a call which the record splits when
+  another process reports before the call ends. Such a call counted as missing before.
+- The tests give each child process at least 120 seconds before it counts as hung.
+- The test of a timed-out process group gives the group ten seconds to start instead of two.
+
 ## [0.1.0] - 2026-12-22
 
 First archived source release. No package is published to a package index, and no

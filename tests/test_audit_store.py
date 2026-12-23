@@ -17,8 +17,8 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.policy import MAX_INPUT
+from tests.conftest import CHILD_SECONDS, clone_dependency, payload, source_python, traced_calls
 from tests.conftest import actual_strace as actual_strace
-from tests.conftest import clone_dependency, payload, source_python
 
 
 @pytest.mark.parametrize("name", ["HEAD.json", "admission.lock", "objects"])
@@ -318,7 +318,7 @@ except Fault as fault:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert baseline.returncode == 0 and not baseline.stderr
     writes = [line for line in trace.read_bytes().splitlines() if line.startswith(b"write(")]
@@ -350,7 +350,7 @@ except Fault as fault:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2 and not result.stderr, (result.stdout, result.stderr)
     assert json.loads(result.stdout) == {"code": "output_failure", "exit_code": 2}
@@ -434,7 +434,7 @@ except Fault as fault:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert baseline.returncode == 0 and not baseline.stderr, (baseline.stdout, baseline.stderr)
     assert json.loads(baseline.stdout) == (
@@ -442,7 +442,7 @@ except Fault as fault:
     )
     calls = [
         line
-        for line in trace.read_bytes().splitlines()
+        for line in traced_calls(trace)
         if line.split(maxsplit=1)[1].startswith(syscall.encode() + b"(")
     ]
     matches = [
@@ -495,9 +495,9 @@ except Fault as fault:
     )
     try:
         if case != "short-read":
-            deadline = time.monotonic() + 10
+            deadline = time.monotonic() + CHILD_SECONDS
             while True:
-                lines = fault_trace.read_bytes().splitlines() if fault_trace.exists() else []
+                lines = traced_calls(fault_trace)
                 if ready.exists() and any(
                     b"SIGSTOP" in line and b"SI_KERNEL" in line for line in lines
                 ):
@@ -517,7 +517,7 @@ except Fault as fault:
             else:
                 head.write_bytes(original[::-1])
             os.kill(tracee, signal.SIGCONT)
-        stdout, stderr = process.communicate(timeout=20)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         assert process.returncode == 2 and not stderr, (stdout, stderr)
         reason = "resource_limit" if case == "growth-budget" else "source_identity_mismatch"
         assert json.loads(stdout) == {"code": reason, "exit_code": 2}
@@ -539,4 +539,4 @@ except Fault as fault:
                 assert head.read_bytes() == original[::-1]
     finally:
         process.kill()
-        process.communicate(timeout=3)
+        process.communicate(timeout=CHILD_SECONDS)

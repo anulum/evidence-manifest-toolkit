@@ -30,7 +30,7 @@ from pathlib import Path
 
 import pytest
 from tests.conftest import actual_strace as actual_strace
-from tests.conftest import source_python
+from tests.conftest import source_python, traced_calls
 from tests.domain.self_bound_inputs import SelfBoundInputs, self_bound_inputs
 
 from evidence_manifest_toolkit._clock_verdict import CHECK_IDS
@@ -168,7 +168,7 @@ def test_an_entry_method_that_cannot_be_opened_stops_the_launch(
         separators=(",", ":"),
     ).encode("ascii")
     assert (result.returncode, result.stdout, result.stderr) == (4, expected, b"")
-    injected = [line for line in trace.read_bytes().splitlines() if b"(INJECTED)" in line]
+    injected = [line for line in traced_calls(trace) if b"(INJECTED)" in line]
     assert len(injected) == 1
     assert str(_METHOD).encode() in injected[0] and b"EACCES" in injected[0]
     assert not report.exists()
