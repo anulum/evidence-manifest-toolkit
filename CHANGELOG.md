@@ -22,6 +22,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 - The development lock moves `jsonpointer` from 3.12 to 3.13 and the type stubs of
   jsonschema, Markdown and PyYAML to their releases of 23 December 2026.
+- The coverage role of the preflight reports the data of the last `make test` run instead of
+  starting the whole test suite, which could not end within the 120 seconds of a role. It
+  refuses missing data and data older than a source, tool or test file.
 
 ### Fixed
 

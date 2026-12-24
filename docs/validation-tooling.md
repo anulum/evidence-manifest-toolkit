@@ -17,8 +17,11 @@ rules with the NumPy convention over `src`, `tools` and `tests`. The same three
 directories are enrolled in Make, pre-commit and configured preflight lint,
 format, strict typing and native documentation commands. `make test` defaults to serial execution
 (`TEST_WORKERS=0`) at niceness 10. A caller with allocated resources may set
-`TEST_WORKERS` explicitly; the local preflight test role also defaults to
-serial execution. Full-suite runs remain separate from focused local checks.
+`TEST_WORKERS` explicitly. The coverage role of the local preflight does not run
+the suite. It reports the combined data of the last `make test` or
+`make test-coverage` run and refuses missing data and data older than any
+source, tool or test file, so `make test` comes first. Full-suite runs remain
+separate from focused local checks.
 The full test role requires 100% statement and branch coverage for both tooling
 and `evidence_manifest_toolkit`. [Coverage debt](coverage-debt.md) lists the few
 guards that no input reaches, each with its reason and test. The prepared SAST
