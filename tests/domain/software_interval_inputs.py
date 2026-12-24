@@ -40,12 +40,17 @@ def software_interval_table(condition: str, table: dict[str, object]) -> dict[st
     -------
     dict
         Complete independent input table. Narrow rows contain both actual point
-        times but cannot each cover the later four-second conditional interval.
+        times but cannot each cover the later conditional interval, two seconds to each side.
         That radius is explicitly unqualified, never a measured physical bound.
 
     Notes
     -----
     No wall/monotonic clock is mocked or moved and no sleep chooses native E.
+    The lower bound is this observation itself: S0 follows it, and the interval
+    begins two seconds before S0. The upper bound is two seconds later, which the
+    interval always passes. So both rows stay narrow while S0 follows this
+    observation within two seconds, and of the five seconds of uncertainty that the
+    contract allows, almost three remain for the work between S0 and the native entry.
     Original sources and broad rows remain immutable caller inputs. An actual
     overloaded capture that violates the original five-second contract still
     fails rather than extending the budget or disguising the source failure.
@@ -61,8 +66,8 @@ def software_interval_table(condition: str, table: dict[str, object]) -> dict[st
         return stamp.strftime("%Y-%m-%dT%H:%M:%S") + f".{fraction:09d}Z"
 
     key = _object(_array(table["authorized_keys"])[0])
-    lower = {**key, "group": "lower-complete-row", "valid_from": utc(now - 1_000_000_000)}
-    upper = {**key, "group": "upper-complete-row", "valid_until": utc(now + 3_000_000_000)}
+    lower = {**key, "group": "lower-complete-row", "valid_from": utc(now)}
+    upper = {**key, "group": "upper-complete-row", "valid_until": utc(now + 2_000_000_000)}
     if condition.endswith("_year_zero_lower"):
         rows = [{**key, "valid_from": "0000-01-01T00:00:00Z"}]
     elif condition.endswith("_lower"):

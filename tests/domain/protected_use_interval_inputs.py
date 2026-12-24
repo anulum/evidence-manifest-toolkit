@@ -72,8 +72,11 @@ def protected_use_interval_sources(
     certificate : BlobRef or None
         Actual published-test-key ordinary leaf when that scenario requires a receipt.
     original_sample_utc : str
-        Genuine earlier annual raw sample, used only to declare a three-second source
-        boundary. Current invocation captures and native entry are never substituted.
+        Genuine earlier annual raw sample. It is itself the declared lower source boundary,
+        and the upper one lies two seconds later. Current invocation captures and native
+        entry are never substituted. The later interval begins two seconds before its
+        observed centre, so a loaded machine has those two seconds between this sample
+        and that centre before a lower case would be covered.
     directory : Path
         Owned immutable store preserving every original body when creating a successor.
 
@@ -96,8 +99,8 @@ def protected_use_interval_sources(
         return _stored_source(value, directory, schema_id=_text(value["schema_id"]))
 
     observed = datetime.fromisoformat(original_sample_utc.removesuffix("Z") + "+00:00")
-    lower = (observed - timedelta(seconds=3)).astimezone(UTC).isoformat().replace("+00:00", "Z")
-    upper = (observed + timedelta(seconds=3)).astimezone(UTC).isoformat().replace("+00:00", "Z")
+    lower = observed.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    upper = (observed + timedelta(seconds=2)).astimezone(UTC).isoformat().replace("+00:00", "Z")
     grant_value, snapshot_value = body(grant), body(snapshot)
     subject: BlobRef | None = None
     pointer = ""

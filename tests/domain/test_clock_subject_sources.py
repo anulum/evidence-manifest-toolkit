@@ -822,7 +822,7 @@ def assert_whole_clock_source_workflow(
                 if field == "signer_key_id"
                 else "deployment"
                 if field == "purpose"
-                else "2027-01-01T00:00:00Z"
+                else "2100-01-01T00:00:00Z"
                 if field == "claimed_signed_at"
                 else dict(declared.to_mapping())
             )
@@ -901,7 +901,7 @@ def assert_whole_clock_source_workflow(
         ordinary_envelopes = (ordinary_raw,)
         ordinary_receipt_refs = [dict(ordinary_ref.to_mapping())]
     sample_accuracy = (
-        4_000_000_000
+        2_000_000_000
         if condition in SOFTWARE_INTERVAL_CASES or condition in PROTECTED_USE_INTERVAL_CASES
         else 1_000_000_000
     )

@@ -112,7 +112,7 @@ def _software_table(
                 "segment": "evidence_manifest_toolkit",
                 "purposes": ["evidence"],
                 "valid_from": "2026-01-01T00:00:00Z",
-                "valid_until": "2027-01-01T00:00:00Z",
+                "valid_until": "2100-01-01T00:00:00Z",
                 "identity_binding_ref": provenance,
                 "possession_and_software_custody_ref": provenance,
             }
