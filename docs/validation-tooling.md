@@ -155,6 +155,8 @@ the checker never imports them from the inspected repository.
 Native ownership headers retain six fixed owner, license and contact lines,
 followed by this project's nonempty file description. Source comments, bare
 notices and invisible document headers use their respective native syntax.
+The end year is any year from 2026 to the current one in UTC, the same in both lines
+and in the copyright records of a JSON attribution.
 Every ordinary source declaration retains its separate SPDX conflict check.
 
 The exact maintained wheel, patch and original Apache notices are checked as

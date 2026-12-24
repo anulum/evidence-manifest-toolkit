@@ -11,16 +11,20 @@
 import ctypes
 import json
 import os
+import re
 import select
 import signal
 import struct
 import subprocess
 import time
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
 
+from local_scaffold.documentation import verify
+from local_scaffold.reports import Report
 from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, snapshots, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 
@@ -539,3 +543,16 @@ def test_no_tracked_file_names_a_private_location() -> None:
         if any(location in content for location in _PRIVATE_LOCATIONS):
             offenders.append(name)
     assert offenders == []
+
+
+@pytest.mark.parametrize(("year", "accepted"), [(2027, True), (2028, False)])
+def test_a_page_carries_an_end_year_that_has_begun(root: Path, year: int, accepted: bool) -> None:
+    """Check a page of the new year through the whole documentation check at its first instant."""
+    page = root / "docs/index.md"
+    text, count = re.subn(r"((?:1996|2020)–)20\d\d\b", rf"\g<1>{year}", page.read_text())
+    assert count == 2
+    page.write_text(text)
+    report = Report("documentation")
+    verify(root, report, now=datetime(2027, 1, 1, tzinfo=UTC))
+    found = [(reason["code"], reason["location"]) for reason in report.reasons]
+    assert found == ([] if accepted else [("documentation.visible-provenance", "docs/index.md")])

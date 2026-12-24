@@ -9,6 +9,7 @@
 
 """Reviewed identity constants for local repository validation."""
 
+from datetime import UTC, datetime
 from typing import Final
 
 REPOSITORY: Final = "EVIDENCE-MANIFEST-TOOLKIT"
@@ -26,15 +27,49 @@ PUBLIC_REMOTE: Final = "https://github.com/anulum/evidence-manifest-toolkit"
 SPDX_PREFIX: Final = "SPDX-License-Identifier" + ":"
 
 
-HEADER: Final = [
-    SPDX_PREFIX + " AGPL-3.0-or-later",
-    "Commercial license available",
-    "© Concepts 1996–2026 Miroslav Šotek. All rights reserved.",
-    "© Code 2020–2026 Miroslav Šotek. All rights reserved.",
-    "ORCID: 0009-0009-3560-0851",
-    "Contact: www.anulum.li | protoscience@anulum.li",
-    "EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance",
-]
+#: The first end year of a notice; the last one is the current year in UTC.
+FIRST_END_YEAR: Final = 2026
+
+
+def accepted_years(now: datetime | None = None) -> range:
+    """Return the end years that a notice may carry at one instant.
+
+    Parameters
+    ----------
+    now : datetime.datetime or None, optional
+        Aware instant, or None for the current time.
+
+    Returns
+    -------
+    range
+        Every year from 2026 to the UTC year of the instant.
+    """
+    last = (datetime.now(UTC) if now is None else now.astimezone(UTC)).year
+    return range(FIRST_END_YEAR, last + 1)
+
+
+def header_lines(year: int) -> list[str]:
+    """Return the seven ownership lines of a file without a description of its own.
+
+    Parameters
+    ----------
+    year : int
+        End year of the concepts and code lines.
+
+    Returns
+    -------
+    list of str
+        Six fixed owner, licence and contact lines and the general file description.
+    """
+    return [
+        SPDX_PREFIX + " AGPL-3.0-or-later",
+        "Commercial license available",
+        f"© Concepts 1996–{year} Miroslav Šotek. All rights reserved.",
+        f"© Code 2020–{year} Miroslav Šotek. All rights reserved.",
+        "ORCID: 0009-0009-3560-0851",
+        "Contact: www.anulum.li | protoscience@anulum.li",
+        "EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance",
+    ]
 
 
 REQUIRED: Final = [

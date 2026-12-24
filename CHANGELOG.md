@@ -29,6 +29,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   refuses missing data and data older than a source, tool or test file.
 - `GOVERNANCE.md` states that the maintainer reviews every change, and `CONTRIBUTING.md` how
   changes reach the public repository.
+- The source and documentation checks accept a notice whose end year is any year from 2026 to the
+  current one, in UTC.
 
 ### Fixed
 

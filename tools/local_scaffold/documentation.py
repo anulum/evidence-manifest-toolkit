@@ -17,6 +17,7 @@ import re
 import shutil
 import sys
 import tempfile
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Final
@@ -26,10 +27,10 @@ import markdown
 
 from .bindings import DOCUMENTATION_TEMPLATE_SHA256
 from .documentation_projection import project_documentation_configuration
-from .identity import SPDX_PREFIX
+from .identity import SPDX_PREFIX, accepted_years
 from .inputs import read_bytes, read_text, relative_path, yaml_object
 from .inventory import owned_tree
-from .ownership_header import has_native_header
+from .ownership_header import native_header_year
 from .policy import ASSETS, FUNDING, MAX_FILE, MKDOCS_SHA256
 from .processes import run_process
 from .production_names import check_text
@@ -137,7 +138,7 @@ def native_documentation(root: Path, report: Report) -> None:
             report.add("documentation.native-doc-gap", name)
 
 
-def verify(root: Path, report: Report) -> None:
+def verify(root: Path, report: Report, *, now: datetime | None = None) -> None:
     """Validate public claims, local targets, assets and the real configured renderer.
 
     Parameters
@@ -146,12 +147,16 @@ def verify(root: Path, report: Report) -> None:
         Repository directory supplying bounded local inputs; it does not supply executable tool paths.
     report : Report
         Receives claim/link/asset/ownership/doc/renderer refusals, including any private rendered path.
+    now : datetime.datetime or None, optional
+        Aware instant whose UTC year is the last accepted end year of a notice,
+        or None for the current time.
 
     Raises
     ------
     Fault
         Raised for unavailable or unsafe inputs, cache symlinks, native process interruption/deadline or bounded resource failure.
     """
+    years = accepted_years(now)
     files = owned_tree(root, report)
     for name in files:
         if not name.endswith(".md") or name.startswith(("LICENSES/", "docs/internal/")):
@@ -160,7 +165,7 @@ def verify(root: Path, report: Report) -> None:
         rendered = page(text)
         visible = " ".join(rendered.visible)
         check_text(visible, name, report)
-        if not has_native_header(text, style="invisible") or SPDX_PREFIX in visible:
+        if native_header_year(text, years, style="invisible") is None or SPDX_PREFIX in visible:
             report.add("documentation.visible-provenance", name)
         if re.search(
             r"(?:\.coordination/|agentic-shared/|codex-[0-9a-f]|gpt-[0-9]|/home/|/media/)", text
