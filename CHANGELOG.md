@@ -42,6 +42,12 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   call ends before its own deadline; that deadline now lies above the limit of the test.
 - The test of a timed-out process group gives the group ten seconds to start instead of two.
 
+### Removed
+
+- The repository descriptor and its schema no longer name a validation profile and its
+  digests, which belonged to a document that is not published. A descriptor that still
+  carries the field is refused.
+
 ## [0.1.0] - 2026-12-22
 
 First archived source release. No package is published to a package index, and no
