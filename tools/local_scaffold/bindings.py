@@ -39,10 +39,10 @@ SCHEMA_SHA256: Final = "dc00d41bab602be9ebb63e054591593e0b8d3919c4fe6ca6396d637c
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "8bf21bfa73291f0b58ed76fc8ff049672c44a10bab06774a313854584c4ef451"
+PROVENANCE_SHA256: Final = "989ab195b9d7cdf971073dcd1bac09472da6892ec2f5d89a5e8e7564ca932565"
 
 
-LOCK_SHA256: Final = "bec3577e1f9c665b34424d03c5c294e9a16216a4a4faed2cddb6fc9b983ce858"
+LOCK_SHA256: Final = "7cc8090eed68549d8340bcebeb88078219c66e0caad9dfddc5bf3f0b212ea205"
 
 
 EXPECTED_GRAPH: Final = {
@@ -56,7 +56,7 @@ EXPECTED_GRAPH: Final = {
     "cachecontrol": "0.15.0",
     "certifi": "2026.11.20",
     "cfgv": "3.5.0",
-    "chardet": "7.7.0",
+    "chardet": "7.8.0",
     "charset-normalizer": "3.5.3",
     "click": "8.5.1",
     "colorama": "0.4.6",
@@ -120,7 +120,7 @@ EXPECTED_GRAPH: Final = {
     "pytest-xdist": "3.9.0",
     "python-dateutil": "4.0.0",
     "python-debian": "1.1.1",
-    "python-discovery": "1.9.15",
+    "python-discovery": "1.9.16",
     "python-magic": "0.4.27",
     "pyyaml": "6.0.5",
     "pyyaml-env-tag": "1.1",
