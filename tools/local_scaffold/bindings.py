@@ -39,10 +39,10 @@ SCHEMA_SHA256: Final = "dc00d41bab602be9ebb63e054591593e0b8d3919c4fe6ca6396d637c
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "5ac0ca535f6732089f8d48d6349615b91706e6801aabe1e05447c3715f1e71ef"
+PROVENANCE_SHA256: Final = "32f6d25600658dd34feec9d3cd80d8f54c75095d9a9a12636b29e31d699663aa"
 
 
-LOCK_SHA256: Final = "4dc662bfd15ff55b7cfeda6b866de330f2bdbc8121d5523c72c2a0c6faacebb9"
+LOCK_SHA256: Final = "fc4de882b2e99af42b89719c274cae24388fb595f813bf74b958c6739ca09449"
 
 
 EXPECTED_GRAPH: Final = {
@@ -132,7 +132,7 @@ EXPECTED_GRAPH: Final = {
     "rfc3987-syntax": "1.1.0",
     "rfc8785": "0.1.4+emt.1",
     "rich": "15.0.0",
-    "rpds-py": "2026.9.1",
+    "rpds-py": "2026.12.2",
     "ruff": "0.17.8",
     "six": "1.17.0",
     "sortedcontainers": "2.4.0",

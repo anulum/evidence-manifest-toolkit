@@ -20,6 +20,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ### Changed
 
+- The runtime and development locks move `rpds-py`, which the schema check uses, from 2026.9.1 to
+  2026.12.2.
 - The development lock moves `jsonpointer` from 3.12 to 3.13, the type stubs of jsonschema to
   their release of 24 December 2026 and those of Markdown and PyYAML to 23 December.
 - The development lock moves `chardet` from 7.7.0 to 7.8.0 and `python-discovery` from
