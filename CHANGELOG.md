@@ -28,6 +28,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ### Fixed
 
+- Each test that launches the toolkit on the host's clock first waits for a usable reply of
+  `systemd-timesyncd`, so a reply that the host ignored in between no longer fails it. The
+  check at the start of a session also covers the modules that use the self-bound launch.
 - The page of evidence-core version 3 shows its lists as lists. Eight followed their
   sentence without a blank line and two inner lists had too little indentation, so the
   site ran 39 points into the text around them.

@@ -44,7 +44,7 @@ REPLY_COMMAND = (
 DEFAULT_DEADLINE_SECONDS = 120.0
 DEADLINE_VARIABLE = "EMT_NTP_SAMPLE_DEADLINE_SECONDS"
 _SIGNATURE = "(uuuuittayttttbtt)"
-_SAMPLE_USERS = ("test_clock_subject_sources", "host_sample(")
+_SAMPLE_USERS = ("test_clock_subject_sources", "self_bound_inputs", "host_sample(")
 _ERA0_END_US = 2_085_978_496_000_000
 _SHORT_UNSIGNED_MAX_US = 65_535_999_984
 _SHORT_SIGNED_NEGATIVE_US = 32_768_000_000
@@ -241,12 +241,12 @@ def _property(name: str) -> bytes:
         Its whole output.
     """
     result = subprocess.run([*REPLY_COMMAND, name], capture_output=True, check=True, timeout=10)
+    assert not result.stderr
     return result.stdout
 
 
-@functools.cache
-def host_sample() -> bytes | str:
-    """Wait once per process for a usable actual host reply, under the stated deadline.
+def _present_sample() -> bytes | str:
+    """Wait for a usable actual host reply from now on, under the stated deadline.
 
     Returns
     -------
@@ -263,6 +263,34 @@ def host_sample() -> bytes | str:
 
 
 @functools.cache
+def host_sample() -> bytes | str:
+    """Wait once per process for a usable actual host reply, under the stated deadline.
+
+    Returns
+    -------
+    bytes or str
+        The first usable actual reply, or the diagnosis at the deadline.
+    """
+    return _present_sample()
+
+
+def launch_sample() -> bytes:
+    """Return a usable reply of the host as it is now, for one launch on its clock.
+
+    The host takes a new reply at every poll interval, so one that was usable when the session
+    began can be followed by one that timesyncd ignored. Each launch therefore reads anew.
+
+    Returns
+    -------
+    bytes
+        The usable reply.
+    """
+    outcome = _present_sample()
+    assert isinstance(outcome, bytes), outcome
+    return outcome
+
+
+@functools.cache
 def _uses_host_sample(path: Path) -> bool:
     """Return whether one collected test module uses the host sample.
 
@@ -274,7 +302,8 @@ def _uses_host_sample(path: Path) -> bool:
     Returns
     -------
     bool
-        True when the module is, or imports, the clock subject sources, or reads the sample.
+        True when the module is, or imports, the clock subject sources or the self-bound
+        launch inputs, or reads the sample.
     """
     text = path.read_text(encoding="utf-8")
     return any(marker in text for marker in _SAMPLE_USERS)

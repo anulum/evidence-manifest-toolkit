@@ -79,7 +79,9 @@ On a clean Linux amd64 checkout, run `make fetch-environment-inputs`, then
 
 The whole-workflow Clock tests read the host's live systemd-timesyncd sample
 through `busctl`. They need systemd-timesyncd with a sample that is not
-ignored, unchanged while they run; without one they fail and are not skipped.
+ignored, unchanged while they run. The session and each launch wait for one,
+120 seconds at most unless `EMT_NTP_SAMPLE_DEADLINE_SECONDS` states another
+limit; without one they fail and are not skipped.
 The hosted tests job installs systemd-timesyncd, sets its poll interval to
 2048 seconds, longer than the job's 20-minute bound, waits for a sample that is
 not ignored, and runs the suite with `TEST_WORKERS=4`, one worker per processor

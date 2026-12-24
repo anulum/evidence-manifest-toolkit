@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import cast
 
 from tests.domain.method_rule_inputs import method_rule_inputs
+from tests.domain.ntp_sample_precondition import launch_sample
 from tests.domain.signature_rule_inputs import signature_rule_input
 from tests.domain.test_cli_evidence_sources import _source
 from tests.domain.test_successor_provider_boundary import _stored
@@ -299,6 +300,7 @@ def self_bound_inputs(
     )
     content_path = directory / "content.json"
     content_path.write_bytes(content_raw)
+    launch_sample()  # The product reads the host's reply itself, a moment after this one.
     return SelfBoundInputs(
         directory,
         _write(directory / "declaration.json", declaration),

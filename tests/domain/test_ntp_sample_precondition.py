@@ -33,6 +33,7 @@ from tests.domain.ntp_sample_precondition import (
     deadline_seconds,
     gate_session,
     host_sample,
+    launch_sample,
     ntp_reply_problem,
 )
 
@@ -231,6 +232,13 @@ def test_the_actual_host_sample_is_usable() -> None:
     assert isinstance(sample, bytes) and ntp_reply_problem(sample) is None
 
 
+def test_every_launch_reads_the_host_sample_anew() -> None:
+    """Two launches read the host twice, and each gets a usable reply."""
+    first, second = launch_sample(), launch_sample()
+    assert first is not second
+    assert ntp_reply_problem(first) is None and ntp_reply_problem(second) is None
+
+
 def test_a_session_without_sample_users_is_not_gated() -> None:
     """Collecting only modules that never use the host sample reads nothing and passes."""
     gate_session([_REPOSITORY / "tests/domain/test_module_entry_point_sources.py"])
@@ -269,9 +277,16 @@ def _ignored_busctl(directory: Path) -> Path:
     return directory
 
 
-@pytest.mark.parametrize("workers", ("2", "0"))
+@pytest.mark.parametrize(
+    ("workers", "selected"),
+    (
+        ("2", "test_ntp_sample_precondition.py::test_the_actual_host_sample_is_usable"),
+        ("0", "test_ntp_sample_precondition.py::test_the_actual_host_sample_is_usable"),
+        ("0", "test_self_bound_launch.py::test_a_declaration_that_is_not_json_is_refused"),
+    ),
+)
 def test_an_unusable_host_sample_ends_the_session_once_with_the_diagnosis(
-    tmp_path: Path, workers: str
+    tmp_path: Path, workers: str, selected: str
 ) -> None:
     """With or without xdist workers, the session ends with status 3 and one diagnosis.
 
@@ -281,6 +296,9 @@ def test_an_unusable_host_sample_ends_the_session_once_with_the_diagnosis(
         Owned directory for the stand-in and the inner session.
     workers : str
         The inner session's xdist worker count, as ``make test`` passes it.
+    selected : str
+        The one test of the inner session: one that reads the sample itself, or one of a module
+        that launches the product on the host's clock.
     """
     standin = _ignored_busctl(tmp_path / "standin")
     environment = os.environ.copy()
@@ -303,7 +321,7 @@ def test_an_unusable_host_sample_ends_the_session_once_with_the_diagnosis(
             workers,
             "--dist=worksteal",
             f"--basetemp={tmp_path / 'inner'}",
-            "tests/domain/test_ntp_sample_precondition.py::test_the_actual_host_sample_is_usable",
+            "tests/domain/" + selected,
         ),
         cwd=_REPOSITORY,
         env=environment,

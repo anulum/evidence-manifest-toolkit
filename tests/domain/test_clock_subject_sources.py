@@ -12,7 +12,6 @@ import base64
 import ctypes
 import json
 import os
-import subprocess
 import sys
 import sysconfig
 import time
@@ -27,7 +26,6 @@ from pathlib import Path
 from typing import Final, cast
 
 import pytest
-from tests.conftest import CHILD_SECONDS
 from tests.domain.clock_acceptance_inputs import (
     CLOCK_ACCEPTANCE_CASES,
     clock_acceptance_expected,
@@ -44,6 +42,7 @@ from tests.domain.method_rule_inputs import method_rule_inputs
 from tests.domain.native_installation_inputs import NATIVE_INSTALLATION_CASES
 from tests.domain.native_possession_method_inputs import possession_registry_input
 from tests.domain.native_rule_binding_inputs import NATIVE_BINDING_CASES, native_binding_input
+from tests.domain.ntp_sample_precondition import launch_sample
 from tests.domain.protected_control_inputs import protected_control_inputs
 from tests.domain.protected_math_inputs import (
     PROTECTED_MATH_CASES,
@@ -202,24 +201,8 @@ def _synchronization(directory: Path, *, exchange_after_us: int = 0) -> tuple[Bl
         Entire original reply reference and exact signed reported offset in nanoseconds.
         Source authorisation, installed mapping and physical bounds remain unqualified.
     """
-    result = subprocess.run(
-        [
-            "busctl",
-            "--system",
-            "get-property",
-            "org.freedesktop.timesync1",
-            "/org/freedesktop/timesync1",
-            "org.freedesktop.timesync1.Manager",
-            "NTPMessage",
-        ],
-        capture_output=True,
-        check=True,
-        timeout=CHILD_SECONDS,
-    )
-    assert not result.stderr
-    tokens = result.stdout.decode("ascii").split()
-    assert len(tokens) == 20 and tokens[0] == "(uuuuittayttttbtt)" and tokens[8] == "4"
-    raw = result.stdout
+    raw = launch_sample()
+    tokens = raw.decode("ascii").split()
     if exchange_after_us:
         shift = time.clock_gettime_ns(time.CLOCK_REALTIME) // 1000 + exchange_after_us
         shift -= int(tokens[16])
