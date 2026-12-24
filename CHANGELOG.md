@@ -20,8 +20,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ### Changed
 
-- The development lock moves `jsonpointer` from 3.12 to 3.13 and the type stubs of
-  jsonschema, Markdown and PyYAML to their releases of 23 December 2026.
+- The development lock moves `jsonpointer` from 3.12 to 3.13, the type stubs of jsonschema to
+  their release of 24 December 2026 and those of Markdown and PyYAML to 23 December.
 - The development lock moves `chardet` from 7.7.0 to 7.8.0 and `python-discovery` from
   1.9.15 to 1.9.16.
 - The coverage role of the preflight reports the data of the last `make test` run instead of
