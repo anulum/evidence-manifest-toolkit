@@ -14,8 +14,8 @@ PYTHON_VERSION: Final = "3.13.18"
 MAX_ARTIFACT_BYTES: Final = 20_000_000
 
 SOURCE_PINS: Final = {
-    "requirements-dev.in": "16b904eff10d5c4a288c17678f9199045c355e64a88f70f104286d1d3bbae15a",
-    "requirements-dev.txt": "fc4de882b2e99af42b89719c274cae24388fb595f813bf74b958c6739ca09449",
+    "requirements-dev.in": "03a993d1e49318a5ead3825915d04fe06c38c923c80a5ffd7abc301ae71e7c74",
+    "requirements-dev.txt": "06471702659e511ac02035bda11b53536724cee5cb0ebd5d966e9e07bb7ed249",
     "requirements-runtime.txt": "f748306d8d9f0e4ca3eb90227b26ad021f2d2fe089d050f994519707592e41d2",
-    "dependency-provenance.json": "32f6d25600658dd34feec9d3cd80d8f54c75095d9a9a12636b29e31d699663aa",
+    "dependency-provenance.json": "bb88ef3762120e6d2a61baaf90330af195bdfdc0657e509881d7cd49c339af55",
 }

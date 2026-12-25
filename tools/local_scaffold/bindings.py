@@ -39,10 +39,10 @@ SCHEMA_SHA256: Final = "dc00d41bab602be9ebb63e054591593e0b8d3919c4fe6ca6396d637c
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "32f6d25600658dd34feec9d3cd80d8f54c75095d9a9a12636b29e31d699663aa"
+PROVENANCE_SHA256: Final = "bb88ef3762120e6d2a61baaf90330af195bdfdc0657e509881d7cd49c339af55"
 
 
-LOCK_SHA256: Final = "fc4de882b2e99af42b89719c274cae24388fb595f813bf74b958c6739ca09449"
+LOCK_SHA256: Final = "06471702659e511ac02035bda11b53536724cee5cb0ebd5d966e9e07bb7ed249"
 
 
 EXPECTED_GRAPH: Final = {
@@ -82,7 +82,7 @@ EXPECTED_GRAPH: Final = {
     "librt": "0.17.0",
     "license-expression": "30.4.4",
     "lxml": "6.2.1",
-    "markdown": "3.11.4",
+    "markdown": "3.11.5",
     "markdown-it-py": "4.4.0",
     "markupsafe": "3.0.4",
     "mdurl": "0.1.2",
