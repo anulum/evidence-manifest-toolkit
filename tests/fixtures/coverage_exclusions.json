@@ -162,7 +162,7 @@
       "function": "verify",
       "pragma": "pragma: no cover",
       "statement": "continue",
-      "function_sha256": "9f872c34317600aeb6595a5226e271fcb15cac195ae043bf279b5e30ca7693ad",
+      "function_sha256": "c91b7d391bf644eccdf3c77296b6d8b85fb70d88acb8453f22907f41127d677c",
       "justification": "The walk that supplies the names never enters the private document directory.",
       "invariant_test": "tests/test_source_provenance.py::test_the_owned_tree_never_names_a_private_document"
     },

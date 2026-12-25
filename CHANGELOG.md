@@ -50,6 +50,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - The tests give a child process 120 seconds before it counts as hung. Two tests check that a
   call ends before its own deadline; that deadline now lies above the limit of the test.
 - The test of a timed-out process group gives the group ten seconds to start instead of two.
+- The register of coverage exclusions holds the present digest of the source check, which changed
+  with the accepted end years.
 - The tests no longer rely on a software authorisation table that ended on 1 January 2027. Cases
   that compare it with the host's clock would have failed from that day on.
 - The cases with an authorisation window of a few seconds declare a clock radius of two seconds
