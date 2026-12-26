@@ -30,6 +30,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   outgoing connections and blocks none.
 - A workflow reviews the dependency changes of every pull request with
   `actions/dependency-review-action` 5.0.1 and fails at an advisory of any severity.
+- The lint refuses a function with a cyclomatic complexity above 35 in `src` and `tools` and above 98
+  in the tests, the highest values in the source. A test holds both ceilings to these values.
 
 ### Changed
 
