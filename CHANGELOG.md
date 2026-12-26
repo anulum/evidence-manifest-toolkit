@@ -29,7 +29,12 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   2026.12.2.
 - The development lock moves `markdown`, which renders the documentation, from 3.11.4 to 3.11.5.
 - The development lock moves `jsonpointer` from 3.12 to 3.13, the type stubs of jsonschema to
-  their release of 24 December 2026 and those of Markdown and PyYAML to 23 December.
+  their release of 24 December 2026, those of Markdown to 23 December and those of PyYAML to
+  26 December.
+- The development lock adds conventional-pre-commit 4.5.0, rumdl 0.4.4, taplo 0.9.3, typos 1.53.0
+  and yamllint 1.38.0. None is a runtime dependency.
+- The readiness check of the environment inputs reads at most 192 MiB instead of 128 MiB, because the
+  selected development wheels alone take 125 MiB.
 - The development lock moves `chardet` from 7.7.0 to 7.8.0 and `python-discovery` from
   1.9.15 to 1.9.16.
 - The coverage role of the preflight reports the data of the last `make test` run instead of

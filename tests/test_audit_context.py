@@ -160,7 +160,7 @@ from packaging.utils import canonicalize_name
 expected={row['name']:(row['version'],row['metadata_sha256']) for row in json.loads(Path(sys.argv[1]).read_bytes())['packages']}
 distributions=list(metadata.distributions())
 actual={canonicalize_name(d.metadata['Name']):(d.version,hashlib.sha256(d.read_text('METADATA').encode()).hexdigest()) for d in distributions}
-assert len(distributions)==len(actual)==106 and actual==expected
+assert len(distributions)==len(actual)==111 and actual==expected
 """
     result = subprocess.run(
         [str(python), "-I", "-B", "-c", program, str(SOURCE / "dependency-provenance.json")],

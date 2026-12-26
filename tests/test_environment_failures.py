@@ -223,7 +223,7 @@ def genuine_graph(base: Path) -> Path:
             )
             assert json.loads(marker.read_text()) == {
                 "source_graph_sha256": fingerprint,
-                "producer_count": 106,
+                "producer_count": 111,
                 "native_clone": "complete-original-package-copy",
             }
         else:
@@ -246,7 +246,7 @@ def genuine_graph(base: Path) -> Path:
                 json.dump(
                     {
                         "source_graph_sha256": fingerprint,
-                        "producer_count": 106,
+                        "producer_count": 111,
                         "native_clone": "complete-original-package-copy",
                     },
                     stream,
@@ -268,7 +268,7 @@ def genuine_graph_python() -> Path:
 
 
 def qualify_complete_graph(python: Path) -> None:
-    """Read the full actual 106-producer graph and exact original METADATA bytes."""
+    """Read the full actual 111-producer graph and exact original METADATA bytes."""
     check = subprocess.run(
         [
             str(python),
@@ -288,7 +288,7 @@ def qualify_complete_graph(python: Path) -> None:
         canonicalize_name(x["name"]): x["version"]
         for x in json.loads((SOURCE / "dependency-provenance.json").read_text())["packages"]
     }
-    assert actual == expected and len(actual) == len(observed) == 106
+    assert actual == expected and len(actual) == len(observed) == 111
     expected_metadata = {
         canonicalize_name(x["name"]): x["metadata_sha256"]
         for x in json.loads((SOURCE / "dependency-provenance.json").read_text())["packages"]

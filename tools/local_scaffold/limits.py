@@ -38,6 +38,10 @@ MAX_FILE: Final = 16_777_216
 MAX_TREE: Final = 134_217_728
 
 
+# The selected development wheels, read once before bootstrap writes.
+MAX_ENVIRONMENT_INPUTS: Final = 201_326_592
+
+
 MAX_CAPTURE: Final = 262_144
 
 
