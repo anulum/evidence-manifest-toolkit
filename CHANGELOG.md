@@ -20,6 +20,12 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - Commit hooks refuse American spelling, faulty Markdown, YAML and TOML, a staged secret and a commit
   subject without the Conventional Commits form. `make text` checks the spelling and the three file
   formats over every tracked file, and `make quality` ends with it.
+- `codemeta.json` describes the software in the CodeMeta 2.0 vocabulary. A test holds it to
+  `CITATION.cff`, `.zenodo.json` and `repository-domain.json`.
+- `MAINTAINERS.md` names the sole maintainer and states a bus factor of one.
+- `SECURITY-INSIGHTS.yml` describes the repository in the OpenSSF Security Insights 2.2.0 form.
+  A test holds its links to present files and its tools to the workflows that run them.
+- The inventory check requires these files, and the licence record of `codemeta.json`.
 
 ### Changed
 

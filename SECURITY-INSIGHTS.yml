@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
+
+header:
+  schema-version: 2.2.0
+  last-updated: "2026-12-26"
+  last-reviewed: "2026-12-26"
+  url: https://raw.githubusercontent.com/anulum/evidence-manifest-toolkit/main/SECURITY-INSIGHTS.yml
+  comment: "Security metadata of EVIDENCE-MANIFEST-TOOLKIT in the OpenSSF Security Insights 2.2.0 form. Each link names a file of this repository; each listed tool runs where its integration flags say."
+
+project:
+  name: "EVIDENCE-MANIFEST-TOOLKIT"
+  homepage: https://github.com/anulum/evidence-manifest-toolkit
+  roadmap: https://github.com/anulum/evidence-manifest-toolkit/blob/main/ROADMAP.md
+  administrators:
+    - name: "Miroslav Šotek"
+      affiliation: "Anulum Institute"
+      email: protoscience@anulum.li
+      social: https://github.com/anulum
+      primary: true
+  repositories:
+    - name: "EVIDENCE-MANIFEST-TOOLKIT"
+      url: https://github.com/anulum/evidence-manifest-toolkit
+      comment: "Portable evidence manifests: canonical JSON identity, byte references, and offline sealing, verification, inspection and comparison of manifests in Python and on the command line, with versioned contracts and conformance vectors. The runtime is tested, not qualified, and no signing service or key store is released."
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    contact:
+      name: "Miroslav Šotek"
+      email: protoscience@anulum.li
+      primary: true
+    policy: https://github.com/anulum/evidence-manifest-toolkit/blob/main/SECURITY.md
+    comment: "Report privately by e-mail to the contact, as SECURITY.md describes."
+  documentation:
+    code-of-conduct: https://github.com/anulum/evidence-manifest-toolkit/blob/main/CODE_OF_CONDUCT.md
+    support-policy: https://github.com/anulum/evidence-manifest-toolkit/blob/main/SUPPORT.md
+
+repository:
+  url: https://github.com/anulum/evidence-manifest-toolkit
+  status: WIP
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  core-team:
+    - name: "Miroslav Šotek"
+      affiliation: "Anulum Institute"
+      email: protoscience@anulum.li
+      social: https://github.com/anulum
+      primary: true
+  license:
+    url: https://github.com/anulum/evidence-manifest-toolkit/blob/main/LICENSE
+    expression: AGPL-3.0-or-later
+  documentation:
+    contributing-guide: https://github.com/anulum/evidence-manifest-toolkit/blob/main/CONTRIBUTING.md
+    governance: https://github.com/anulum/evidence-manifest-toolkit/blob/main/GOVERNANCE.md
+    security-policy: https://github.com/anulum/evidence-manifest-toolkit/blob/main/SECURITY.md
+  release:
+    automated-pipeline: false
+    distribution-points:
+      - uri: https://github.com/anulum/evidence-manifest-toolkit/releases
+        comment: "Source archive and CycloneDX software bill of materials of each version. Zenodo archives the source under DOI 10.5281/zenodo.25539421."
+    changelog: https://github.com/anulum/evidence-manifest-toolkit/blob/main/CHANGELOG.md
+    license:
+      url: https://github.com/anulum/evidence-manifest-toolkit/blob/main/LICENSE
+      expression: AGPL-3.0-or-later
+  security:
+    assessments:
+      self:
+        comment: "No security self-assessment is published yet. The threat model docs/THREAT_MODEL.md names the residual risks."
+    tools:
+      - name: "CodeQL"
+        type: SAST
+        rulesets: ["default"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by codeql.yml. The results stay in the run and are not uploaded."
+      - name: "Bandit"
+        type: SAST
+        rulesets: ["default"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by codeql.yml and security-audit.yml with every severity and confidence level."
+      - name: "pip-audit"
+        type: SCA
+        rulesets: ["default"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by pre-commit.yml, scorecard.yml and security-audit.yml over the registry packages of the locked development environment."
+      - name: "Gitleaks"
+        type: secret
+        rulesets: ["gitleaks.toml"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by security-audit.yml over the source tree."
+      - name: "zizmor"
+        type: SAST
+        rulesets: ["default"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by security-audit.yml over the workflow files, offline."
