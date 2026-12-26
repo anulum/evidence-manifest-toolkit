@@ -232,6 +232,9 @@ in audit mode. It records the outgoing connections of the job and blocks none, s
 it is a record and no network boundary. The workflow policy pins its revision and
 the complete step sequence of each job.
 
+The `dependency-review` workflow runs on pull requests alone. It compares their
+dependencies with those of the base and fails at an advisory of any severity.
+
 The hosted suite runs in sixteen duration-balanced shards. One plan job assigns
 every test module under `tests/` to exactly one shard (`make test-plan`, which
 runs `tools/ci_test_shards.py`). It assigns the longest modules first to the
