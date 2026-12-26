@@ -53,6 +53,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   changed sources. A caller that selects either of them by its digest selects the new one.
 - The runtime dependency `pycryptodome` moves from 4.8.0 to 4.8.1, and the signature module accepts only
   this version.
+- The package declares `rfc8785==0.1.4` instead of the maintained build `0.1.4+emt.1`, which no package
+  index holds. The locks still install the maintained build, and both write the same canonical bytes.
 - The runtime and development locks move `rpds-py`, which the schema check uses, from 2026.9.1 to
   2026.12.2.
 - The development lock moves `markdown`, which renders the documentation, from 3.11.4 to 3.11.5.

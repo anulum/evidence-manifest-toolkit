@@ -8,10 +8,13 @@
 
 """Exercise package declaration changes through the real complete dependency command."""
 
+import json
 import shutil
+import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
 
 from tests.conftest import SOURCE, payload, run_guard, snapshots
 
@@ -27,7 +30,7 @@ _CHANGES = (
         'emt = "evidence_manifest_toolkit._cli:main"',
         'emt = "evidence_manifest_toolkit._inspection:inspect"',
     ),
-    ("runtime", '"rfc8785==0.1.4+emt.1"', '"rfc8785==0.1.4"'),
+    ("runtime", '"rfc8785==0.1.4"', '"rfc8785==0.1.4+emt.1"'),
     ("package", 'from = "src"', 'from = "tools"'),
     ("licenses", 'license-files = ["LICENSE", "LICENSES/*.txt"]', 'license-files = ["LICENSE"]'),
     ("typed-marker", 'path = "src/evidence_manifest_toolkit/py.typed"', 'path = "missing"'),
@@ -72,6 +75,24 @@ def package_root(tmp_path: Path) -> Path:
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / name, destination)
     return tmp_path
+
+
+def test_a_package_index_can_serve_every_declared_dependency() -> None:
+    """No declaration needs a direct reference or a local version, and each admits the locked build.
+
+    A public index refuses an upload that depends on a direct reference, and it holds no version
+    with a local part. The locks keep the maintained build, which the declaration has to admit.
+    """
+    project = tomllib.loads((SOURCE / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    declared = {item.name: item for item in map(Requirement, project["dependencies"])}
+    domain = json.loads((SOURCE / "repository-domain.json").read_bytes())
+    locked = dict(pin.split("==") for pin in domain["domain_runtime_dependencies"])
+    assert declared.keys() == locked.keys()
+    for name, requirement in declared.items():
+        (specifier,) = requirement.specifier
+        assert requirement.url is None and specifier.operator == "=="
+        assert "+" not in specifier.version, f"{name} asks for a build that no index holds"
+        assert requirement.specifier.contains(locked[name])
 
 
 @pytest.mark.parametrize("case, original, replacement", _CHANGES, ids=[row[0] for row in _CHANGES])

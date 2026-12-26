@@ -15,6 +15,7 @@ must reproduce the vendored wheel byte for byte and refuse every other source or
 import hashlib
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -26,6 +27,21 @@ UPSTREAM = SOURCE / "tests/fixtures/rfc8785-0.1.4-py3-none-any.whl"
 NAME = "rfc8785-0.1.4+emt.1-py3-none-any.whl"
 VENDORED = SOURCE / "vendor/rfc8785" / NAME
 REFUSAL = b"The selected dependency wheel could not be built.\n"
+_CANONICALISE = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import rfc8785
+assert rfc8785.__file__.startswith(sys.argv[1]), rfc8785.__file__
+print(rfc8785.__version__)
+for value in json.load(sys.stdin):
+    print(rfc8785.dumps(value).hex())
+"""
+_VALUES = (
+    {"b": 1, "a": [True, False, None], "\u20ac": "\u00f6", "\U0001f600": "\ufb33"},
+    [0.0, -0.0, 1e21, 1e-7, 333333333.3333333, 5e-324, 1.7976931348623157e308, 9007199254740991],
+    {"\u0080": "\b\t\n\f\r", "\x0f": '"\\/', "": {}, "nested": [[], [{}]]},
+    "".join(map(chr, range(0xD800))),
+)
 
 
 def _build(upstream: Path, destination: Path) -> subprocess.CompletedProcess[bytes]:
@@ -69,6 +85,26 @@ def test_the_upstream_wheel_rebuilds_the_vendored_wheel(tmp_path: Path) -> None:
     again = _build(UPSTREAM, tmp_path / NAME)
     assert (again.returncode, again.stdout, again.stderr) == (1, b"", REFUSAL)
     assert (tmp_path / NAME).read_bytes() == VENDORED.read_bytes()
+
+
+def test_the_upstream_wheel_writes_the_same_canonical_bytes() -> None:
+    """An installation with the wheel of the public index writes what the maintained build writes."""
+    versions, results = [], []
+    for wheel in (UPSTREAM, VENDORED):
+        child = subprocess.run(
+            [sys.executable, "-B", "-I", "-c", _CANONICALISE, str(wheel)],
+            input=json.dumps(_VALUES).encode("ascii"),
+            capture_output=True,
+            timeout=CHILD_SECONDS,
+            check=False,
+        )
+        assert (child.returncode, child.stderr) == (0, b"")
+        version, *lines = child.stdout.decode("ascii").splitlines()
+        versions.append(version)
+        results.append(lines)
+    assert versions == ["0.1.4", "0.1.4+emt.1"]
+    assert results[0] == results[1] and len(results[0]) == len(_VALUES)
+    assert all(map(bytes.fromhex, results[0]))
 
 
 @pytest.mark.parametrize("case", ("other-wheel", "other-name", "missing-source"))

@@ -73,6 +73,11 @@ included resources must agree. A changed or incomplete declaration retains
 `dependency_alignment.runtime-dep` (exit 2). Declaration agreement does not clear
 the independent lock, installed-producer, provenance or audit checks.
 
+The package declares `rfc8785==0.1.4`, because an index holds no version with a
+local part. The locks install the maintained build `0.1.4+emt.1`, which satisfies
+that declaration. Tests hold every declared dependency to a form that an index can
+serve, and compare the canonical bytes of the upstream wheel and the maintained build.
+
 Direct requirements include the exact local `requirements-runtime.in` selection
 from `requirements-dev.in`. That runtime file may name the maintained local wheel
 directory `vendor/rfc8785`. Unknown includes or options, unpinned requirements,
