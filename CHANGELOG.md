@@ -112,6 +112,13 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   instead of four. Of the five seconds of uncertainty that the clock profile states, almost
   three now remain for the work between the first sample and the entry. Less than one was
   left before.
+- The runner of the checks closes both pipes of a child whose output it refuses. One stayed open
+  until the garbage collector found it.
+- A preflight role with less than two seconds of the shared time left does not start and is
+  recorded as not run. Before, it was started and killed, and nothing waited for its end.
+- The tests of time limits leave a busy machine two seconds or more to end a program.
+- The lint in the preflight accepts the complexity ceiling of the tests. It applied the lower one of
+  the source folders to them and refused five functions.
 
 ### Removed
 

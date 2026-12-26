@@ -15,6 +15,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Final
 
 from .actionlint_view import analyse
 from .dependencies import native_tool
@@ -23,6 +24,9 @@ from .policy import LEAF_SECONDS, PREFLIGHT_SECONDS, ROLES
 from .processes import run_process
 from .quality_configuration import PYTHON_SOURCE_DIRECTORIES
 from .reports import Check, DiagnosticLimit, Exit, Fault, Report, status_for, validate_child
+
+ROLE_SECONDS: Final = 2.0
+"""Least time in which a role can start, and be ended and reaped when it does not finish."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +99,7 @@ def run_plan(
     exercise this orchestration API without claiming those children are genuine
     lint, test or security tools. Native guard reports additionally require exact
     schema, semantic, gate and native-exit agreement before being accepted.
+    A role with less than ROLE_SECONDS left does not start and is recorded as not_run.
     Each executed role is recorded before its diagnostics are aggregated. A full
     diagnostic budget stops further children while preserving all role outcomes.
 
@@ -145,7 +150,7 @@ def run_plan(
             "exit_code": None,
             "reason_codes": ["required_not_run"],
         }
-        if remaining <= 0 or stopped:
+        if remaining < ROLE_SECONDS or stopped:
             report.checks.append(outcome)
             try:
                 report.add("required_not_run", exit_code=3)
@@ -259,7 +264,9 @@ def configured_roles(root: Path) -> tuple[Role, ...]:
                 "ruff",
                 "check",
                 "--config",
-                configuration,
+                # One command has one complexity ceiling: here the one of the tests, which extends the
+                # project's configuration. The lint of the source folders holds them to their own.
+                str(trusted_source / "tests/ruff.toml"),
                 *source_paths,
             ),
             "python_format": (
