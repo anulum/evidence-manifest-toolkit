@@ -8,8 +8,16 @@ Contact: www.anulum.li | protoscience@anulum.li
 EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 -->
 
+<p align="center">
+  <img src="docs/assets/evidence-manifest-toolkit_header.png" width="1280" alt="Evidence Manifest Toolkit: Canonical bytes, seals and offline verification">
+</p>
+
 # Evidence Manifest Toolkit
 
+[![CI](https://github.com/anulum/evidence-manifest-toolkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anulum/evidence-manifest-toolkit/actions/workflows/ci.yml)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://spdx.org/licenses/AGPL-3.0-or-later.html)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25539421.svg)](https://doi.org/10.5281/zenodo.25539421)
 
 Local repository validation infrastructure and a Python evidence runtime under development. The source module exports canonicalisation, byte references, inspection, difference, seal, verification and detached-assertion admission, with five offline commands. Read the [Python API](docs/api.md) and [Offline CLI](docs/offline-cli.md) for their inputs and result semantics.
@@ -40,7 +48,21 @@ Version 0.1.0 is the first source release, archived under [10.5281/zenodo.255394
 
 The licence is [AGPL-3.0-or-later](LICENSE). Commercial licensing enquiries use <protoscience@anulum.li>. Security reports use the private route in [SECURITY.md](SECURITY.md). No donor roster has been supplied; no sponsorship identities are claimed.
 
-<p align="center"><img src="docs/assets/anulum_logo_company.jpg" alt="ANULUM" width="240"> <img src="docs/assets/fortis_studio_logo.jpg" alt="Fortis Studio" width="160"></p>
+<p align="center">
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/protoscience_logo.png" height="44" alt="PROTOSCIENCE">
+  </a>
+  <br><br>
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/brand/anulum_aaa_transparent.png" height="70" alt="ANULUM">
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/fortis_studio_logo.jpg" height="70" alt="Fortis Studio">
+  </a>
+  <br>
+  <em>Developed by <a href="https://www.anulum.li">ANULUM</a> / Fortis Studio under PROTOSCIENCE</em>
+</p>
 
 ## Text and data mining reservation
 

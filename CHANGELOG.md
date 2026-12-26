@@ -39,9 +39,13 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - `make lock-advisories` asks the OSV database about every package of the three locks, with
   osv-scanner. It runs with every change.
 - `make link-check` asks the external links of the documentation. It runs every Monday.
+- The README opens with the header of the project, shows the hosted check, the licence and two ways to
+  support the work, and closes with the owner's marks. The marks lie in `docs/assets/brand/`.
 
 ### Changed
 
+- The three logos stand under `LicenseRef-Owner-Supplied-Emblem` instead of the AGPL, as in the other
+  repositories of the group. Copies from earlier releases keep the licence they came with.
 - Texts, messages and own names use British spelling. The two commands that prepare the development
   environment take `--artefacts` instead of `--artifacts`. Fields and values of records keep their
   published spelling.
@@ -81,6 +85,7 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ### Fixed
 
+- Two logo files no longer name in their metadata the program that wrote them.
 - A self-bound launch counts a record as present when another writer stored the same bytes under
   its digest while the launch ran. It refused before. Other bytes, a link or a pipe there still
   refuse.

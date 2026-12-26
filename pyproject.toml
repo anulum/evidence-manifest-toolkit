@@ -161,6 +161,11 @@ raw_synchronization_refs = "raw_synchronization_refs"
 quantization_error_bound_ns = "quantization_error_bound_ns"
 quantization_ns = "quantization_ns"
 
+[tool.typos.type.svg]
+# Attributes of the drawing language use American spelling.
+extend-glob = ["*.svg"]
+locale = "en"
+
 [tool.typos.type.html]
 # Style properties use American spelling.
 extend-glob = ["overrides/*.html"]
@@ -180,8 +185,8 @@ style = "dash"
 siblings-only = true
 
 [tool.rumdl.MD033]
-# The README centres the logos and sets their width.
-allowed-elements = ["p", "img"]
+# The README centres its header and the owner's marks and links the marks.
+allowed-elements = ["a", "br", "em", "img", "p"]
 
 [tool.rumdl.MD046]
 style = "fenced"
