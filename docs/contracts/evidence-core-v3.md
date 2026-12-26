@@ -132,6 +132,7 @@ decision names all of them, sorted by row digest. Nothing else creates authority
 The trusted time is never the claimed signing time.
 
 - **Current mode** takes it from the caller's qualified clock.
+
 - **Historical mode** takes it from an `evidence_manifest_toolkit.admission_receipt.v1` that a policy-named principal
   countersigned. The receipt binds:
     - the digest of the exact envelope;

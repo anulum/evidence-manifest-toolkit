@@ -91,6 +91,8 @@ REQUIRED: Final = [
     (".github/workflows/security-audit.yml", "file"),
     (".gitignore", "file"),
     (".pre-commit-config.yaml", "file"),
+    (".taplo.toml", "file"),
+    (".yamllint.yaml", "file"),
     (".zenodo.json", "file"),
     ("ARCHITECTURE.md", "file"),
     ("CHANGELOG.md", "file"),

@@ -107,3 +107,77 @@ precision = 2
 [tool.coverage.paths]
 source = ["tools"]
 domain = ["src/evidence_manifest_toolkit", "*/successor-package-*/evidence_manifest_toolkit"]
+
+[tool.typos.files]
+# Recorded names and digests, licence texts, published schemas and vectors, and vendored inputs keep the
+# spelling of their source.
+extend-exclude = [
+    "requirements*.txt",
+    "dependency-provenance.json",
+    "LICENSE",
+    "LICENSES/",
+    "conformance/",
+    "src/evidence_manifest_toolkit/_schemas/",
+    "tests/fixtures/",
+    "tests/domain/fixtures/",
+    "vendor/",
+]
+
+[tool.typos.default]
+locale = "en-gb"
+extend-ignore-re = [
+    # Quoted code and compound names in quotes, which are fields and values of records.
+    "(?s)```.*?```",
+    "`[^`\\n]+`",
+    "\"[a-z0-9]+(?:[._-][a-z0-9]+)+\"",
+    # The field for the error of a rounded time.
+    "\"quantization\"",
+    # Names of packages, actions and settings that others chose.
+    "ast-serialize|charset-normalizer",
+    "align=\"center\"",
+    "upload-artifact|download-artifact|native-artifacts",
+    "unrecognized_links",
+    # Fixed sentences of the released record formats.
+    "no artifact approval or root provisioning",
+    "or enroll hardware",
+]
+
+[tool.typos.default.extend-identifiers]
+# Fields of published records and schemas.
+parent_authorization_ref = "parent_authorization_ref"
+archived_software_authorization_ref = "archived_software_authorization_ref"
+accepted_authorization_sequence_floor = "accepted_authorization_sequence_floor"
+software_authorization_ref = "software_authorization_ref"
+previous_authorization_ref = "previous_authorization_ref"
+authorization_ref = "authorization_ref"
+authorizing_state_ref = "authorizing_state_ref"
+authorized_keys = "authorized_keys"
+whole_legacy_artifact_policy_ref = "whole_legacy_artifact_policy_ref"
+raw_synchronization_refs = "raw_synchronization_refs"
+quantization_error_bound_ns = "quantization_error_bound_ns"
+quantization_ns = "quantization_ns"
+
+[tool.typos.type.html]
+# Style properties use American spelling.
+extend-glob = ["overrides/*.html"]
+extend-ignore-identifiers-re = ["^color$", "^currentColor$", "typeset-a-color$"]
+
+[tool.rumdl]
+# MD007 and MD051 follow other renderers than the site's; prose is wrapped by hand (MD013); a line in
+# emphasis is a caption here (MD036); the README and the pull request form open without a heading (MD041).
+disable = ["MD007", "MD013", "MD036", "MD041", "MD051"]
+# The bytes of these two published pages are fixed; the tests hold their digests.
+exclude = ["docs/contracts/evidence-core-v1.md", "docs/contracts/evidence-core-v2.md"]
+
+[tool.rumdl.MD004]
+style = "dash"
+
+[tool.rumdl.MD024]
+siblings-only = true
+
+[tool.rumdl.MD033]
+# The README centres the logos and sets their width.
+allowed-elements = ["p", "img"]
+
+[tool.rumdl.MD046]
+style = "fenced"

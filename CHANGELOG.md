@@ -17,6 +17,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - The README shows the DOI of the archived 0.1.0 release, 10.5281/zenodo.25539421
   for all versions. `CITATION.cff` carries the version, the release date and both
   DOIs, and the documentation check accepts only these two.
+- Commit hooks refuse American spelling, faulty Markdown, YAML and TOML, a staged secret and a commit
+  subject without the Conventional Commits form. `make text` checks the spelling and the three file
+  formats over every tracked file, and `make quality` ends with it.
 
 ### Changed
 

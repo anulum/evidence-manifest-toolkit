@@ -29,6 +29,9 @@ _CASES = (
     "numeric-false",
     "numeric-true",
     "hook-extra",
+    "file-types",
+    "commit-stage",
+    "missing-floor",
     "configuration-extra",
 )
 
@@ -86,7 +89,7 @@ def test_whole_quality_hook_drift_and_immutable_source_recovery(
     repositories[0] = repository
     hooks = repository["hooks"]
     assert isinstance(hooks, list)
-    index = {"lint-src": 0, "format-src": 1, "typing-src": 2}.get(case, 0)
+    index = {"format-src": 1, "typing-src": 2, "file-types": 5, "commit-stage": 9}.get(case, 0)
     hook = _object(hooks[index])
     hooks[index] = hook
     if case.endswith("-src"):
@@ -111,6 +114,14 @@ def test_whole_quality_hook_drift_and_immutable_source_recovery(
         hook["always_run"] = 1
     elif case == "hook-extra":
         hook["additional_dependencies"] = ["other-package"]
+    elif case == "file-types":
+        assert hook["types"] == ["text"]
+        hook["types"] = ["markdown"]
+    elif case == "commit-stage":
+        assert hook["stages"] == ["commit-msg"]
+        del hook["stages"]
+    elif case == "missing-floor":
+        del configuration["minimum_pre_commit_version"]
     else:
         assert case == "configuration-extra"
         configuration["default_stages"] = ["pre-push"]

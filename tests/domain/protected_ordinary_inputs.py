@@ -34,10 +34,10 @@ ORDINARY_SOURCE_CASES = (
     "digest",
     "length",
     "schema",
-    "authorizing",
+    "authorising",
     "snapshot",
-    "authorization",
-    "authorization_metadata",
+    "authorisation",
+    "authorisation_metadata",
     "signer",
     "principal",
     "role",
@@ -298,10 +298,10 @@ def protected_ordinary_input(
         "digest": "content_digest",
         "length": "content_byte_length",
         "schema": "content_schema_id",
-        "authorizing": "authorizing_state_ref",
+        "authorising": "authorizing_state_ref",
         "snapshot": "snapshot_ref",
-        "authorization": "authorization_ref",
-        "authorization_metadata": "authorization_ref",
+        "authorisation": "authorization_ref",
+        "authorisation_metadata": "authorization_ref",
         "signer": "signer_key_id",
         "purpose": "purpose",
         "signed_early": "claimed_signed_at",
@@ -333,7 +333,7 @@ def protected_ordinary_input(
             else [_object(_array(content["claims"])[-1])["claim_id"]]
             if case == "missing_claim"
             else dict(replace(leaf, schema_id=None).to_mapping())
-            if case == "authorization_metadata"
+            if case == "authorisation_metadata"
             else dict(base.to_mapping())
         )
     if case == "global_purpose":
@@ -383,7 +383,7 @@ def protected_ordinary_input(
     }:
         code = (
             "scope_missing"
-            if case in {"digest", "length", "schema", "authorizing", "snapshot", "unknown_claim"}
+            if case in {"digest", "length", "schema", "authorising", "snapshot", "unknown_claim"}
             else "invalid_delegation"
         )
         expected.update(

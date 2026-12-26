@@ -48,7 +48,7 @@ def test_equal_bytes_of_another_writer_are_the_record_itself(tmp_path: Path) -> 
     assert (tmp_path / _SECOND).stat().st_ino == identity
 
 
-@pytest.mark.parametrize("held", [b"", b"secon", b"another", b"second "])
+@pytest.mark.parametrize("held", [b"", b"sec", b"another", b"second "])
 def test_other_bytes_under_a_record_digest_refuse_and_stay(tmp_path: Path, held: bytes) -> None:
     """A shorter, different or longer file refuses; the record stored before it remains."""
     (tmp_path / _SECOND).write_bytes(held)

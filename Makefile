@@ -22,13 +22,22 @@ SHARD_TIMINGS_SEED := tools/ci_test_timings_seed.json
 SHARD_REPORTS := .tool-cache/shard-reports
 SHARD_COVERAGE := .tool-cache/shard-coverage
 
-.PHONY: quality test test-plan test-shard test-coverage docs preflight inventory-generate inventory source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
+.PHONY: quality text test test-plan test-shard test-coverage docs preflight inventory-generate inventory source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check src tools tests
 	$(PYTHON) -m ruff format --check src tools tests
 	$(PYTHON) -m mypy src tools tests
 	$(PYTHON) -m ruff check --select D src tools tests
+	$(MAKE) --no-print-directory text
+
+text: export PRE_COMMIT_HOME ?= $(CURDIR)/.tool-cache/pre-commit
+text:
+	test ! -L .tool-cache
+	$(PYTHON) -m pre_commit run --all-files typos
+	$(PYTHON) -m pre_commit run --all-files markdown
+	$(PYTHON) -m pre_commit run --all-files yaml
+	$(PYTHON) -m pre_commit run --all-files toml
 
 test:
 	nice -n 10 $(PYTHON) -m pytest -n $(TEST_WORKERS) --dist=worksteal --basetemp=.tool-cache/tests --cov=tools --cov=evidence_manifest_toolkit --cov-branch --cov-fail-under=100 --cov-report=term-missing tests

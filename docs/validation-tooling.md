@@ -28,6 +28,14 @@ guards that no input reaches, each with its reason and test. The prepared SAST
 command includes runtime and tooling sources. Command configuration alone does not
 establish a passing run.
 
+`make quality` ends with `make text`. It runs four hooks of the commit
+configuration over every tracked file: `typos` for British spelling, `rumdl`
+for Markdown, `yamllint` for YAML and `taplo` for the layout of TOML. Their
+settings are in `pyproject.toml`, `.yamllint.yaml` and `.taplo.toml`. Names
+that other programs or published records define keep their spelling; the
+settings list each of them. The pages of versions 1 and 2 of the evidence core
+contract are not checked as Markdown, because their bytes are fixed.
+
 `run_process` terminates and reaps only descendants that stay in the child's
 original process group. Trusted commands must preserve that membership.
 Session-escaping descendants require separate caller-owned cleanup. The Linux
@@ -54,8 +62,8 @@ The dependency guard treats received TOML as data. A malformed document is
 invalid configuration (exit 4); a parsed `tool` or `mypy` value that is not a
 table is policy drift (exit 2, `dependency_alignment.hook-drift`). These refusals
 preserve input bytes and do not echo received values or execute configuration.
-Its four local quality hooks have exact commands, source selections, order and
-native Boolean controls. Removing `src`, dropping a hook, changing its command
+Its ten local hooks have exact commands, source selections or file types, order
+and native Boolean controls. Removing `src`, dropping a hook, changing its command
 or replacing a Boolean with zero or one retains the hook-drift refusal.
 
 The same guard accepts either the original scaffold declaration or the complete

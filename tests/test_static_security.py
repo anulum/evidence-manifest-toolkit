@@ -259,7 +259,7 @@ def test_no_python_source_refuses_as_unavailable(root: Path) -> None:
 
 def test_public_callable_rejects_invalid_options() -> None:
     """The importable command entrypoint enforces the same closed CLI grammar."""
-    assert main(["--unrecognized-option"]) == 4
+    assert main(["--unrecognised-option"]) == 4
 
 
 @pytest.mark.parametrize("case", ("source-during-native", "publication-deadline"))
