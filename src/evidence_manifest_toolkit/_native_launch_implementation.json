@@ -44,8 +44,8 @@
     },
     {
       "filename": "_cli_operations.py",
-      "byte_length": "10182",
-      "sha256": "c673ffa5bca377b1800d6b6dc2f72e2615c641556a594179c9972a12a064e7c3"
+      "byte_length": "10522",
+      "sha256": "ba1873b4a8e56c21a9777a8e8d4ef49e2e261d351a2b05bf8c58148305032399"
     },
     {
       "filename": "_clock_acceptance.py",
@@ -189,8 +189,8 @@
     },
     {
       "filename": "_directory_publication.py",
-      "byte_length": "7073",
-      "sha256": "66675e84337ccfaaca218eeae08cacf1a8546f524bd018f6b532cd1aef54ef65"
+      "byte_length": "8073",
+      "sha256": "f013f7233a302e76f8468f3f93501e7ad74a712ca5a0e988ea93e44f4ea70fdc"
     },
     {
       "filename": "_entry_binding.py",
@@ -326,6 +326,11 @@
       "filename": "_native_signature.py",
       "byte_length": "5232",
       "sha256": "e800d972bb64940ad05ab8e3c8a8acd74396f22a8d08dac1a7fc0f906dd406cb"
+    },
+    {
+      "filename": "_object_publication.py",
+      "byte_length": "6174",
+      "sha256": "9c75f92da6ef961fb84c6ce7802110c63b23696de1aedee3166f2f943d9ccb92"
     },
     {
       "filename": "_offline_store.py",
@@ -476,6 +481,11 @@
       "filename": "_registry_wire.py",
       "byte_length": "2825",
       "sha256": "4e5f9c78df202c1d6e5c58f3a783271e92ce92b6bcb75de0dbfa41c8af153074"
+    },
+    {
+      "filename": "_report_reservation.py",
+      "byte_length": "7115",
+      "sha256": "85668226f7cd6384021ea7a15a6094864cd22496567230c4dc9b28febb3ff7d2"
     },
     {
       "filename": "_reproduction_access_prefixes.py",
@@ -659,13 +669,13 @@
     },
     {
       "filename": "_self_bound_declaration.py",
-      "byte_length": "16800",
-      "sha256": "4b39f804ce9c4166e4f0b9d6f94bd10deeb4da99b3b0ab12b7ae708454768a97"
+      "byte_length": "19108",
+      "sha256": "cd67aee7a58cfae7bf52153a2a2f1c92d15aed8cb4855fe59e34ab3605b3c013"
     },
     {
       "filename": "_self_bound_launch.py",
-      "byte_length": "23255",
-      "sha256": "9e470f98b1bc84c91b105f5bfe05c47a1116114d912926ac2d5778dd4644279c"
+      "byte_length": "20350",
+      "sha256": "57d2e84fe3e900b029279f55775a7bd72a34afd8d206792a232c6d8baf9311b6"
     },
     {
       "filename": "_self_bound_records.py",

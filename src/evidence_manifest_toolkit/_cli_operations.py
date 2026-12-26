@@ -29,6 +29,7 @@ from ._offline_store import OfflineStore
 from ._publication import publish_report
 from ._reference_paths import configuration_refusal
 from ._references import reference_bytes
+from ._report_reservation import publish_reserved_report, release_report, reserve_report
 from ._results import VerificationReport
 from ._sealing import seal
 from ._self_bound_launch import verify_self_bound
@@ -274,20 +275,25 @@ def self_bound_command(
     Raises
     ------
     EmtError
-        A configuration, capture, verification or publication refuses. ``report`` is checked
-        before anything is captured, so a taken report name refuses with nothing written.
+        A configuration, capture, verification or publication refuses. ``report`` is created
+        empty before anything is captured and held until the finished report replaces it, so a
+        taken report name refuses with nothing written, and no other writer can take the name
+        while the launch runs. A refusal removes the reservation.
     """
-    if report.exists() or report.is_symlink():
-        raise configuration_refusal("/report")
-    result, _ = verify_self_bound(
-        declaration=declaration,
-        content=content,
-        schema_id=schema_id,
-        registry=registry,
-        limits=limits,
-        objects=objects,
-        request=request,
-    )
-    output = report_bytes(result)
-    publish_report(report, output)
+    reservation = reserve_report(report)
+    try:
+        result, _ = verify_self_bound(
+            declaration=declaration,
+            content=content,
+            schema_id=schema_id,
+            registry=registry,
+            limits=limits,
+            objects=objects,
+            request=request,
+        )
+        output = report_bytes(result)
+    except BaseException:
+        release_report(reservation)
+        raise
+    publish_reserved_report(reservation, output)
     return output, report_status(result)

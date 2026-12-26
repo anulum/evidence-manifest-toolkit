@@ -36,9 +36,19 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   changes reach the public repository.
 - The source and documentation checks accept a notice whose end year is any year from 2026 to the
   current one, in UTC.
+- `emt verify-self-bound` and `verify_self_bound` accept as evidence of a check only the roles
+  of records that the check's computation reads. Another role, and a check identifier outside the
+  six, is refused at its own pointer before anything is captured. The guide lists the roles of
+  each check.
+- `emt verify-self-bound` creates its report file empty before it captures anything and holds it
+  until the finished report replaces it in one step. No other writer can take the name in
+  between, and a file that another writer put in its place is left unchanged.
 
 ### Fixed
 
+- A self-bound launch counts a record as present when another writer stored the same bytes under
+  its digest while the launch ran. It refused before. Other bytes, a link or a pipe there still
+  refuse.
 - Each test that launches the toolkit on the host's clock first waits for a usable reply of
   `systemd-timesyncd`, so a reply that the host ignored in between no longer fails it. The
   check at the start of a session also covers the modules that use the self-bound launch.

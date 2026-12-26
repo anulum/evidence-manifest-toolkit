@@ -18,11 +18,12 @@ observation and monotonic handoff stay its own.
 
 Nothing is written while the request is built or verified. The records are held by digest and
 served to verification over the caller's store; only after verification returns are the new
-records written to the store and the request directory published under a fresh name. A refusal
-anywhere leaves both untouched.
+records written to the store and the request directory published under a fresh name. A raised
+refusal before then leaves both untouched. A report whose common eligibility is ``refused`` is a
+result, not a raised refusal: its records are written and its request directory is published like
+any other.
 """
 
-import os
 import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -42,9 +43,10 @@ from ._entry_observation import (
     NativeEntryUnavailable,
     capture_verifier_entry,
 )
-from ._errors import ConfigurationError, InputRefused, ReferenceUnavailable, StorageError
+from ._errors import ConfigurationError, InputRefused
 from ._file_io import read_file, read_limits
 from ._json import JsonValue, acquire_document
+from ._object_publication import absent_objects, publish_objects
 from ._offline_store import OfflineStore
 from ._reference_paths import configuration_refusal
 from ._references import reference_bytes
@@ -345,108 +347,6 @@ def _checks(declaration: SelfBoundDeclaration, roles: Mapping[str, BlobRef]) -> 
     ]
 
 
-def _storage_refusal(pointer: str, detail: str) -> StorageError:
-    """Return a refusal of the caller's object store.
-
-    Parameters
-    ----------
-    pointer : str
-        The store's position.
-    detail : str
-        What failed.
-
-    Returns
-    -------
-    StorageError
-        The refusal.
-    """
-    return StorageError(Reason("storage_error", None, None, pointer, detail))
-
-
-def _absent_objects(store: OfflineStore, staged: Mapping[str, bytes]) -> dict[str, bytes]:
-    """Return the staged records the store does not hold yet, refusing any conflicting one.
-
-    Parameters
-    ----------
-    store : OfflineStore
-        The caller's open store.
-    staged : Mapping of str to bytes
-        The staged records by digest.
-
-    Returns
-    -------
-    dict of str to bytes
-        The records still to be written.
-
-    Raises
-    ------
-    StorageError
-        The store holds different bytes under a staged digest, or cannot be read.
-    """
-    absent: dict[str, bytes] = {}
-    for name, data in staged.items():
-        try:
-            held = store.resolve_digest("sha256:" + name, max_bytes=len(data) + 1)
-        except ReferenceUnavailable:
-            absent[name] = data
-            continue
-        except InputRefused:
-            held = None
-        if held != data:
-            raise _storage_refusal(
-                "/objects/" + name,
-                "The object store holds different bytes under a staged record's digest.",
-            )
-    return absent
-
-
-def _write_objects(objects: Path, records: Mapping[str, bytes]) -> None:
-    """Publish each record into the store under its digest, never replacing a file.
-
-    Each record is written whole to a private name, synchronised, and linked to its digest
-    name, which fails if that name exists; the private name is then removed.
-
-    Parameters
-    ----------
-    objects : Path
-        The caller's store directory.
-    records : Mapping of str to bytes
-        The records to write, by digest.
-
-    Raises
-    ------
-    StorageError
-        A write or link fails.
-    """
-    try:
-        directory = os.open(objects, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-        try:
-            for name, data in records.items():
-                private = ".emt-object-" + secrets.token_hex(8)
-                descriptor = os.open(
-                    private,
-                    os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
-                    0o644,
-                    dir_fd=directory,
-                )
-                try:
-                    try:
-                        view = memoryview(data)
-                        while view:
-                            view = view[os.write(descriptor, view) :]
-                        os.fsync(descriptor)
-                    finally:
-                        os.close(descriptor)
-                    os.link(private, name, src_dir_fd=directory, dst_dir_fd=directory)
-                finally:
-                    os.unlink(private, dir_fd=directory)
-            os.fsync(directory)
-        finally:
-            os.close(directory)
-    except OSError:
-        raise _storage_refusal("/objects", "The object store could not be written.") from None
-
-
 def verify_self_bound(
     *,
     declaration: Path,
@@ -487,7 +387,8 @@ def verify_self_bound(
         A configuration or the declaration is invalid, ``request`` exists, or this host lacks
         the native entry method.
     StorageError
-        A capture is unavailable, or the store conflicts with a staged record.
+        A capture is unavailable, the store conflicts with a staged record, or another writer
+        stored different bytes under a record's digest while the records were written.
     EmtError
         Verification refuses. Nothing is then written.
     """
@@ -609,7 +510,7 @@ def verify_self_bound(
             declared.required_claim_ids,
             cast(tuple[Purpose, ...], declared.required_purposes),
         )
-        absent = _absent_objects(store, staged.objects)
+        absent = absent_objects(store, staged.objects)
         report = verify(
             content_json,
             schema_id=schema_id,
@@ -639,7 +540,7 @@ def verify_self_bound(
         "final_policy": final,
         "policy": policy_ref,
     }
-    _write_objects(objects, absent)
+    publish_objects(objects, absent)
     publish_directory(
         request,
         {

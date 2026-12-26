@@ -53,6 +53,52 @@ stored after the acceptance body, and the witness names that body; none of them 
 evidence without a cycle or a forward reference.
 """
 
+_SYNCHRONIZATION_ROLES = frozenset(
+    {
+        "annual_ntp_reply",
+        "annual_before_raw_sample",
+        "annual_after_raw_sample",
+        "annual_derivation",
+        "boot_domain",
+        "profile",
+    }
+)
+_BUDGET_ROLES = frozenset(
+    {
+        "annual_before_raw_sample",
+        "annual_after_raw_sample",
+        "drift_method",
+        "annual_derivation",
+        "uncertainty_method",
+        "profile",
+    }
+)
+CHECK_EVIDENCE_ROLES: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        "whole_source_match": frozenset(EVIDENCE_ROLES) - {"process_start", "entry_method"},
+        "controller_source_match": frozenset(
+            {"identity_declaration", "entry_method", "process_start", "boot_domain", "environment"}
+        ),
+        "synchronization_and_mapping": _SYNCHRONIZATION_ROLES,
+        "proven_uncertainty_budget": _BUDGET_ROLES,
+        "selected_class_authority_and_time": frozenset({"identity_declaration", "profile"})
+        | _SYNCHRONIZATION_ROLES
+        | _BUDGET_ROLES,
+        "acyclic_whole_target": frozenset(EVIDENCE_ROLES),
+    }
+)
+"""The roles each of the six acceptance checks may name, a rule of the self-bound launch.
+
+The Clock verdict only requires a check's evidence to resolve; it does not say which records a
+check rests on. A declared role must therefore be a record the check's own computation reads,
+directly or through the records it binds. The Clock sources reach every record of the
+acceptance closure but not the process start or the entry method, which only the entry binding
+names. Synchronisation reads the exchange, the two samples, their mapping and the derivation.
+The budget reads the three models and the samples its acquisition terms name. The selected
+class's time holds only when the synchronisation and the budget hold, so it may name their
+evidence. The whole target is the whole closure. A ``ref`` item is not restricted.
+"""
+
 POLICY_REFERENCE_FIELDS = (
     "identity_rule_ref",
     "validation_rule_ref",
@@ -363,7 +409,7 @@ def _bounds(value: JsonValue, fields: tuple[str, ...], pointer: str) -> Mapping[
     return MappingProxyType({name: _integer(members[name], f"{pointer}/{name}") for name in fields})
 
 
-def _evidence(value: JsonValue, pointer: str) -> EvidenceSelection:
+def _evidence(value: JsonValue, pointer: str, admitted: frozenset[str]) -> EvidenceSelection:
     """Decode one evidence item: exactly a role or a reference.
 
     Parameters
@@ -372,6 +418,8 @@ def _evidence(value: JsonValue, pointer: str) -> EvidenceSelection:
         The decoded JSON value.
     pointer : str
         Its position in the declaration.
+    admitted : frozenset of str
+        The roles its check may name (:data:`CHECK_EVIDENCE_ROLES`).
 
     Returns
     -------
@@ -381,11 +429,11 @@ def _evidence(value: JsonValue, pointer: str) -> EvidenceSelection:
     Raises
     ------
     ConfigurationError
-        It names neither or both, or an unknown role.
+        It names neither or both, an unknown role, or a role its check may not name.
     """
     if isinstance(value, dict) and value.keys() == {"role"}:
         role = _string(value["role"], pointer + "/role")
-        if role not in EVIDENCE_ROLES:
+        if role not in EVIDENCE_ROLES or role not in admitted:
             raise configuration_refusal(pointer + "/role")
         return EvidenceSelection(role, None)
     members = _object(value, ("ref",), pointer)
@@ -410,20 +458,25 @@ def _check(value: JsonValue, pointer: str) -> DeclaredCheck:
     Raises
     ------
     ConfigurationError
-        Its shape, result or evidence is invalid.
+        Its shape, identifier, result or evidence is invalid.
     """
     members = _object(value, ("check_id", "result", "evidence"), pointer)
+    check_id = _string(members["check_id"], pointer + "/check_id")
+    if check_id not in CHECK_EVIDENCE_ROLES:
+        raise configuration_refusal(pointer + "/check_id")
     result = _string(members["result"], pointer + "/result")
     if result not in CHECK_RESULTS:
         raise configuration_refusal(pointer + "/result")
     evidence = members["evidence"]
     if not isinstance(evidence, list) or not evidence:
         raise configuration_refusal(pointer + "/evidence")
+    admitted = CHECK_EVIDENCE_ROLES[check_id]
     return DeclaredCheck(
-        _string(members["check_id"], pointer + "/check_id"),
+        check_id,
         result,
         tuple(
-            _evidence(item, f"{pointer}/evidence/{index}") for index, item in enumerate(evidence)
+            _evidence(item, f"{pointer}/evidence/{index}", admitted)
+            for index, item in enumerate(evidence)
         ),
     )
 

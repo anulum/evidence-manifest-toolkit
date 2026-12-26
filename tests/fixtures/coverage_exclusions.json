@@ -33,10 +33,10 @@
     },
     {
       "path": "src/evidence_manifest_toolkit/_directory_publication.py",
-      "function": "_rename",
+      "function": "renameat2",
       "pragma": "pragma: no cover",
       "statement": "raise _unsupported()",
-      "function_sha256": "bb6c0fe5b67416f83e37a2ee6490fc7425f1668e90f3184512d1a733a816a752",
+      "function_sha256": "bb1ef1be39edf8662c2d74e2ba49a0085e6bb5207703a951bc062b666a0b2b78",
       "justification": "The tests run on Linux. Any other platform lacks `renameat2`, and the next statement gives a C library without it the same refusal.",
       "invariant_test": "tests/domain/test_directory_publication_races.py::test_a_c_library_without_renameat2_is_unsupported"
     },

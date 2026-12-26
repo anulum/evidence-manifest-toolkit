@@ -91,30 +91,44 @@ A declared result is kept exactly as declared. The Clock verdict recomputes the 
 
 An evidence item is either `{"ref": <reference>}` for an object of the store, or `{"role": <name>}` for a record this launch stores before the acceptance body:
 
-| Role | Record |
-|---|---|
-| `environment` | The runtime environment the native entry method reported. |
-| `boot_domain` | The boot identifier. |
-| `process_start` | This process's `/proc/self/stat`. |
-| `entry_method` | The installed native entry method record. |
-| `identity_declaration` | The launcher identity record naming this process. |
-| `annual_before_raw_sample`, `annual_after_raw_sample` | The acceptance's two raw samples. |
-| `annual_ntp_reply` | The acceptance's NTP reply. |
-| `drift_method`, `annual_derivation`, `uncertainty_method` | The acceptance's models. |
-| `profile` | The Clock profile. |
+| Role | Record | Checks that may name it |
+|---|---|---|
+| `environment` | The runtime environment the native entry method reported. | whole source, controller source, whole target |
+| `boot_domain` | The boot identifier. | every check except the budget |
+| `process_start` | This process's `/proc/self/stat`. | controller source, whole target |
+| `entry_method` | The installed native entry method record. | controller source, whole target |
+| `identity_declaration` | The launcher identity record naming this process. | whole source, controller source, selected class, whole target |
+| `annual_before_raw_sample`, `annual_after_raw_sample` | The acceptance's two raw samples. | every check except the controller source |
+| `annual_ntp_reply` | The acceptance's NTP reply. | whole source, synchronisation, selected class, whole target |
+| `annual_derivation` | The acceptance's derivation. | every check except the controller source |
+| `drift_method`, `uncertainty_method` | The acceptance's drift and uncertainty models. | whole source, budget, selected class, whole target |
+| `profile` | The Clock profile. | every check except the controller source |
 
 The later records cannot be evidence. These are the first sample, the subject, the second reply, the later samples and the witness. They are stored after the acceptance body, and the witness names that body. Any other role is refused.
 
+The Clock verdict only requires a check's evidence to resolve; the last column is this command's own rule. A check may name a record its computation reads, directly or through the records it binds:
+
+- the whole Clock source is every record of the acceptance's closure, which reaches neither the process start nor the entry method;
+- the controller source is the identity records;
+- the synchronisation reads the exchange, the samples, their mapping and the derivation;
+- the budget reads the models and the samples its terms name;
+- the selected class's time needs both of the last two, so it may name their evidence;
+- the whole target is the whole closure.
+
+A role outside its check's column is refused at its own `role` pointer before anything is captured, and so is a `check_id` outside the six. A `{"ref": …}` item is not restricted.
+
 ### What is written, and when
 
-Nothing is written while the request is built or verified. The records are held by digest and served to verification ahead of the store.
+No record and no request file is written while the request is built or verified. The records are held by digest and served to verification ahead of the store.
 
-After verification returns, each new record is written whole under a private name and linked to its digest name, which never replaces an existing file. Records the store already holds with equal bytes are kept. Then `--request` is published as a fresh directory holding:
+After verification returns, each new record is written whole under a private name and linked to its digest name, which never replaces an existing file. Records the store already holds with equal bytes are kept, also when another writer stored them while the launch ran. Then `--request` is published as a fresh directory holding:
 
 - `policy.json` and `trust.json`, exactly as `emt verify` takes them;
 - `request.json`, which lists every stored record and states that the acceptance was captured at this launch and holds for this boot only.
 
-`--report` receives the same report bytes as stdout.
+`--report` receives the same report bytes as stdout. The command creates `--report` as an empty file of its own before anything is captured and holds it until then, so no other writer can take the name while the launch runs. The finished report is written under a private name and exchanged with that reservation in one step, and the command checks that what it exchanged out was still its own reservation; another writer's file there is put back unchanged and the command refuses. A refusal removes the reservation.
+
+A report whose common eligibility is `refused` is a result, not a refusal: its records and request are written and published like any other, and the command exits as `verify` does for that report: `2`, or `3` or `4` when it carries an unavailability or configuration reason. A refusal raised before or during verification writes no record and no request. The one outcome that can still leave the request without its report is a storage failure of the final exchange itself: the command then refuses with `storage_error`, and the records and the request stay.
 
 ### Refusals
 
@@ -122,12 +136,12 @@ The command refuses before anything is captured in these cases:
 
 - an existing `--request` or `--report`;
 - a declaration of another schema;
-- an unknown field or role;
+- an unknown field, role or `check_id`, or a role its check may not name;
 - a base policy whose Clock qualification is already filled.
 
 Two more refusals come from the store and the host:
 
-- A store file holding different bytes under a record's digest is refused before verification, at `/objects/<digest>`.
+- A store file holding different bytes under a record's digest is refused at `/objects/<digest>`: before verification when it is already there, and when the record is written if another writer stored it in between. In the second case the records stored before that one stay in the store, each under its own digest, and no request is published.
 - A host without the native entry method is refused at `/clock/identity_capture`, and an unavailable NTP capture at `/clock/ntp_capture`.
 
 A verification refusal writes nothing, and its exits are those of `verify`.

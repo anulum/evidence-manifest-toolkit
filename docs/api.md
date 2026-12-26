@@ -142,7 +142,7 @@ The module `evidence_manifest_toolkit.self_bound` holds `verify_self_bound` and 
 
 **The result.** It returns the `VerificationReport` and a `SelfBoundRequest` with `request_id`, the `policy` and the unsigned `trust` it verified under, and `records`, the reference of every record stored, by name.
 
-**Refusals and repeats.** A refusal before or during verification writes nothing. A request binds the process that built it, so a second process cannot verify it. A launch in the same process builds a new request with a fresh acceptance each time.
+**Refusals and repeats.** A refusal raised before or during verification writes nothing; one raised while the records are written leaves the records stored before it and publishes no request. A report whose `common_eligibility` is `refused` is a result, not a refusal: the records and the request are written and published, as for an eligible one. A request binds the process that built it, so a second process cannot verify it. A launch in the same process builds a new request with a fresh acceptance each time.
 
 ## Native method declaration sources
 

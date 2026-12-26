@@ -28,8 +28,33 @@ def _unsupported() -> ConfigurationError:
     )
 
 
-def _rename(parent: int, source: str, target: str) -> None:
-    """Move an anchored directory exclusively through Linux renameat2, without fallback."""
+RENAME_NOREPLACE = 1
+RENAME_EXCHANGE = 2
+
+
+def renameat2(parent: int, source: str, target: str, flags: int, failure: str) -> None:
+    """Rename within one anchored directory through Linux renameat2, without fallback.
+
+    Parameters
+    ----------
+    parent : int
+        The directory's open descriptor; both names are immediate names in it.
+    source, target : str
+        The two names.
+    flags : int
+        ``RENAME_NOREPLACE``, to move without replacing an existing target, or
+        ``RENAME_EXCHANGE``, to swap two existing names.
+    failure : str
+        The detail of the ``OSError`` raised when the call fails.
+
+    Raises
+    ------
+    ConfigurationError
+        The host is not Linux, its C library has no ``renameat2``, or the kernel or file
+        system does not support ``flags`` (``ENOSYS``, ``EINVAL`` or ``EOPNOTSUPP``).
+    OSError
+        Any other failure, with ``failure`` as its detail.
+    """
     if sys.platform != "linux":
         raise _unsupported()  # pragma: no cover
     try:
@@ -44,11 +69,16 @@ def _rename(parent: int, source: str, target: str) -> None:
         ctypes.c_uint,
     ]
     function.restype = ctypes.c_int
-    if function(parent, os.fsencode(source), parent, os.fsencode(target), 1) != 0:
+    if function(parent, os.fsencode(source), parent, os.fsencode(target), flags) != 0:
         number = ctypes.get_errno()
         if number in {errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP}:
             raise _unsupported()
-        raise OSError(number, "Native directory publication failed.")
+        raise OSError(number, failure)
+
+
+def _rename(parent: int, source: str, target: str) -> None:
+    """Move an anchored directory exclusively through Linux renameat2, without fallback."""
+    renameat2(parent, source, target, RENAME_NOREPLACE, "Native directory publication failed.")
 
 
 def _identity(parent: int, name: str) -> tuple[int, int]:

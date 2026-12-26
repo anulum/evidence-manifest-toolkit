@@ -170,13 +170,16 @@ def test_a_declared_adjustment_enters_every_holdover(tmp_path: Path) -> None:
 def test_every_evidence_role_resolves_to_the_record_stored_before_the_acceptance(
     tmp_path: Path,
 ) -> None:
-    """The closed role vocabulary is exactly what the launch resolves, each to its own record."""
+    """The closed role vocabulary is exactly what the launch resolves, each to its own record.
+
+    Only the whole target may name all twelve roles (:data:`CHECK_EVIDENCE_ROLES`).
+    """
     roles: list[dict[str, object]] = [{"role": role} for role in EVIDENCE_ROLES]
-    case = self_bound_inputs(tmp_path, rate=QUALIFIED, evidence={"whole_source_match": roles})
+    case = self_bound_inputs(tmp_path, rate=QUALIFIED, evidence={"acyclic_whole_target": roles})
     _, request = case.launch()
     acceptance = _stored_json(case, request.records["acceptance"])
     checks = cast(list[dict[str, object]], acceptance["checks"])
-    resolved = checks[CHECK_IDS.index("whole_source_match")]["evidence_refs"]
+    resolved = checks[CHECK_IDS.index("acyclic_whole_target")]["evidence_refs"]
     before = cast(dict[str, object], acceptance["before"])
     after = cast(dict[str, object], acceptance["after"])
     expected = {

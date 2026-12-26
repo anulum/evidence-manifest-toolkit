@@ -9,8 +9,10 @@
 """Check that the declaration decoder accepts the whole form and refuses each fault at its pointer."""
 
 import copy
+import re
 from collections.abc import Callable
 from fractions import Fraction
+from pathlib import Path
 from typing import cast
 
 import pytest
@@ -20,6 +22,7 @@ from evidence_manifest_toolkit import BlobRef, ConfigurationError
 from evidence_manifest_toolkit._clock_verdict import CHECK_IDS
 from evidence_manifest_toolkit._json import JsonValue
 from evidence_manifest_toolkit._self_bound_declaration import (
+    CHECK_EVIDENCE_ROLES,
     EVIDENCE_ROLES,
     decode_declaration,
 )
@@ -99,6 +102,87 @@ def test_the_role_vocabulary_is_closed_and_ordered() -> None:
         "uncertainty_method",
         "profile",
     )
+
+
+def test_the_check_table_covers_the_six_checks_with_known_roles() -> None:
+    """Each of the six checks has one row; every row names only roles of the vocabulary."""
+    assert set(CHECK_EVIDENCE_ROLES) == set(CHECK_IDS)
+    assert all(row <= set(EVIDENCE_ROLES) for row in CHECK_EVIDENCE_ROLES.values())
+    assert CHECK_EVIDENCE_ROLES["acyclic_whole_target"] == set(EVIDENCE_ROLES)
+    assert set(EVIDENCE_ROLES) - CHECK_EVIDENCE_ROLES["whole_source_match"] == {
+        "process_start",
+        "entry_method",
+    }
+    selected = CHECK_EVIDENCE_ROLES["selected_class_authority_and_time"]
+    assert CHECK_EVIDENCE_ROLES["synchronization_and_mapping"] <= selected
+    assert CHECK_EVIDENCE_ROLES["proven_uncertainty_budget"] <= selected
+
+
+def _naming(check: str, role: str) -> dict[str, object]:
+    """Return the valid declaration with ``check`` naming ``role`` as its only evidence."""
+    value = copy.deepcopy(_valid())
+    checks = cast(list[dict[str, object]], _clock(value)["checks"])
+    checks[CHECK_IDS.index(check)]["evidence"] = [{"role": role}]
+    return value
+
+
+@pytest.mark.parametrize("check", CHECK_IDS)
+def test_each_check_decodes_every_role_its_row_admits(check: str) -> None:
+    """A role in a check's row is kept as that check's evidence."""
+    for role in sorted(CHECK_EVIDENCE_ROLES[check]):
+        declaration = decode_declaration(cast(JsonValue, _naming(check, role)))
+        evidence = declaration.checks[CHECK_IDS.index(check)].evidence
+        assert [(item.role, item.reference) for item in evidence] == [(role, None)]
+
+
+@pytest.mark.parametrize("check", CHECK_IDS)
+def test_each_check_refuses_every_role_outside_its_row_at_the_role(check: str) -> None:
+    """A known role that a check's computation does not read is refused where it is named."""
+    index = CHECK_IDS.index(check)
+    for role in sorted(set(EVIDENCE_ROLES) - CHECK_EVIDENCE_ROLES[check]):
+        with pytest.raises(ConfigurationError) as caught:
+            decode_declaration(cast(JsonValue, _naming(check, role)))
+        assert caught.value.reason.pointer == f"/declaration/clock/checks/{index}/evidence/0/role"
+
+
+_CHECK_NAMES = {
+    "whole source": "whole_source_match",
+    "controller source": "controller_source_match",
+    "synchronisation": "synchronization_and_mapping",
+    "budget": "proven_uncertainty_budget",
+    "selected class": "selected_class_authority_and_time",
+    "whole target": "acyclic_whole_target",
+}
+
+
+def test_the_cli_documentation_states_the_table_role_by_role() -> None:
+    """Each role row of the command's documentation names exactly the checks of the table."""
+    guide = (Path(__file__).resolve().parents[2] / "docs" / "offline-cli.md").read_text()
+    section = guide[guide.index("| Role | Record | Checks that may name it |") :]
+    documented: dict[str, set[str]] = {}
+    for line in section.splitlines()[2:]:
+        if not line.startswith("| `"):
+            break
+        roles, _, checks = (cell.strip() for cell in line.strip("|").split("|"))
+        if checks.startswith("every check except the "):
+            named = set(CHECK_IDS) - {_CHECK_NAMES[checks.removeprefix("every check except the ")]}
+        else:
+            named = {_CHECK_NAMES[name.strip()] for name in checks.split(",")}
+        for role in re.findall(r"`([a-z_]+)`", roles):
+            documented[role] = named
+    assert documented == {
+        role: {check for check, row in CHECK_EVIDENCE_ROLES.items() if role in row}
+        for role in EVIDENCE_ROLES
+    }
+
+
+def test_a_check_outside_the_six_is_refused_at_its_identifier() -> None:
+    """The six check identifiers are closed before any capture."""
+    value = copy.deepcopy(_valid())
+    _first_check(value)["check_id"] = "independent_witness_match"
+    with pytest.raises(ConfigurationError) as caught:
+        decode_declaration(cast(JsonValue, value))
+    assert caught.value.reason.pointer == "/declaration/clock/checks/0/check_id"
 
 
 def _set(path: tuple[str | int, ...], member: object) -> Change:
