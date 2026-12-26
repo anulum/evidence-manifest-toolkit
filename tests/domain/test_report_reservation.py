@@ -15,17 +15,19 @@ store, and this test acts as the other writer meanwhile.
 
 import hashlib
 import json
+import mmap
 import os
 import stat
 import subprocess
 import time
+from contextlib import suppress
 from fractions import Fraction
 from pathlib import Path
 
 import pytest
 from tests.conftest import CHILD_SECONDS, source_python, traced_calls
 from tests.conftest import actual_strace as actual_strace
-from tests.domain.self_bound_inputs import self_bound_inputs
+from tests.domain.self_bound_inputs import SelfBoundInputs, self_bound_inputs
 
 from evidence_manifest_toolkit import ConfigurationError, InputRefused, StorageError
 from evidence_manifest_toolkit._cli_operations import self_bound_command
@@ -38,20 +40,25 @@ from evidence_manifest_toolkit._report_reservation import (
 
 QUALIFIED = Fraction(15, 1_000_000)
 _SOURCE_ROOT = Path(__file__).resolve().parents[2] / "src"
-_HOLD = "2000000"
+_HOLDS_SECONDS = (2, 4, 8, 16, 32)
 
 _PUBLISH = """
 import sys
 from pathlib import Path
 
-from evidence_manifest_toolkit import ConfigurationError
+from evidence_manifest_toolkit import ConfigurationError, StorageError
 from evidence_manifest_toolkit._report_reservation import publish_reserved_report, reserve_report
 
-reservation = reserve_report(Path(sys.argv[1]))
+step = "reserve"
 try:
+    reservation = reserve_report(Path(sys.argv[1]))
+    step = "publish"
+    if len(sys.argv) > 2:
+        Path(sys.argv[1]).unlink()
+        Path(sys.argv[1]).write_bytes(sys.argv[2].encode())
     publish_reserved_report(reservation, b"the report")
-except ConfigurationError as error:
-    print(error.reason.detail)
+except (ConfigurationError, StorageError) as error:
+    print(step, error.reason.detail)
 """
 
 
@@ -80,8 +87,9 @@ def _environment(directory: Path) -> dict[str, str]:
 def _staged_record(objects: Path) -> bytes:
     """Wait for the command's first staged record in the object store and return its bytes.
 
-    The command writes a record with one call and synchronises it before it links it, so a
-    staged file that is not empty is whole.
+    The command writes a record with one call. The kernel shows a file's new length only after
+    it copied the bytes of a page, so a staged file that is not empty is whole if the record is
+    shorter than one page, which is asserted.
 
     Parameters
     ----------
@@ -98,6 +106,7 @@ def _staged_record(objects: Path) -> bytes:
         for path in objects.glob(".emt-object-*"):
             data = path.read_bytes()
             if data:
+                assert len(data) < mmap.PAGESIZE
                 return data
         time.sleep(0.001)
     raise AssertionError("The command never staged a record.")
@@ -228,11 +237,22 @@ def test_a_reservation_another_writer_removed_refuses_and_keeps_no_stage(tmp_pat
     assert _names(tmp_path) == []
 
 
-@pytest.mark.parametrize("refusal", ["ENOSYS", "EINVAL", "EOPNOTSUPP"])
+@pytest.mark.parametrize(
+    ("refusal", "call", "step"),
+    [
+        ("ENOSYS", 1, "reserve"),
+        ("EINVAL", 1, "reserve"),
+        ("EOPNOTSUPP", 1, "reserve"),
+        ("EINVAL", 2, "publish"),
+    ],
+)
 def test_a_kernel_without_the_exchange_is_an_unsupported_host(
-    tmp_path: Path, actual_strace: Path, refusal: str
+    tmp_path: Path, actual_strace: Path, refusal: str, call: int, step: str
 ) -> None:
     """A real process whose ``renameat2`` ends with ``refusal`` refuses and leaves nothing.
+
+    The reservation already makes the exchange that the report needs, so a host without it
+    refuses there. The last case is a host that loses it in between.
 
     Parameters
     ----------
@@ -242,12 +262,17 @@ def test_a_kernel_without_the_exchange_is_an_unsupported_host(
         The pinned strace.
     refusal : str
         The kernel's answer.
+    call : int
+        The number of the ``renameat2`` call that is refused.
+    step : str
+        The operation that makes this call.
     """
     published = tmp_path / "published"
     published.mkdir()
     trace = tmp_path / "native.trace"
     command = [str(actual_strace), "-f", "-qq", "-o", str(trace), "-e", "signal=none"]
-    command += ["-e", "trace=renameat2", "-e", f"inject=renameat2:error={refusal}"]
+    command += ["-e", "trace=renameat2"]
+    command += ["-e", f"inject=renameat2:error={refusal}:when={call}"]
     command += source_python("-B", "-c", _PUBLISH, str(published / "report.json"))
     result = subprocess.run(
         command,
@@ -259,22 +284,121 @@ def test_a_kernel_without_the_exchange_is_an_unsupported_host(
     )
     assert (result.returncode, result.stdout, result.stderr) == (
         0,
-        b"Native publication is unavailable.\n",
+        f"{step} Native publication is unavailable.\n".encode(),
         b"",
     )
-    (call,) = traced_calls(trace)
-    assert b"RENAME_EXCHANGE" in call and b"(INJECTED)" in call
+    calls = traced_calls(trace)
+    assert len(calls) == call and all(b"RENAME_EXCHANGE" in line for line in calls)
+    assert b"(INJECTED)" in calls[-1]
     assert _names(published) == []
 
 
-def test_another_writer_meets_a_held_report_and_its_equal_record_counts_as_present(
+def test_a_directory_that_cannot_be_synchronised_refuses_beside_the_finished_report(
     tmp_path: Path, actual_strace: Path
 ) -> None:
-    """While the command stores its records, its report name is taken and an equal record is one.
+    """After the exchange the report stands whole; a failed synchronisation still refuses.
 
-    strace holds the command's first link into the store. This test then tries to create the
-    report and stores the same record under its digest. The attempt is refused, the command
-    ends as without the other writer, and the other writer's record stays the one in the store.
+    The child synchronises the reservation's second file, the staged report and then the
+    directory; the kernel refuses the third.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned directory.
+    actual_strace : Path
+        The pinned strace.
+    """
+    published = tmp_path / "published"
+    published.mkdir()
+    trace = tmp_path / "native.trace"
+    command = [str(actual_strace), "-f", "-qq", "-y", "-o", str(trace), "-e", "signal=none"]
+    command += ["-e", "trace=fsync", "-e", "inject=fsync:error=EIO:when=3"]
+    command += source_python("-B", "-c", _PUBLISH, str(published / "report.json"))
+    result = subprocess.run(
+        command,
+        cwd=_SOURCE_ROOT,
+        env=_environment(tmp_path),
+        capture_output=True,
+        timeout=CHILD_SECONDS,
+        check=False,
+    )
+    assert (result.returncode, result.stderr) == (0, b"")
+    assert result.stdout.startswith(b"publish ")
+    calls = traced_calls(trace)
+    assert len(calls) == 3 and b"(INJECTED)" in calls[-1]
+    assert f"<{published}>".encode() in calls[-1]
+    assert _names(published) == ["report.json"]
+    assert (published / "report.json").read_bytes() == b"the report"
+
+
+def test_another_writer_s_file_survives_when_it_cannot_be_put_back(
+    tmp_path: Path, actual_strace: Path
+) -> None:
+    """If the kernel refuses to restore a replaced reservation, neither file is deleted.
+
+    The child replaces its reservation as another writer would. Its third ``renameat2`` call,
+    which puts that file back, is refused. The other writer's bytes then stay under the staging
+    name beside the report, and the publication refuses.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned directory.
+    actual_strace : Path
+        The pinned strace.
+    """
+    published = tmp_path / "published"
+    published.mkdir()
+    trace = tmp_path / "native.trace"
+    command = [str(actual_strace), "-f", "-qq", "-o", str(trace), "-e", "signal=none"]
+    command += ["-e", "trace=renameat2", "-e", "inject=renameat2:error=EIO:when=3"]
+    command += source_python("-B", "-c", _PUBLISH, str(published / "report.json"), "another writer")
+    result = subprocess.run(
+        command,
+        cwd=_SOURCE_ROOT,
+        env=_environment(tmp_path),
+        capture_output=True,
+        timeout=CHILD_SECONDS,
+        check=False,
+    )
+    assert (result.returncode, result.stderr) == (0, b"")
+    assert result.stdout.startswith(b"publish ")
+    calls = traced_calls(trace)
+    assert len(calls) == 3 and b"(INJECTED)" in calls[-1]
+    staged, report = _names(published)
+    assert staged.startswith(".emt-report-") and report == "report.json"
+    assert (published / staged).read_bytes() == b"another writer"
+    assert (published / report).read_bytes() == b"the report"
+
+
+def _self_bound_arguments(case: SelfBoundInputs, report: Path) -> tuple[str, ...]:
+    """Return the interpreter arguments of one whole ``verify-self-bound`` command.
+
+    Parameters
+    ----------
+    case : SelfBoundInputs
+        The complete inputs.
+    report : Path
+        The requested report file.
+
+    Returns
+    -------
+    tuple of str
+        The arguments.
+    """
+    return (
+        *("-B", "-m", "evidence_manifest_toolkit", "verify-self-bound"),
+        *("--declaration", str(case.declaration_path), "--content", str(case.content)),
+        *("--schema-id", case.schema_id, "--registry", str(case.registry)),
+        *("--objects", str(case.objects), "--limits", str(case.limits)),
+        *("--request", str(case.request), "--report", str(report)),
+    )
+
+
+def test_a_file_system_without_the_exchange_refuses_before_anything_is_captured(
+    tmp_path: Path, actual_strace: Path
+) -> None:
+    """The whole command ends at the reservation: no record, no request and no report.
 
     Parameters
     ----------
@@ -284,45 +408,121 @@ def test_another_writer_meets_a_held_report_and_its_equal_record_counts_as_prese
         The pinned strace.
     """
     case = self_bound_inputs(
-        tmp_path,
+        tmp_path, rate=QUALIFIED, declared_checks=dict.fromkeys(CHECK_IDS, "pass")
+    )
+    before = _names(case.objects)
+    report = tmp_path / "report.json"
+    trace = tmp_path / "native.trace"
+    command = [str(actual_strace), "-f", "-qq", "-o", str(trace), "-e", "signal=none"]
+    command += ["-e", "trace=renameat2,linkat", "-e", "inject=renameat2:error=EINVAL:when=1"]
+    command += source_python(*_self_bound_arguments(case, report))
+    result = subprocess.run(
+        command,
+        cwd=_SOURCE_ROOT,
+        env=_environment(tmp_path),
+        capture_output=True,
+        timeout=CHILD_SECONDS,
+        check=False,
+    )
+    (reason,) = json.loads(result.stdout)["reasons"]
+    assert (result.returncode, reason["code"], reason["detail"], result.stderr) == (
+        4,
+        "configuration_error",
+        "Native publication is unavailable.",
+        b"",
+    )
+    (call,) = traced_calls(trace)
+    assert b"RENAME_EXCHANGE" in call and b"(INJECTED)" in call
+    assert _names(case.objects) == before
+    assert not case.request.exists() and not report.exists()
+    assert not list(tmp_path.glob(".emt-report-*"))
+
+
+def _meet_another_writer(directory: Path, strace: Path, hold: int) -> bool:
+    """Launch the command and act as another writer while strace holds its first store link.
+
+    The record is linked into the store in one step, as another launch would do it. If that
+    succeeds, everything seen before it was seen while the command was held.
+
+    Parameters
+    ----------
+    directory : Path
+        Owned launch directory.
+    strace : Path
+        The pinned strace.
+    hold : int
+        How long the first link is held, in seconds.
+
+    Returns
+    -------
+    bool
+        Whether the other writer's record came first. If not, nothing else was decided.
+    """
+    case = self_bound_inputs(
+        directory,
         rate=QUALIFIED,
         declared_checks=dict.fromkeys(CHECK_IDS, "pass"),
         evidence={"whole_source_match": [{"role": "annual_ntp_reply"}, {"role": "profile"}]},
     )
-    report = tmp_path / "report.json"
-    trace = tmp_path / "native.trace"
-    command = [str(actual_strace), "-f", "-qq", "-o", str(trace), "-e", "signal=none"]
-    command += ["-e", "trace=linkat", "-e", f"inject=linkat:delay_enter={_HOLD}:when=1"]
-    command += source_python(
-        *("-B", "-m", "evidence_manifest_toolkit", "verify-self-bound"),
-        *("--declaration", str(case.declaration_path), "--content", str(case.content)),
-        *("--schema-id", case.schema_id, "--registry", str(case.registry)),
-        *("--objects", str(case.objects), "--limits", str(case.limits)),
-        *("--request", str(case.request), "--report", str(report)),
-    )
+    report = directory / "report.json"
+    trace = directory / "native.trace"
+    command = [str(strace), "-f", "-qq", "-o", str(trace), "-e", "signal=none"]
+    command += ["-e", "trace=linkat"]
+    command += ["-e", f"inject=linkat:delay_enter={hold * 1_000_000}:when=1"]
+    command += source_python(*_self_bound_arguments(case, report))
     with subprocess.Popen(
         command,
         cwd=_SOURCE_ROOT,
-        env=_environment(tmp_path),
+        env=_environment(directory),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     ) as process:
         data = _staged_record(case.objects)
         with pytest.raises(FileExistsError):
             os.open(report, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
-        assert report.read_bytes() == b""
-        assert not case.request.exists()
+        held, requested = report.read_bytes(), case.request.exists()
+        own = directory / "own-record"
+        own.write_bytes(data)
         record = case.objects / hashlib.sha256(data).hexdigest()
-        with record.open("xb") as stream:
-            stream.write(data)
+        with suppress(FileExistsError):
+            record.hardlink_to(own)
         output, errors = process.communicate(timeout=CHILD_SECONDS)
-    first = traced_calls(trace)[0]
-    assert b"EEXIST" in first and b"(DELAYED)" in first and record.name.encode() in first
     assert (process.returncode, errors) == (0, b"")
     assert report.read_bytes() == output
     assert json.loads(output)["common_eligibility"] == "eligible"
-    assert record.read_bytes() == data and record.stat().st_nlink == 1
     assert not list(case.objects.glob(".emt-object-*"))
+    if not record.samefile(own):
+        return False
+    first = traced_calls(trace)[0]
+    assert b"EEXIST" in first and b"(DELAYED)" in first and record.name.encode() in first
+    assert (held, requested) == (b"", False)
+    return True
+
+
+def test_another_writer_meets_a_held_report_and_its_equal_record_counts_as_present(
+    tmp_path: Path, actual_strace: Path
+) -> None:
+    """While the command stores its records, its report name is taken and an equal record is one.
+
+    strace holds the command's first link into the store. The test then tries to create the
+    report and stores the same record under its digest. The attempt is refused, the command
+    ends as without the other writer, and the other writer's record stays the one in the store.
+    On a loaded host the other writer can come too late; the launch is then repeated with
+    twice the hold.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned directory of the launches.
+    actual_strace : Path
+        The pinned strace.
+    """
+    for hold in _HOLDS_SECONDS:
+        directory = tmp_path / f"hold-{hold}"
+        directory.mkdir()
+        if _meet_another_writer(directory, actual_strace, hold):
+            return
+    raise AssertionError("The other writer came too late in every launch.")
 
 
 def test_a_refused_launch_removes_its_reservation(tmp_path: Path) -> None:

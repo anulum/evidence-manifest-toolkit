@@ -13,8 +13,10 @@ and the report. The launch publishes the first two, and the report can only foll
 that no other writer can take the report's name in between, the command creates that name
 before anything is captured, as an empty file of its own. The finished report is staged under
 a private name and exchanged with the reservation in one ``renameat2`` call, and the command
-then checks that what it exchanged out was still its own reservation. A refusal anywhere
-removes the reservation if it is still the command's own.
+then checks that what it exchanged out was still its own reservation. Not every file system
+can exchange two names, so the reservation makes the same exchange once with a second empty
+file, and a host without it refuses there. A refusal anywhere removes the reservation if it is
+still the command's own.
 """
 
 import errno
@@ -80,8 +82,72 @@ class ReportReservation:
     identity: tuple[int, int]
 
 
+def _exchange_in(reservation: ReportReservation, data: bytes) -> ReportReservation:
+    """Stage a file beside the reservation and exchange the two in one step.
+
+    Parameters
+    ----------
+    reservation : ReportReservation
+        The held name; the caller still closes it.
+    data : bytes
+        The staged file's entire content.
+
+    Returns
+    -------
+    ReportReservation
+        The same name, now held through the staged file, whose descriptor is open.
+
+    Raises
+    ------
+    ConfigurationError
+        The host or the file system has no ``renameat2`` exchange.
+    StorageError
+        The file cannot be staged or exchanged, or the name no longer holds ``reservation``.
+        Another writer's file is put back under the name unchanged, and the staged file is
+        removed only while the staging name still holds it.
+    """
+    stage = ".emt-report-" + uuid.uuid4().hex
+    directory = reservation.directory
+    try:
+        descriptor = os.open(
+            stage,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            0o600,
+            dir_fd=directory,
+        )
+    except OSError:
+        raise storage_refusal() from None
+    metadata = os.fstat(descriptor)
+    staged = ReportReservation(
+        directory, reservation.name, descriptor, (metadata.st_dev, metadata.st_ino)
+    )
+    try:
+        remaining = memoryview(data)
+        while remaining:
+            remaining = remaining[os.write(descriptor, remaining) :]
+        os.fsync(descriptor)
+        _exchange(directory, stage, reservation.name)
+        if _identity(directory, stage) != reservation.identity:
+            _exchange(directory, stage, reservation.name)
+            raise OSError(errno.ESTALE, "The report reservation was replaced.")
+    except BaseException as error:
+        with suppress(OSError):
+            if _identity(directory, stage) == staged.identity:
+                os.unlink(stage, dir_fd=directory)
+        os.close(descriptor)
+        if isinstance(error, OSError):
+            raise storage_refusal() from None
+        raise
+    with suppress(OSError):
+        os.unlink(stage, dir_fd=directory)
+    return staged
+
+
 def reserve_report(destination: Path) -> ReportReservation:
     """Create the report's name exclusively as an empty file this process holds.
+
+    The new file is exchanged once with a second empty one, exactly as the finished report
+    will be, so a host or file system without the exchange refuses here.
 
     Parameters
     ----------
@@ -96,9 +162,10 @@ def reserve_report(destination: Path) -> ReportReservation:
     Raises
     ------
     ConfigurationError
-        Any file, directory or link already has the name, at ``/report``.
+        Any file, directory or link already has the name, at ``/report``, or two names of the
+        directory cannot be exchanged. Nothing is then left behind.
     StorageError
-        The parent directory cannot be opened, or the file cannot be created.
+        The parent directory cannot be opened, or a file cannot be created or exchanged.
     """
     try:
         directory = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
@@ -118,9 +185,16 @@ def reserve_report(destination: Path) -> ReportReservation:
         os.close(directory)
         raise storage_refusal() from None
     metadata = os.fstat(descriptor)
-    return ReportReservation(
+    created = ReportReservation(
         directory, destination.name, descriptor, (metadata.st_dev, metadata.st_ino)
     )
+    try:
+        held = _exchange_in(created, b"")
+    except BaseException:
+        release_report(created)
+        raise
+    os.close(descriptor)
+    return held
 
 
 def release_report(reservation: ReportReservation) -> None:
@@ -156,48 +230,23 @@ def publish_reserved_report(reservation: ReportReservation, data: bytes) -> None
     Raises
     ------
     ConfigurationError
-        The host has no ``renameat2`` exchange.
+        The host no longer has the exchange that :func:`reserve_report` made.
     StorageError
         The report cannot be staged or exchanged, or the name no longer holds this process's
-        reservation. Another writer's file is put back under the name unchanged. The staged
-        report is removed only while the staging name still holds it, and the reservation only
-        while the report's name still holds it.
+        reservation. Another writer's file is put back under the name unchanged, and the
+        reservation is removed only while the report's name still holds it. If only the
+        directory cannot be synchronised after the exchange, the finished report stays.
     """
-    stage = ".emt-report-" + uuid.uuid4().hex
-    directory = reservation.directory
-    staged: tuple[int, int] | None = None
     try:
-        try:
-            descriptor = os.open(
-                stage,
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
-                0o600,
-                dir_fd=directory,
-            )
-            try:
-                metadata = os.fstat(descriptor)
-                staged = (metadata.st_dev, metadata.st_ino)
-                remaining = memoryview(data)
-                while remaining:
-                    remaining = remaining[os.write(descriptor, remaining) :]
-                os.fsync(descriptor)
-            finally:
-                os.close(descriptor)
-            _exchange(directory, stage, reservation.name)
-            if _identity(directory, stage) != reservation.identity:
-                _exchange(directory, stage, reservation.name)
-                raise OSError(errno.ESTALE, "The report reservation was replaced.")
-            with suppress(OSError):
-                os.unlink(stage, dir_fd=directory)
-            os.fsync(directory)
-        except OSError:
-            raise storage_refusal() from None
-        finally:
-            with suppress(OSError):
-                if staged is not None and _identity(directory, stage) == staged:
-                    os.unlink(stage, dir_fd=directory)
+        published = _exchange_in(reservation, data)
     except BaseException:
         release_report(reservation)
         raise
     os.close(reservation.descriptor)
-    os.close(directory)
+    os.close(published.descriptor)
+    try:
+        os.fsync(reservation.directory)
+    except OSError:
+        raise storage_refusal() from None
+    finally:
+        os.close(reservation.directory)

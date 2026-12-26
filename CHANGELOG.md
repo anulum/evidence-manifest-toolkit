@@ -42,7 +42,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   each check.
 - `emt verify-self-bound` creates its report file empty before it captures anything and holds it
   until the finished report replaces it in one step. No other writer can take the name in
-  between, and a file that another writer put in its place is left unchanged.
+  between, and a file that another writer put in its place is left unchanged. A file system
+  that cannot exchange two names is refused at the start; reports there worked before.
 
 ### Fixed
 
