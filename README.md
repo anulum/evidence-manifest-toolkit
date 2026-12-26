@@ -20,8 +20,8 @@ The repository records `architecture_only` maturity. Its qualified capability, c
 
 The implemented infrastructure checks local metadata, attribution, workflows, dependency alignment, documentation and inventory. The preflight command combines those gates with the complete development-tool checks. A successful report covers only the requested local repository operation.
 
-The workflow guard also accepts an optional local six-role outcome projection.
-It requires a valid static graph and six successful results, and refuses skipped,
+The workflow guard also accepts an optional local outcome projection.
+It requires a valid static graph and a successful result of every called workflow, and refuses skipped,
 cancelled or unrun work. Supplied values do not authenticate a hosted run.
 
 ```sh

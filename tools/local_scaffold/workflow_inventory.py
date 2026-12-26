@@ -27,6 +27,7 @@ class JobSpec(TypedDict, total=False):
     needs: list[str]
     command: str
     uses: str
+    interpreters: list[str]
 
 
 class StepSource(TypedDict):
@@ -56,12 +57,15 @@ class WorkflowPolicy(TypedDict):
 
 WORKFLOW_POLICY: Final[WorkflowPolicy] = {
     "workflow_inputs_sha256": {
-        "ci.yml": {"sha256": "01bfeb4c6a82f32274462dd97239b7144f3f761b51d10622b976cce31b5772f0"},
+        "ci.yml": {"sha256": "bee4a8b9d8ecf1ff5cb8dd4781f8f888c81e0c8ab78c9570e3b3242cce1e34a0"},
         "codeql.yml": {
             "sha256": "174605386943b6a3769162725e320552746eb09265bcf57e47a8b2f747d77c79"
         },
         "dependency-review.yml": {
             "sha256": "e0fa11e69563e308035739025f946cb464aeb2f392a53d6477b12892d64a7956"
+        },
+        "interpreters.yml": {
+            "sha256": "721666191b81d9a30aefd475ca56441044349348e06dfe93bb6d6efc2cd23a24"
         },
         "docs.yml": {"sha256": "7c83b8bd3fe23ff7bd5ff5ebc8d1a5405824ef7d0d7c1945aedbaa428011dfdc"},
         "pre-commit.yml": {
@@ -78,13 +82,16 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
     "platform": "github.com",
     "step_inputs_sha256": {
         "ci.yml/complete": {
-            "sha256": "74821cc5d5213d13fafffaaec624ae9508b660017460f457633e343f2ab8ba74"
+            "sha256": "8080034c58687daacb2c8e724aa227058546584e06458be792e75e370fba6886"
         },
         "codeql.yml/analysis": {
             "sha256": "d47db5016ade799f9ec2bb41ab0a4414080b83b3e77f4077427183beaadf15ca"
         },
         "dependency-review.yml/review": {
             "sha256": "5c73e68c641144d1b68848ea88f4697c8f6bdc77bf9033ead90e80a5929d3c04"
+        },
+        "interpreters.yml/tests": {
+            "sha256": "d3c2a01e0d2c7ca2fb64f500fdf1c12a42a3e39ba385b415d0eeaa512b36daf0"
         },
         "docs.yml/render": {
             "sha256": "54750b22d2fefc9a672a07804c626876487c1aae0ebc4677f0d69c3e742c18bd"
@@ -126,6 +133,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "triggers": ["workflow_call", "workflow_dispatch"],
             "jobs": ["quality", "test-plan", "test-shard", "tests"],
         },
+        "interpreters.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["tests"]},
         "docs.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["render"]},
         "dependency-review.yml": {"triggers": ["pull_request"], "jobs": ["review"]},
         "codeql.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["analysis"]},
@@ -147,6 +155,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
                 "security-audit",
                 "sbom",
                 "scorecard",
+                "interpreters",
                 "complete",
             ],
         },
@@ -175,6 +184,13 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "category": 4,
             "needs": ["test-shard"],
             "command": "make test-coverage",
+        },
+        "interpreters.yml/tests": {
+            "owner": "local-validation-maintainer",
+            "category": 4,
+            "needs": [],
+            "command": "make interpreter-tests",
+            "interpreters": ["3.14.11", "3.15.3"],
         },
         "docs.yml/render": {
             "owner": "local-validation-maintainer",
@@ -260,6 +276,12 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "needs": [],
             "uses": "$/.github/workflows/scorecard.yml",
         },
+        "ci.yml/interpreters": {
+            "owner": "local-validation-maintainer",
+            "category": 1,
+            "needs": [],
+            "uses": "$/.github/workflows/interpreters.yml",
+        },
         "dependency-review.yml/review": {
             "owner": "local-validation-maintainer",
             "category": 8,
@@ -269,8 +291,16 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         "ci.yml/complete": {
             "owner": "local-validation-maintainer",
             "category": 1,
-            "needs": ["pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard"],
-            "command": "aggregate_all_six",
+            "needs": [
+                "pre-commit",
+                "docs",
+                "codeql",
+                "security-audit",
+                "sbom",
+                "scorecard",
+                "interpreters",
+            ],
+            "command": "aggregate_all",
         },
     },
     "actions": {

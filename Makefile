@@ -12,6 +12,9 @@ ENVIRONMENT_DIR ?= .venv
 ENVIRONMENT_INPUTS ?= .tool-cache/environment-inputs
 ENVIRONMENT_INPUT_BYTES ?= 201326592
 UV := .tool-cache/bootstrap-uv/uv
+UV_WHEEL := uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+UV_SHA256 := e930174cfb1365088be3adfe0c11fc34bf7416696210a38d696fc028c9b0d001
+UNPACK_UV := -B -I -c 'import pathlib,shutil,sys,zipfile; destination=pathlib.Path(sys.argv[2]); archive=zipfile.ZipFile(sys.argv[1]); names=[n for n in archive.namelist() if n.endswith("/scripts/uv")]; assert len(names)==1; source=archive.open(names[0]); target=destination.open("xb"); shutil.copyfileobj(source,target); target.close(); source.close(); archive.close(); destination.chmod(0o755)'
 UV_CACHE ?= .tool-cache/uv-cache
 TEST_WORKERS ?= 0
 TEST_SHARDS := 16
@@ -21,8 +24,13 @@ SHARD_TIMINGS := .tool-cache/shard-timings/timings.json
 SHARD_TIMINGS_SEED := tools/ci_test_timings_seed.json
 SHARD_REPORTS := .tool-cache/shard-reports
 SHARD_COVERAGE := .tool-cache/shard-coverage
+INTERPRETER ?=
+INTERPRETER_ENVIRONMENT ?= .tool-cache/interpreter-environment
+INTERPRETER_MODULES := .tool-cache/interpreter-modules.txt
+INTERPRETER_INPUTS ?= .tool-cache/interpreter-inputs
+INTERPRETER_LIMIT_SECONDS ?= 120
 
-.PHONY: quality text test test-plan test-shard test-coverage docs preflight inventory-generate inventory source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
+.PHONY: quality text test test-plan test-shard test-coverage interpreter-environment interpreter-tests docs preflight inventory-generate inventory source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check src tools tests
@@ -56,6 +64,26 @@ test-coverage:
 	$(PYTHON) tools/ci_test_shards.py record --plan $(SHARD_PLAN) --reports $(SHARD_REPORTS) --count $(TEST_SHARDS) --previous $(SHARD_PLAN)/timings-used.json --output $(SHARD_TIMINGS)
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/coverage/data $(PYTHON) -m coverage combine --keep $(SHARD_COVERAGE)
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/coverage/data $(PYTHON) -m coverage report --fail-under=100
+
+interpreter-environment:
+	test -n "$(INTERPRETER)"
+	test ! -L .tool-cache
+	test ! -L .tool-cache/bootstrap-uv
+	test ! -L "$(UV)"
+	test ! -e "$(INTERPRETER_ENVIRONMENT)"
+	"$(INTERPRETER)" -I -m pip download --quiet --disable-pip-version-check --no-deps --only-binary :all: --require-hashes --dest "$(INTERPRETER_INPUTS)" -r requirements-interpreters.txt
+	mkdir -p .tool-cache/bootstrap-uv "$(UV_CACHE)"
+	if test ! -e "$(UV)"; then "$(INTERPRETER)" $(UNPACK_UV) "$(INTERPRETER_INPUTS)/$(UV_WHEEL)" "$(UV)"; fi
+	printf '%s  %s\n' $(UV_SHA256) "$(UV)" | sha256sum --check --status
+	$(UV) --no-config venv --python "$(INTERPRETER)" --no-python-downloads "$(INTERPRETER_ENVIRONMENT)"
+	$(UV) --no-config pip install --python "$(INTERPRETER_ENVIRONMENT)/bin/python" --cache-dir "$(UV_CACHE)" --link-mode hardlink --require-hashes --no-deps --no-build --no-index --find-links "$(INTERPRETER_INPUTS)" -r requirements-interpreters.txt
+	$(UV) --no-config pip check --python "$(INTERPRETER_ENVIRONMENT)/bin/python"
+
+interpreter-tests:
+	test -n "$(INTERPRETER)"
+	"$(INTERPRETER_ENVIRONMENT)/bin/python" -B -I -c 'import subprocess,sys; asked=subprocess.run([sys.argv[1],"-B","-I","-c","import sys; print(sys.version)"],capture_output=True,check=True,text=True).stdout.strip(); assert asked==sys.version, (asked,sys.version)' "$(INTERPRETER)"
+	"$(INTERPRETER_ENVIRONMENT)/bin/python" tools/ci_test_shards.py short --prefix tests/domain/ --limit-seconds $(INTERPRETER_LIMIT_SECONDS) --timings $(SHARD_TIMINGS_SEED) --output $(INTERPRETER_MODULES)
+	EMT_TEST_ENVIRONMENT_ARTEFACTS=$(abspath $(INTERPRETER_INPUTS)) nice -n 10 "$(INTERPRETER_ENVIRONMENT)/bin/python" -m pytest -n $(TEST_WORKERS) --dist=worksteal --basetemp=.tool-cache/tests-interpreter -W error::DeprecationWarning $$(cat $(INTERPRETER_MODULES))
 
 docs:
 	$(PYTHON) tools/check_documentation.py --root . --json
@@ -129,8 +157,8 @@ prepare-uv:
 	test ! -L "$(UV)"
 	$(MAKE) --no-print-directory check-environment-inputs
 	mkdir -p .tool-cache/bootstrap-uv
-	if test ! -e "$(UV)"; then $(BASE_PYTHON) -B -I -c 'import pathlib,shutil,sys,zipfile; destination=pathlib.Path(sys.argv[2]); archive=zipfile.ZipFile(sys.argv[1]); names=[n for n in archive.namelist() if n.endswith("/scripts/uv")]; assert len(names)==1; source=archive.open(names[0]); target=destination.open("xb"); shutil.copyfileobj(source,target); target.close(); source.close(); archive.close(); destination.chmod(0o755)' "$(ENVIRONMENT_INPUTS)/uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" "$(UV)"; fi
-	printf '%s  %s\n' e930174cfb1365088be3adfe0c11fc34bf7416696210a38d696fc028c9b0d001 "$(UV)" | sha256sum --check --status
+	if test ! -e "$(UV)"; then $(BASE_PYTHON) $(UNPACK_UV) "$(ENVIRONMENT_INPUTS)/$(UV_WHEEL)" "$(UV)"; fi
+	printf '%s  %s\n' $(UV_SHA256) "$(UV)" | sha256sum --check --status
 
 
 prepare-native:

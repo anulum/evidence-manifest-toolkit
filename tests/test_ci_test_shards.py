@@ -589,3 +589,46 @@ def test_the_committed_durations_keep_every_shard_within_its_time_limit() -> Non
     planned = shards.partition(shards.discover(SOURCE), count, durations)
     projected = shards.summarise(planned, durations, shards.DEFAULT_TARGET_SECONDS)
     assert max(projected["projected_seconds"]) / workers < 60 * job["timeout-minutes"]
+
+
+def test_short_modules_are_those_below_the_limit_and_the_unmeasured(tmp_path: Path) -> None:
+    """Select by folder and duration; a module without a duration is never left out."""
+    root = _repository(tmp_path, [*MODULES, "tests/domain/test_e.py", "tests/domain/test_new.py"])
+    durations: dict[str, object] = {"tests/domain/test_d.py": 199.9, "tests/domain/test_e.py": 200}
+    timings = _snapshot(tmp_path / "t.json", durations)
+    output = tmp_path / "selected/short.txt"
+    command = ["--root", str(root), "short", "--timings", str(timings), "--output", str(output)]
+    options = ["--prefix", "tests/domain/", "--limit-seconds", "200"]
+    assert shards.main([*command, *options]) == 0
+    assert output.read_text(encoding="utf-8").splitlines() == [
+        "tests/domain/test_d.py",
+        "tests/domain/test_new.py",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("prefix", "limit", "timings", "message"),
+    [
+        ("tests/domain/", "0", "t.json", "positive finite seconds"),
+        ("tests/domain/", "nan", "t.json", "positive finite seconds"),
+        ("tests/domain/", "200", "missing.json", "no recorded duration"),
+        ("tests/other/", "200", "t.json", "no test module"),
+    ],
+)
+def test_short_refuses_a_selection_that_says_nothing(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    prefix: str,
+    limit: str,
+    timings: str,
+    message: str,
+) -> None:
+    """Refuse a wrong limit, a missing record and a folder without modules; write no list."""
+    root = _repository(tmp_path, MODULES)
+    _snapshot(tmp_path / "t.json", {"tests/domain/test_d.py": 1.0})
+    output = tmp_path / "short.txt"
+    command = ["--root", str(root), "short", "--timings", str(tmp_path / timings)]
+    options = ["--output", str(output), "--prefix", prefix, "--limit-seconds", limit]
+    assert shards.main([*command, *options]) == 2
+    assert message in capsys.readouterr().err
+    assert not output.exists()

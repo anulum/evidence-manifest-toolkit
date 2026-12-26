@@ -21,6 +21,7 @@ import yaml
 from local_scaffold.inputs import Json
 from local_scaffold.policy import ACTIONS
 from local_scaffold.reports import Fault, Report
+from local_scaffold.workflow_inventory import WORKFLOW_POLICY
 from local_scaffold.workflows import (
     WorkflowSnapshot,
     collect,
@@ -241,7 +242,15 @@ def test_actual_aggregate_states(state: str) -> None:
     assert not required_outcomes({})
     actual = {
         name: "success"
-        for name in ("pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard")
+        for name in (
+            "pre-commit",
+            "docs",
+            "codeql",
+            "security-audit",
+            "sbom",
+            "scorecard",
+            "interpreters",
+        )
     }
     actual["docs"] = state
     assert required_outcomes(actual) == (state == "success")
@@ -264,11 +273,12 @@ TARGETS = (
     "security-audit.yml",
     "sbom.yml",
     "scorecard.yml",
+    "interpreters.yml",
 )
 
 
 @pytest.mark.parametrize("target", TARGETS)
-def test_six_actual_same_revision_calls(root: Path, target: str) -> None:
+def test_every_actual_same_revision_call(root: Path, target: str) -> None:
     """Each fixed call validates through the actual complete inventory and CLI."""
     assert same_revision_call("$/.github/workflows/" + target, target)
     result = run_guard("workflow_policy", root)
@@ -331,11 +341,19 @@ def test_dedicated_reference_refusals(root: Path, case: str) -> None:
     ["success", "failure", "skipped", "cancelled", "not_run", "missing", "foreign", "extra"],
 )
 def test_actual_stable_gate_program(root: Path, state: str) -> None:
-    """The real workflow aggregate accepts exactly six named successful outcomes."""
+    """The real workflow aggregate accepts exactly the named successful outcomes."""
     workflow = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())
     script = workflow["jobs"]["complete"]["steps"][-1]["run"]
     program = script.split("'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
-    required = ("pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard")
+    required = (
+        "pre-commit",
+        "docs",
+        "codeql",
+        "security-audit",
+        "sbom",
+        "scorecard",
+        "interpreters",
+    )
     results = {name: {"result": "success"} for name in required}
     if state == "missing":
         results.pop("docs")
@@ -420,7 +438,7 @@ def test_called_workflows_hold_their_own_concurrency_group() -> None:
             "cancel-in-progress": True,
         }, filename
         groups.append(concurrency["group"])
-    assert len(groups) == 6
+    assert len(groups) == len(TARGETS)
     assert caller_group not in groups
     assert len(set(groups)) == len(groups)
 
@@ -442,14 +460,14 @@ def test_a_called_workflow_with_the_caller_group_is_refused(root: Path) -> None:
 
 
 def test_every_hosted_job_first_records_the_network_egress() -> None:
-    """The step that records outgoing connections precedes every other step of all fourteen jobs."""
+    """The step that records outgoing connections precedes every other step of every job."""
     jobs = {
         path.name + "/" + name: cast(list[dict[str, Json]], job["steps"])
         for path in sorted((SOURCE / ".github/workflows").glob("*.yml"))
         for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items()
         if "steps" in job
     }
-    assert len(jobs) == 14
+    assert len(jobs) == 15
     expected = {
         "name": "Audit the runner's network egress",
         "uses": "step-security/harden-runner@" + ACTIONS["step-security/harden-runner"],
@@ -473,3 +491,29 @@ def test_pull_requests_alone_run_the_dependency_review_at_every_severity() -> No
         "uses": action + "@" + ACTIONS[action],
         "with": {"fail-on-severity": "low", "comment-summary-in-pr": "never"},
     }
+
+
+@pytest.mark.parametrize("case", ["fewer-interpreters", "other-interpreter", "fixed-interpreter"])
+def test_the_lane_runs_on_exactly_the_interpreters_of_the_policy(root: Path, case: str) -> None:
+    """Refuse a lane that leaves an interpreter out, changes one or stops reading the matrix."""
+    path = root / ".github/workflows/interpreters.yml"
+    text = path.read_text(encoding="utf-8")
+    versions = str(WORKFLOW_POLICY["jobs"]["interpreters.yml/tests"]["interpreters"])
+    versions = versions.replace("'", '"')
+    old, new = {
+        "fewer-interpreters": (f"python: {versions}", f"python: {versions.partition(',')[0]}]"),
+        "other-interpreter": (f"python: {versions}", 'python: ["3.14", "3.15"]'),
+        "fixed-interpreter": (
+            "python-version: ${{ matrix.python }}",
+            f'python-version: "{WORKFLOW_POLICY["python_version"]}"',
+        ),
+    }[case]
+    assert text.count(old) == 1
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    report = payload(run_guard("workflow_policy", root), 2)
+    reasons = cast(list[dict[str, Json]], report["reasons"])
+    assert any(
+        reason["code"] == "dependency_alignment.hook-drift"
+        and reason["location"] == ".github/workflows/interpreters.yml"
+        for reason in reasons
+    )

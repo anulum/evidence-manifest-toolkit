@@ -87,11 +87,11 @@ build is an upstream download. These checks read data only; they do not rebuild,
 install, download or qualify an audit result.
 
 The workflow leaf accepts one optional `--outcomes ROOT_RELATIVE_JSON_FILE`.
-This bounded local JSON projection has exactly six flat string members:
-`pre-commit`, `docs`, `codeql`, `security-audit`, `sbom`, `scorecard`.
+This bounded local JSON projection has exactly seven flat string members:
+`pre-commit`, `docs`, `codeql`, `security-audit`, `sbom`, `scorecard`, `interpreters`.
 Each value must be `success`, `failure`, `cancelled`, `skipped` or `not_run`.
 The complete static graph is checked first; the supplied projection then passes
-only when all six values are `success`. An admitted adverse input returns the
+only when all seven values are `success`. An admitted adverse input returns the
 normal local report with exit 2 and `workflow_policy.aggregate-skipped`.
 The no-input operation checks the static graph. Neither operation authenticates
 a hosted run, and preflight does not accept the optional flag.
@@ -231,6 +231,14 @@ Every hosted job with steps of its own begins with `step-security/harden-runner`
 in audit mode. It records the outgoing connections of the job and blocks none, so
 it is a record and no network boundary. The workflow policy pins its revision and
 the complete step sequence of each job.
+
+The `interpreters` workflow runs domain test modules on the two interpreters that
+the workflow policy names, with a deprecation warning as an error. It takes every
+module whose recorded duration lies below 120 seconds or that has no record yet. It installs `requirements-interpreters.txt`, which repeats
+the versions of the development lock and adds the files of each package for other
+interpreters. `make interpreter-environment INTERPRETER=PATH` and
+`make interpreter-tests INTERPRETER=PATH` do the same in a checkout. The package
+declares Python 3.13 alone, and these runs do not widen that declaration.
 
 The `dependency-review` workflow runs on pull requests alone. It compares their
 dependencies with those of the base and fails at an advisory of any severity.

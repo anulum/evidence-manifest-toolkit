@@ -36,6 +36,9 @@ Commands
 ``record``
     Require every shard to have run exactly its planned modules, then fold the
     measured module durations into the next timing snapshot.
+``short``
+    Write the modules of one folder whose recorded duration lies below a limit, and
+    every module there without a recorded duration.
 """
 
 from __future__ import annotations
@@ -459,6 +462,45 @@ def record(
     return durations
 
 
+def select_short(root: Path, prefix: str, timings: Path, limit_seconds: float) -> list[str]:
+    """Return the modules under a prefix that are short or were never measured.
+
+    Parameters
+    ----------
+    root : Path
+        Repository root.
+    prefix : str
+        Leading part of the repository-relative module paths, such as ``tests/domain/``.
+    timings : Path
+        Timing snapshot.
+    limit_seconds : float
+        A module whose recorded duration reaches this value is left out.
+
+    Returns
+    -------
+    list[str]
+        Module paths, sorted.
+
+    Raises
+    ------
+    ValueError
+        If the limit is not positive finite, the snapshot records nothing, or no module
+        remains.
+    """
+    limit = _positive_seconds("limit", limit_seconds)
+    durations = read_timings(timings)
+    if not durations:
+        raise ValueError("no recorded duration to select by")
+    chosen = [
+        name
+        for name in discover(root)
+        if name.startswith(prefix) and durations.get(name, 0) < limit
+    ]
+    if not chosen:
+        raise ValueError(f"no test module under {prefix!r} below {limit} s")
+    return chosen
+
+
 def _warn(summary: dict[str, Any]) -> None:
     """Print GitHub warning annotations for a plan that outgrew its shards.
 
@@ -514,6 +556,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     recording.add_argument("--previous", type=Path)
     recording.add_argument("--output", type=Path, required=True)
     recording.add_argument("--smoothing", type=float, default=DEFAULT_SMOOTHING)
+    selecting = commands.add_parser("short")
+    selecting.add_argument("--prefix", required=True)
+    selecting.add_argument("--limit-seconds", type=float, required=True)
+    selecting.add_argument("--timings", type=Path, required=True)
+    selecting.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args(argv)
     try:
         if arguments.command == "plan":
@@ -530,6 +577,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             verify(arguments.root, arguments.plan, arguments.count)
         elif arguments.command == "verify-matrix":
             verify_matrix(arguments.workflow, arguments.job, arguments.count)
+        elif arguments.command == "short":
+            chosen = select_short(
+                arguments.root, arguments.prefix, arguments.timings, arguments.limit_seconds
+            )
+            arguments.output.parent.mkdir(parents=True, exist_ok=True)
+            _write_lines(arguments.output, chosen)
+            print(json.dumps({"modules": len(chosen)}, sort_keys=True))
         else:
             durations = record(
                 arguments.plan,
