@@ -103,8 +103,9 @@ def _exchange_in(reservation: ReportReservation, data: bytes) -> ReportReservati
         The host or the file system has no ``renameat2`` exchange.
     StorageError
         The file cannot be staged or exchanged, or the name no longer holds ``reservation``.
-        Another writer's file is put back under the name unchanged, and the staged file is
-        removed only while the staging name still holds it.
+        Another writer's file is put back under the name unchanged; if the system refuses
+        that, it stays under the staging name. The staged file is removed only while the
+        staging name still holds it.
     """
     stage = ".emt-report-" + uuid.uuid4().hex
     directory = reservation.directory
@@ -233,8 +234,9 @@ def publish_reserved_report(reservation: ReportReservation, data: bytes) -> None
         The host no longer has the exchange that :func:`reserve_report` made.
     StorageError
         The report cannot be staged or exchanged, or the name no longer holds this process's
-        reservation. Another writer's file is put back under the name unchanged, and the
-        reservation is removed only while the report's name still holds it. If only the
+        reservation. Another writer's file is put back under the name unchanged or, if the
+        system refuses that, stays under the staging name. The reservation is removed only
+        while the report's name still holds it. If only the
         directory cannot be synchronised after the exchange, the finished report stays.
     """
     try:
