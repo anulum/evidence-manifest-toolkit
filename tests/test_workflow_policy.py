@@ -467,7 +467,7 @@ def test_every_hosted_job_first_records_the_network_egress() -> None:
         for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items()
         if "steps" in job
     }
-    assert len(jobs) == 15
+    assert len(jobs) == 17
     expected = {
         "name": "Audit the runner's network egress",
         "uses": "step-security/harden-runner@" + ACTIONS["step-security/harden-runner"],
@@ -517,3 +517,25 @@ def test_the_lane_runs_on_exactly_the_interpreters_of_the_policy(root: Path, cas
         and reason["location"] == ".github/workflows/interpreters.yml"
         for reason in reasons
     )
+
+
+def test_the_external_links_are_checked_every_week_and_never_block_a_change() -> None:
+    """The check depends on hosts of others, so it runs on its own day and by hand alone."""
+    workflow = yaml.safe_load(
+        (SOURCE / ".github/workflows/link-check.yml").read_text(encoding="utf-8")
+    )
+    assert workflow[True] == {"schedule": [{"cron": "46 18 * * 1"}], "workflow_dispatch": None}
+    assert list(workflow["jobs"]) == ["links"]
+    job = workflow["jobs"]["links"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["steps"][-1]["run"] == "make link-check"
+
+
+def test_the_code_rules_run_in_the_required_security_audit() -> None:
+    """The rules start with every change, because the required result waits for this workflow."""
+    workflow = yaml.safe_load(
+        (SOURCE / ".github/workflows/security-audit.yml").read_text(encoding="utf-8")
+    )
+    job = workflow["jobs"]["rules"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["steps"][-1]["run"] == "make code-rules"

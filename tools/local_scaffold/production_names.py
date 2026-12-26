@@ -37,6 +37,7 @@ INSPECTED_SUFFIXES = {
     ".yaml",
     ".cff",
     ".md",
+    ".sh",
     ".html",
     ".license",
     ".txt",

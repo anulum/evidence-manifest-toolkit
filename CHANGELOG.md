@@ -34,6 +34,11 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   in the tests, the highest values in the source. A test holds both ceilings to these values.
 - Hosted CI runs the domain test modules that take less than two minutes each on Python 3.14.11 and
   3.15.3 as well. The declared range of the package stays at Python 3.13.
+- `make code-rules` holds the source to six Semgrep rules, among them no shell, no `eval` and no
+  pickle. It runs with every change.
+- `make lock-advisories` asks the OSV database about every package of the three locks, with
+  osv-scanner. It runs with every change.
+- `make link-check` asks the external links of the documentation. It runs every Monday.
 
 ### Changed
 

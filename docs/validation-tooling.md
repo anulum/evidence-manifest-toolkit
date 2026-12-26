@@ -243,6 +243,26 @@ declares Python 3.13 alone, and these runs do not widen that declaration.
 The `dependency-review` workflow runs on pull requests alone. It compares their
 dependencies with those of the base and fails at an advisory of any severity.
 
+`make code-rules` holds every tracked Python file to the six rules of
+`.semgrep.yml`: no shell, no `eval` or `exec`, no unsafe YAML loader, no pickle,
+no `tempfile.mktemp` and no `os.system`. Each rule first has to find a planted
+fault and to admit the safe form. The check needs Docker. Its container is
+selected by digest and has no network, so it runs in the `security-audit`
+workflow and not in `make preflight`.
+
+`make lock-advisories` asks the OSV database about every package of
+`requirements-dev.txt`, `requirements-runtime.txt` and
+`requirements-interpreters.txt` with osv-scanner 2.8.1. It first has to find the
+advisories of an old `urllib3`. `make produce-audit` asks the same database with
+pip-audit about the registry packages that the tools have on record. This check
+reads the three locks themselves. The maintained build of `rfc8785` is on no
+public index, so the database knows nothing about it.
+
+`make link-check` asks every external link of the tracked Markdown files with
+lychee 0.24.2. The `link-check` workflow runs it every Monday and by hand. It
+stands outside the required result, because the answer comes from the hosts of
+others. The documentation guard checks local links and anchors with every change.
+
 The hosted suite runs in sixteen duration-balanced shards. One plan job assigns
 every test module under `tests/` to exactly one shard (`make test-plan`, which
 runs `tools/ci_test_shards.py`). It assigns the longest modules first to the

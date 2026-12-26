@@ -68,6 +68,9 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "721666191b81d9a30aefd475ca56441044349348e06dfe93bb6d6efc2cd23a24"
         },
         "docs.yml": {"sha256": "7c83b8bd3fe23ff7bd5ff5ebc8d1a5405824ef7d0d7c1945aedbaa428011dfdc"},
+        "link-check.yml": {
+            "sha256": "14962a9f102da46513f67d8edee27b840eff2bf3ffc8384e94f053231626ed15"
+        },
         "pre-commit.yml": {
             "sha256": "2fe30ab65ec0881ac6d31176434454d6400e41c9f369f6b0b78795a7b9a411ec"
         },
@@ -76,7 +79,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "ce116e59375a8d2df21d81950c7bac67f5c8ee3679b71acec9fd3599da7a11f1"
         },
         "security-audit.yml": {
-            "sha256": "06ab0f9b11d226b40bfb21e713f94d5745241c1a6389d8e63019c37f64502b97"
+            "sha256": "8ec10a5e857fba7c430f753dac228680e09ebe27e21612deb84e986db70b026d"
         },
     },
     "platform": "github.com",
@@ -95,6 +98,9 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         },
         "docs.yml/render": {
             "sha256": "54750b22d2fefc9a672a07804c626876487c1aae0ebc4677f0d69c3e742c18bd"
+        },
+        "link-check.yml/links": {
+            "sha256": "81ff8263a6cee53a4755e2bd283055f091e8968fd23737e6d524f2e230ac36e5"
         },
         "pre-commit.yml/quality": {
             "sha256": "25d1a236805cdb7332608e3e9d0c9c1b7e942a57a6ba28be8bad4b762a8f71a9"
@@ -115,7 +121,10 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "c52256bba3b49557728610786978d2dd7d53cd74d1b31df25664c51fec35aaba"
         },
         "security-audit.yml/dependency": {
-            "sha256": "b8edb534abbac39d629dad5a60236a746ee307323e8f149e361cc0d4adefc9c9"
+            "sha256": "9fa738515c941889b01f3fccd161684eb1584f462dd1531f441fc3a6638b2a54"
+        },
+        "security-audit.yml/rules": {
+            "sha256": "3614bdef7d487886d317ef386ea84ee0012120288394c55b4ddf5d32c827ac00"
         },
         "security-audit.yml/secrets": {
             "sha256": "f072a0c67eb6ada7cdbe2f318aaab5a242fc78109e716c9fa1e5db9d96897d4e"
@@ -136,10 +145,11 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         "interpreters.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["tests"]},
         "docs.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["render"]},
         "dependency-review.yml": {"triggers": ["pull_request"], "jobs": ["review"]},
+        "link-check.yml": {"triggers": ["schedule", "workflow_dispatch"], "jobs": ["links"]},
         "codeql.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["analysis"]},
         "security-audit.yml": {
             "triggers": ["workflow_call", "workflow_dispatch"],
-            "jobs": ["dependency", "static", "secrets", "workflow"],
+            "jobs": ["dependency", "static", "secrets", "workflow", "rules"],
         },
         "sbom.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["inventory"]},
         "scorecard.yml": {
@@ -227,6 +237,18 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "category": 8,
             "needs": [],
             "command": "make workflow-security",
+        },
+        "security-audit.yml/rules": {
+            "owner": "local-validation-maintainer",
+            "category": 8,
+            "needs": [],
+            "command": "make code-rules",
+        },
+        "link-check.yml/links": {
+            "owner": "local-validation-maintainer",
+            "category": 9,
+            "needs": [],
+            "command": "make link-check",
         },
         "sbom.yml/inventory": {
             "owner": "local-validation-maintainer",
