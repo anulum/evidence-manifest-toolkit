@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — complete successor caller configuration decoding
 
-"""Decode the three explicit caller selections without choosing authority from an artifact."""
+"""Decode the three explicit caller selections without choosing authority from an artefact."""
 
 from collections.abc import Mapping
 from typing import Literal, cast

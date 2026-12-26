@@ -29,7 +29,7 @@ class ControlAuthentication:
     ----------
     signature_matches : bool
         At least one complete explicitly supplied control envelope verifies under the pinned
-        key and exact content/purpose/bootstrap bindings. No operational enrollment is inferred.
+        key and exact content/purpose/bootstrap bindings. No operational enrolment is inferred.
     reasons : tuple of Reason
         Every actual selected receipt defect, or a located missing-control refusal.
         A matching receipt does not erase defects in other supplied receipts.
@@ -62,11 +62,11 @@ def authenticate_control(
     bootstrap_policy_digest : str
         Exact independently held owner bootstrap identity; received fields cannot replace it.
     pinned_root_public_key : bytes
-        Actual independently selected raw32 public bytes, never an artifact's embedded key.
+        Actual independently selected raw32 public bytes, never an artefact's embedded key.
     envelopes : tuple of ParsedEnvelope
         Only actual explicitly supplied complete receipts; store availability selects nothing.
     verifier : NativeVerifier
-        Initialized maintained verifier for the exact selected profile and full messages.
+        Initialised maintained verifier for the exact selected profile and full messages.
 
     Returns
     -------

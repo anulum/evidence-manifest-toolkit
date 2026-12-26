@@ -55,7 +55,7 @@ def validate_successor_signing_request(
     Returns
     -------
     dict
-        Detached complete original caller fields, with all four full authorization
+        Detached complete original caller fields, with all four full authorisation
         references, explicit context, original signing UTC and unchanged claim scope.
         No source resolution, key eligibility or signing authority is established.
 

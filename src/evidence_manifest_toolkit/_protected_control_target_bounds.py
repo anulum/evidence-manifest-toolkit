@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — complete declared control target correspondence
 
-"""Match full protected targets to actual selected signers and authorizations."""
+"""Match full protected targets to actual selected signers and authorisations."""
 
 from typing import cast
 
@@ -42,7 +42,7 @@ def check_protected_control_targets(
     Raises
     ------
     InputRefused
-        A complete target contradicts its selected root, signer or authorization.
+        A complete target contradicts its selected root, signer or authorisation.
     """
     for binding in bindings:
         target = cast(

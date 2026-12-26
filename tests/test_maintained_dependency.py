@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — maintained dependency full public guard checks
 
-"""Exercise real maintained artifact/source disagreements without changing audit qualification."""
+"""Exercise real maintained artefact/source disagreements without changing audit qualification."""
 
 import json
 from pathlib import Path
@@ -75,7 +75,7 @@ def test_complete_maintained_source_refusal_and_byte_recovery(
 
 
 @pytest.mark.parametrize("case", ("kind", "path", "url", "sha256", "provenance"))
-def test_complete_maintained_artifact_descriptor_refusal_and_recovery(
+def test_complete_maintained_artefact_descriptor_refusal_and_recovery(
     package_root: Path, case: str
 ) -> None:
     """Refuse changed producer descriptors while preserving original source and audit boundaries.
@@ -83,7 +83,7 @@ def test_complete_maintained_artifact_descriptor_refusal_and_recovery(
     Parameters
     ----------
     package_root : Path
-        Genuine full dependency input copies, without synthesized producer or audit values.
+        Genuine full dependency input copies, without synthesised producer or audit values.
     case : str
         Exact original artefact field changed independently of the product checks.
     """
@@ -94,18 +94,18 @@ def test_complete_maintained_artifact_descriptor_refusal_and_recovery(
     original = path.read_bytes()
     records = json.loads(original)
     row = next(row for row in records["packages"] if row["name"] == "rfc8785")
-    artifact = row["source_artifact"]
+    artefact = row["source_artifact"]
     if case == "kind":
-        artifact["kind"] = "bdist_wheel"
+        artefact["kind"] = "bdist_wheel"
     elif case == "path":
-        artifact["path"] = "other-wheel.whl"
+        artefact["path"] = "other-wheel.whl"
     elif case == "url":
-        artifact["url"] = "https://files.pythonhosted.org/packages/local-build.whl"
+        artefact["url"] = "https://files.pythonhosted.org/packages/local-build.whl"
     elif case == "sha256":
-        artifact["sha256"] = "0" * 64
+        artefact["sha256"] = "0" * 64
     else:
         assert case == "provenance"
-        artifact["provenance"]["sha256"] = "0" * 64
+        artefact["provenance"]["sha256"] = "0" * 64
     path.write_text(json.dumps(records, sort_keys=True, indent=2) + "\n")
     changed = snapshots(package_root)
     actual = payload(run_guard("dependency_alignment", package_root), 2)
@@ -146,11 +146,11 @@ def test_lock_without_the_maintained_wheel_hash_is_refused() -> None:
     lock = (SOURCE / "requirements-dev.txt").read_text()
     provenance = json.loads((SOURCE / "dependency-provenance.json").read_text())
     (record,) = (row for row in provenance["packages"] if row["name"] == "rfc8785")
-    artifact = record["source_artifact"]
-    digest = artifact["sha256"]
+    artefact = record["source_artifact"]
+    digest = artefact["sha256"]
     assert "--hash=sha256:" + digest in lock
     report = Report("dependency_alignment")
-    check_maintained_dependency(SOURCE, artifact, lock.replace(digest, "0" * 64), report)
+    check_maintained_dependency(SOURCE, artefact, lock.replace(digest, "0" * 64), report)
     assert [(reason["code"], reason["location"]) for reason in report.reasons] == [
         ("dependency_alignment.missing-hash", "requirements-dev.txt")
     ]

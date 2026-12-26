@@ -69,7 +69,7 @@ def verify(
     content_json : bytes
         Entire original strict JSON source; no claim projection or byte identity is invented.
     schema_id : str
-        Explicit independently selected content schema, not an artifact code selector.
+        Explicit independently selected content schema, not an artefact code selector.
     envelopes : tuple of bytes
         All actual explicitly supplied detached receipts in original order.
     registry : SchemaRegistry

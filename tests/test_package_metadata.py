@@ -41,7 +41,7 @@ _REFUSAL = {
 
 @pytest.fixture
 def package_root(tmp_path: Path) -> Path:
-    """Copy every real input read by dependency alignment without synthesizing producers.
+    """Copy every real input read by dependency alignment without synthesising producers.
 
     Parameters
     ----------
@@ -93,7 +93,7 @@ def test_complete_package_declaration_refusal_and_whole_recovery(
     -----
     The baseline consumes genuine current native registry admission. Each altered
     declaration must independently refuse and recover byte exactly; no audit
-    response or accepting receipt is synthesized.
+    response or accepting receipt is synthesised.
     """
     assert case
     before = snapshots(package_root)

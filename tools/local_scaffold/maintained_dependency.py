@@ -17,8 +17,8 @@ from .reports import Report
 _WHEEL = "vendor/rfc8785/rfc8785-0.1.4+emt.1-py3-none-any.whl"
 _WHEEL_SHA256 = "e04761706fcbbb5f0afd5fa74a7e6ea7484ce97f073adb5372ab8ee93230c48e"
 _PROVENANCE = "vendor/rfc8785/source-provenance.json"
-_PROVENANCE_SHA256 = "8721f9d1f55c2e42a1767743b2ae5066226a8b8ce594a8ae954e1a7f5525f85f"
-MAINTAINED_ARTIFACT = {
+_PROVENANCE_SHA256 = "c6e3e2c920d096cc9f74d99059f2c75333fce74d625d6a600b388a1730d40dcb"
+MAINTAINED_ARTEFACT = {
     "kind": "maintained_wheel",
     "filename": "rfc8785-0.1.4+emt.1-py3-none-any.whl",
     "path": _WHEEL,
@@ -38,7 +38,7 @@ MAINTAINED_SOURCE_INPUTS = (
     (
         "tools/vendor_rfc8785.py",
         6782,
-        "7e30769930ebdbd2b5334dafcf89d842bbffa72e7187ac220d8e28759f514ee9",
+        "3e1d77bfbeb5c9f371d160d178b579e50749a850732e3a42955b5e06fd9d329c",
     ),
     (
         "LICENSES/Apache-2.0.txt",
@@ -48,14 +48,14 @@ MAINTAINED_SOURCE_INPUTS = (
 )
 
 
-def check_maintained_dependency(root: Path, artifact: Json, lock: str, report: Report) -> None:
+def check_maintained_dependency(root: Path, artefact: Json, lock: str, report: Report) -> None:
     """Bind one exact local dependency artefact to its complete already reviewed derivation.
 
     Parameters
     ----------
     root : Path
         Bounded caller source root containing the original maintained wheel and inputs.
-    artifact : Json
+    artefact : Json
         Entire declared source artefact; received paths never select files or executables.
     lock : str
         Complete development lock retaining the exact local wheel SHA-256.
@@ -72,7 +72,7 @@ def check_maintained_dependency(root: Path, artifact: Json, lock: str, report: R
     This reads fixed files only. It performs no build, install, download, algorithm
     comparison, signature operation or fresh audit, and grants no qualification.
     """
-    if artifact != MAINTAINED_ARTIFACT:
+    if artefact != MAINTAINED_ARTEFACT:
         report.add("dependency_alignment.wrong-producer", "dependency-provenance.json")
         return
     for name, length, digest in MAINTAINED_SOURCE_INPUTS:

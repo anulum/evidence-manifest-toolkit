@@ -25,7 +25,7 @@ from ._reproduction_receipt_sources import (
     acquire_validation_receipt_sources,
 )
 from ._schema_resources import StaticSchema
-from ._signature_provider import initialize_verifier
+from ._signature_provider import initialise_verifier
 from ._statements import key_id
 from ._subject_formats import SubjectFormat
 from ._successor_envelopes import parse_successor_envelope
@@ -240,7 +240,7 @@ def check_reproduction_native(
                 cast(bytes, runner_key)
             ):
                 refuse(body, "runner_actual_key_ref")
-        verifier = initialize_verifier()
+        verifier = initialise_verifier()
         from ._successor_signatures import verify_successor_signature
 
         if not verify_successor_signature(

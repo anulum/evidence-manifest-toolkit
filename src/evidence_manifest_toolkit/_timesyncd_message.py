@@ -29,7 +29,7 @@ class TimesyncdMessage:
     raw_bytes : bytes
         Whole original fixed busctl reply, including its actual terminal newline.
     leap, version, mode, stratum : int
-        Actual unsigned32 D-Bus values; parsing alone asserts no synchronized protocol state.
+        Actual unsigned32 D-Bus values; parsing alone asserts no synchronised protocol state.
     precision : int
         Complete signed32 reported value; the packet's supported int8 range is separate.
     root_delay_us, root_dispersion_us : int
@@ -128,7 +128,7 @@ def parse_timesyncd_message(
     -------
     TimesyncdMessage
         Complete original bytes/reference and all fifteen reported fields. This supplies
-        no installed-version correspondence, approved server, synchronization, physical
+        no installed-version correspondence, approved server, synchronisation, physical
         uncertainty, provenance class, current request or accepted Clock verdict.
 
     Raises

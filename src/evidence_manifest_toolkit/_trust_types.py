@@ -55,7 +55,7 @@ class SignerConfig:
     Attributes
     ----------
     adapter_ref : str
-        Explicit local enrolled adapter reference, never an artifact program path.
+        Explicit local enrolled adapter reference, never an artefact program path.
     signer_key_id : str
         Exact original key identifier matched to pinned eligible authority.
     public_key : bytes

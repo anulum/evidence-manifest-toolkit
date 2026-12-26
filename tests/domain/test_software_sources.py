@@ -352,7 +352,7 @@ def test_public_software_source_history_precedes_clock_without_protected_state(
             code, subject, detail = (
                 "invalid_schema",
                 current.digest,
-                "Software authorization source refused.",
+                "Software authorisation source refused.",
             )
             pointer = (
                 "/authorized_keys/"
@@ -384,7 +384,7 @@ def test_public_software_source_history_precedes_clock_without_protected_state(
             "installation",
             "history_time",
         }:
-            detail = "Software authorization source refused."
+            detail = "Software authorisation source refused."
             pointer = {
                 "floor": "/trust/accepted_authorization_sequence_floor",
                 "scope": "/authority_rule_ref",
@@ -403,7 +403,7 @@ def test_public_software_source_history_precedes_clock_without_protected_state(
                 "limit_exceeded",
                 depth_subject.digest,
                 "/previous_authorization_ref",
-                "Software authorization source refused.",
+                "Software authorisation source refused.",
             )
         assert asdict(caught.value.reason) == dict(
             code=code, subject_digest=subject, claim_id=None, pointer=pointer, detail=detail

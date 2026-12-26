@@ -4,7 +4,7 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# EVIDENCE-MANIFEST-TOOLKIT — whole independently selected software authorization sources
+# EVIDENCE-MANIFEST-TOOLKIT — whole independently selected software authorisation sources
 
 """Acquire software tables and exact history without inventing a protected trust state."""
 
@@ -58,7 +58,7 @@ class SoftwareKeySource:
 
 @dataclass(frozen=True, slots=True)
 class SoftwareTableSource:
-    """Retain one complete selected source without granting its declared authorizations.
+    """Retain one complete selected source without granting its declared authorisations.
 
     Attributes
     ----------
@@ -130,7 +130,7 @@ def _refuse(subject: Digest, pointer: str, *, code: str = "invalid_schema") -> I
         Complete fixed safe diagnostic, retaining the original affected identity.
     """
     return InputRefused(
-        Reason(code, subject, None, pointer, "Software authorization source refused.")
+        Reason(code, subject, None, pointer, "Software authorisation source refused.")
     )
 
 
@@ -163,7 +163,7 @@ def _table(
     Returns
     -------
     SoftwareTableSource
-        Whole syntax/encoding/window-checked source, not an authenticated authorization.
+        Whole syntax/encoding/window-checked source, not an authenticated authorisation.
 
     Raises
     ------

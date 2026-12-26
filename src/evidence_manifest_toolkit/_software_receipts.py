@@ -15,7 +15,7 @@ from ._codecs import reference_value
 from ._immutable import FrozenJson
 from ._json import AcquiredDocument, JsonValue
 from ._policy_source import PolicyDeclaration
-from ._signature_provider import initialize_verifier
+from ._signature_provider import initialise_verifier
 from ._software_sources import SoftwareKeySource, SoftwareSources
 from ._successor_envelopes import SuccessorEnvelope
 from ._values import BlobRef, Reason, Utc
@@ -34,14 +34,14 @@ class SoftwareReceiptCheck:
         policy principal/role/segment. Rows are not combined to invent a broader scope.
     signature_valid : bool
         Actual maintained-provider verification of the complete original message.
-        This is not custody, identity, source qualification or native authorization.
+        This is not custody, identity, source qualification or native authorisation.
     reasons : tuple of Reason
         Actual target/source/scope/declared-window/revocation or mathematical failures.
         Even an empty tuple does not accept Clock, the whole scope rule or authority.
     verified_keys : tuple of SoftwareKeySource
         Whole matching rows whose declared signing/evaluation windows and actual
         full-message equation passed. Their windows remain separate; no union
-        supplies authorization through the complete actual entry interval.
+        supplies authorisation through the complete actual entry interval.
     """
 
     envelope: SuccessorEnvelope
@@ -67,7 +67,7 @@ def check_software_receipt(
     envelope : SuccessorEnvelope
         Independently parsed complete ordinary V2 receipt.
     sources : SoftwareSources
-        Full actual current and selected histories, not artifact-selected authority.
+        Full actual current and selected histories, not artefact-selected authority.
     content_reference : BlobRef
         Actual complete canonical native manifest identity and schema.
     actual_claim_ids : tuple of str
@@ -82,13 +82,13 @@ def check_software_receipt(
     SoftwareReceiptCheck
         Whole original receipt, matching full rows and actual mathematical outcome.
         Complete rule, identity/possession/custody, current source authentication, accepted
-        Clock and propagated authorization windows remain independent native predicates.
+        Clock and propagated authorisation windows remain independent native predicates.
 
     Raises
     ------
     ConfigurationError
         A required actual signature has no conforming maintained local provider.
-        No provider is initialized for an incompatible target or unavailable key.
+        No provider is initialised for an incompatible target or unavailable key.
 
     Notes
     -----
@@ -175,7 +175,7 @@ def check_software_receipt(
 
     # Import only for an actual compatible signed route; unsigned/source-only routes
     # never import the native provider or manufacture an unused verifier.
-    verifier = initialize_verifier()
+    verifier = initialise_verifier()
     from ._successor_signatures import verify_successor_signature
 
     public_keys = dict.fromkeys(key.public_key for key in windowed)

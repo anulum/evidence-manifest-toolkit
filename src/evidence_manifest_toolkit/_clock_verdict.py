@@ -18,16 +18,16 @@ all six are ``pass``.
 
 Three checks are relational (whole sources, controller identity, acyclic whole target). Two are
 read from the Clock calculation, which has already refused every inconsistent NTP exchange,
-sample claim, use bound and window: synchronization and mapping holds once that calculation
+sample claim, use bound and window: synchronisation and mapping holds once that calculation
 exists, and the uncertainty budget holds when the drift rate is at least RFC 5905's frequency
 tolerance, every sample's declared holdover covers its age since its NTP exchange, and the whole
 interval lies within the profile's maximum around the evaluation origin. Without a calculation
 both stay ``unavailable``. The server's identity is not captured by the selected raw source, so
-synchronization is consistency of the recorded exchange, not proof of whom it was with.
+synchronisation is consistency of the recorded exchange, not proof of whom it was with.
 
 The class's authority and time follows the owner's decision for an unsigned caller: its time may
 be qualified without any authority, by the consistency of its own records alone. For an
-``unsigned_declared`` acceptance that claims no issuer, the check holds when synchronization and
+``unsigned_declared`` acceptance that claims no issuer, the check holds when synchronisation and
 the uncertainty budget both hold as recomputed. Every other class has no rule here yet and stays
 ``unavailable``.
 """
@@ -289,7 +289,7 @@ def clock_verdict(
         resolved[cast(str, item["check_id"])] = _resolved(
             index, references, acceptance_digest, observations
         )
-    synchronized = None if evidence is None else resolved["synchronization_and_mapping"]
+    synchronised = None if evidence is None else resolved["synchronization_and_mapping"]
     budgeted = (
         None
         if evidence is None
@@ -302,14 +302,14 @@ def clock_verdict(
         == witness["controller_identity_ref"]
         == subject["verification_controller_identity_ref"]
         and acceptance["observer_identity_ref"] == witness["observer_identity_ref"],
-        "synchronization_and_mapping": synchronized,
+        "synchronization_and_mapping": synchronised,
         "proven_uncertainty_budget": budgeted,
         "selected_class_authority_and_time": None
         if evidence is None or acceptance["custody_class"] != UNSIGNED_CLASS
         else resolved["selected_class_authority_and_time"]
         and acceptance["issuer_identity_ref"] is None
         and acceptance["issuer_authorization_ref"] is None
-        and bool(synchronized)
+        and bool(synchronised)
         and bool(budgeted),
         "acyclic_whole_target": resolved["acyclic_whole_target"]
         and not closure_reasons

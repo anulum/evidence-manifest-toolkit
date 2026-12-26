@@ -68,7 +68,7 @@ def _use_terms(values: Mapping[str, ClockBoundDatum], reference: BlobRef) -> Use
     Parameters
     ----------
     values : Mapping
-        Complete explicit acquisition, mapping, quantization and adjustment population.
+        Complete explicit acquisition, mapping, quantisation and adjustment population.
     reference : BlobRef
         Whole derivation, also retaining each term's individual full source.
 

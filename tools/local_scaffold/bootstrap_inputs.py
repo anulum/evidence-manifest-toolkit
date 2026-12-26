@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
-from .bootstrap_bindings import MAX_ARTIFACT_BYTES, PYTHON_VERSION, SOURCE_PINS
+from .bootstrap_bindings import MAX_ARTEFACT_BYTES, PYTHON_VERSION, SOURCE_PINS
 from .inputs import Json, decode, parse_json, read_bytes, relative_path
 from .limits import MAX_INPUT, MAX_TREE
 from .maintained_dependency import MAINTAINED_SOURCE_INPUTS
@@ -72,7 +72,7 @@ class _Reader:
         digest: str,
         size: int | None = None,
         *,
-        limit: int = MAX_ARTIFACT_BYTES,
+        limit: int = MAX_ARTEFACT_BYTES,
     ) -> bytes:
         """Require an independently selected whole-file digest and optional length.
 
@@ -105,7 +105,7 @@ class _Reader:
         return data
 
 
-def _target(root: Path, raw: str, artifacts: Path, reader: _Reader) -> None:
+def _target(root: Path, raw: str, artefacts: Path, reader: _Reader) -> None:
     """Check the selected destination without creating or executing it.
 
     Parameters
@@ -114,7 +114,7 @@ def _target(root: Path, raw: str, artifacts: Path, reader: _Reader) -> None:
         Inspected repository root.
     raw : str
         Explicit operator-selected environment destination.
-    artifacts : Path
+    artefacts : Path
         Read-only input trees that must not contain the destination.
     reader : _Reader
         Shared byte budget for an existing environment configuration.
@@ -130,7 +130,7 @@ def _target(root: Path, raw: str, artifacts: Path, reader: _Reader) -> None:
         relative_path(Path(target.anchor), target.relative_to(target.anchor).as_posix())
     except Fault as fault:
         raise Fault(fault.code, "environment", fault.exit_code) from None
-    if any(target.is_relative_to(tree) or tree.is_relative_to(target) for tree in (artifacts,)):
+    if any(target.is_relative_to(tree) or tree.is_relative_to(target) for tree in (artefacts,)):
         raise Fault("policy_refusal", "environment")
     if not target.exists():
         return
@@ -157,7 +157,7 @@ def _target(root: Path, raw: str, artifacts: Path, reader: _Reader) -> None:
 
 def verify(
     root: Path,
-    artifacts: Path,
+    artefacts: Path,
     environment: str,
     *,
     max_input_bytes: int = MAX_TREE,
@@ -168,7 +168,7 @@ def verify(
     ----------
     root : Path
         Independently selected repository supplying the exact frozen lock inputs.
-    artifacts : Path
+    artefacts : Path
         Explicit flat directory of all original selected package artefacts,
         and the maintained RFC artefact.
     environment : str
@@ -198,19 +198,19 @@ def verify(
     if type(max_input_bytes) is not int or not 0 < max_input_bytes <= MAX_TREE:
         raise Fault("configuration_invalid", "max-input-bytes", 4)
     reader = _Reader(max_input_bytes)
-    _target(root, environment, artifacts, reader)
+    _target(root, environment, artefacts, reader)
     source_bytes: dict[str, bytes] = {}
     for name, digest in SOURCE_PINS.items():
         source_bytes[name] = reader.pinned(root, name, digest, limit=MAX_INPUT)
     baseline = cast(dict[str, Json], parse_json(source_bytes["dependency-provenance.json"]))
     packages = cast(list[dict[str, Json]], baseline["packages"])
     for package in packages:
-        artifact = cast(dict[str, Json], package["source_artifact"])
+        artefact = cast(dict[str, Json], package["source_artifact"])
         reader.pinned(
-            artifacts,
-            cast(str, artifact["filename"]),
-            cast(str, artifact["sha256"]),
-            cast(int, artifact["bytes"]),
+            artefacts,
+            cast(str, artefact["filename"]),
+            cast(str, artefact["sha256"]),
+            cast(int, artefact["bytes"]),
         )
 
     for name, size, digest in MAINTAINED_SOURCE_INPUTS:

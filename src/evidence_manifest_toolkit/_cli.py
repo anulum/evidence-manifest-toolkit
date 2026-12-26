@@ -21,7 +21,7 @@ from ._errors import ConfigurationError, EmtError, InputRefused
 from ._file_io import read_file, read_limits
 from ._inspection import inspect
 from ._publication import publish_report
-from ._serialization import error_bytes, report_bytes
+from ._serialisation import error_bytes, report_bytes
 from ._values import Reason
 
 
@@ -47,7 +47,7 @@ class _Arguments(argparse.Namespace):
     """
 
     def __init__(self) -> None:
-        """Initialize only inapplicable optional paths and the documented empty receipt lists."""
+        """Initialise only inapplicable optional paths and the documented empty receipt lists."""
         self.command: str | None = None
         self.limits: Path | None = None
         self.report: Path | None = None

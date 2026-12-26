@@ -4,9 +4,9 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# EVIDENCE-MANIFEST-TOOLKIT — exact native registry entry serialization
+# EVIDENCE-MANIFEST-TOOLKIT — exact native registry entry serialisation
 
-"""Serialize the fourteen entry fields without inventing a registry revision or root."""
+"""Serialise the fourteen entry fields without inventing a registry revision or root."""
 
 from ._codecs import encode_bytes, reference_value
 from ._json import JsonValue
@@ -14,7 +14,7 @@ from ._registry_types import ReferencePath, RegistryEntry
 
 
 def path_value(path: ReferencePath) -> dict[str, JsonValue]:
-    """Serialize all original selector fields without interpreting literal names.
+    """Serialise all original selector fields without interpreting literal names.
 
     Parameters
     ----------
@@ -37,7 +37,7 @@ def path_value(path: ReferencePath) -> dict[str, JsonValue]:
 
 
 def entry_value(entry: RegistryEntry) -> dict[str, JsonValue]:
-    """Serialize one complete native entry without substituting payload/resource IDs.
+    """Serialise one complete native entry without substituting payload/resource IDs.
 
     Parameters
     ----------

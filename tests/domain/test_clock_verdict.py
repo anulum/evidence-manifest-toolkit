@@ -171,7 +171,7 @@ def test_the_verdict_keeps_six_slots_in_order_and_relational_passes_reproduce() 
     assert verdict.accepted is False
 
 
-def test_with_a_calculation_synchronization_and_the_budget_pass_at_their_boundaries() -> None:
+def test_with_a_calculation_synchronisation_and_the_budget_pass_at_their_boundaries() -> None:
     """Rate at the floor, holdover at its exact ceiling, interval at plus/minus the maximum."""
     verdict = _verdict(
         _acceptance({check: "pass" for check in CHECK_IDS}), evidence=_clock_evidence()

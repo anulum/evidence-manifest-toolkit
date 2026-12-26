@@ -32,7 +32,7 @@ _SIGNED_INTEGER_TOKEN = re.compile(r"0|-?[1-9][0-9]*")
 
 
 def clock_integer(value: str, *, signed: bool, subject: Digest, pointer: str) -> int:
-    """Decode an entire canonical Clock integer without trimming or token normalization.
+    """Decode an entire canonical Clock integer without trimming or token normalisation.
 
     Parameters
     ----------
@@ -172,7 +172,7 @@ def coordinate_nanoseconds(value: str, *, origin: str, subject: Digest, pointer:
 
 
 def coordinate_utc(value: int, *, origin: str, subject: Digest, pointer: str) -> str:
-    """Render an exact calculated interval endpoint without normalizing source lexemes.
+    """Render an exact calculated interval endpoint without normalising source lexemes.
 
     Parameters
     ----------
@@ -297,7 +297,7 @@ class ClockSample:
 
     @property
     def error_ns(self) -> int:
-        """Return source-plus-bracket, mapping and quantization error without subtraction.
+        """Return source-plus-bracket, mapping and quantisation error without subtraction.
 
         Returns
         -------

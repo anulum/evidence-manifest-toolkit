@@ -75,20 +75,20 @@ class NativeVerifier:
     """
 
     def __init__(self) -> None:
-        """Initialize maintained public point operations and check the fixed primitive vector.
+        """Initialise maintained public point operations and check the fixed primitive vector.
 
         Raises
         ------
         ValueError
-            The installed version or fixed public primitive initialization check fails.
-            Passing initialization alone is not complete provider/caller qualification.
+            The installed version or fixed public primitive initialisation check fails.
+            Passing initialisation alone is not complete provider/caller qualification.
         """
         self.provider_version = Crypto.__version__
         if self.provider_version != _PROVIDER_VERSION:
             raise ValueError("Unsupported local point provider version.")
         self._base = import_public_key(_BASE).pointQ
         if not self.verify(_TEST_KEY, b"", _TEST_SIGNATURE):
-            raise ValueError("Local point provider initialization failed.")
+            raise ValueError("Local point provider initialisation failed.")
 
     def public_key_valid(self, public_key: bytes) -> bool:
         """Check canonical raw32 encoding and all small-order guards without a prime-only rule.
@@ -112,7 +112,7 @@ class NativeVerifier:
         Parameters
         ----------
         public_key : bytes
-            Exact raw32 public bytes; no normalization or prime-subgroup restriction.
+            Exact raw32 public bytes; no normalisation or prime-subgroup restriction.
         message : bytes
             Entire original message, including the applicable statement domain prefix/LF.
         signature : bytes

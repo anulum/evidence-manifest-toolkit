@@ -31,7 +31,7 @@ def match_certificate_parent_issuer(child: FixedSource, *, parent: FixedSource) 
     -------
     None
         The declared issuer names the parent subject. This admits no signature,
-        identity, custody, possession, Clock or current authorization.
+        identity, custody, possession, Clock or current authorisation.
 
     Raises
     ------

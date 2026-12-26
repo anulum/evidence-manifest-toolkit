@@ -53,7 +53,7 @@ stored after the acceptance body, and the witness names that body; none of them 
 evidence without a cycle or a forward reference.
 """
 
-_SYNCHRONIZATION_ROLES = frozenset(
+_SYNCHRONISATION_ROLES = frozenset(
     {
         "annual_ntp_reply",
         "annual_before_raw_sample",
@@ -79,10 +79,10 @@ CHECK_EVIDENCE_ROLES: Mapping[str, frozenset[str]] = MappingProxyType(
         "controller_source_match": frozenset(
             {"identity_declaration", "entry_method", "process_start", "boot_domain", "environment"}
         ),
-        "synchronization_and_mapping": _SYNCHRONIZATION_ROLES,
+        "synchronization_and_mapping": _SYNCHRONISATION_ROLES,
         "proven_uncertainty_budget": _BUDGET_ROLES,
         "selected_class_authority_and_time": frozenset({"identity_declaration", "profile"})
-        | _SYNCHRONIZATION_ROLES
+        | _SYNCHRONISATION_ROLES
         | _BUDGET_ROLES,
         "acyclic_whole_target": frozenset(EVIDENCE_ROLES),
     }

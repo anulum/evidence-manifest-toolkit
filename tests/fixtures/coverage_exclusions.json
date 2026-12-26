@@ -81,7 +81,7 @@
       "function": "acquire_policy_selection",
       "pragma": "pragma: no branch",
       "statement": "declaration is not None",
-      "function_sha256": "b26961f8555c2ee07091de24dd2e9dd253d4c7d0d0ffdac45296c969ad9672d6",
+      "function_sha256": "33c0bc1af8af59d42a973289aae56c79c3c9bdd414d1c75bcd5c0f942c1c8625",
       "justification": "A missing or invalid policy was returned or refused before, so a policy that reaches the comparison has a parsed declaration. The condition narrows the type.",
       "invariant_test": "tests/domain/test_guard_invariants.py::test_only_a_missing_policy_has_no_declaration"
     },

@@ -39,7 +39,7 @@ class MethodRuleSources:
         Entire original identity/validation references, bytes and bounded parsed bodies.
     foreign : FixedSource or None
         Entire independently selected foreign rule, absent only when not selected.
-        No foreign helper, root refresh, network operation or authority is initialized.
+        No foreign helper, root refresh, network operation or authority is initialised.
     closure : ClosureResult
         Complete independently selected rule graph under the SAME invocation budget.
         Structural/class/reference consistency does not qualify any source predicate.
@@ -85,7 +85,7 @@ def acquire_method_rule_sources(
     ----------
     policy : Mapping
         Whole structurally valid independently selected authority policy, already paired
-        with the explicit caller class. No received artifact selects a verifier.
+        with the explicit caller class. No received artefact selects a verifier.
     policy_subject : str
         Actual enclosing policy identity for original located join refusals.
     formats : Mapping

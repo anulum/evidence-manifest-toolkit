@@ -28,9 +28,9 @@ def partial_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     The wheels come from the verified environment inputs, which hold every artefact
     the dependency provenance selects; each digest is checked against that record.
     """
-    artifacts = Path(
+    artefacts = Path(
         os.environ.get(
-            "EMT_TEST_ENVIRONMENT_ARTIFACTS", str(SOURCE / ".tool-cache/environment-inputs")
+            "EMT_TEST_ENVIRONMENT_ARTEFACTS", str(SOURCE / ".tool-cache/environment-inputs")
         )
     )
     directory = tmp_path_factory.mktemp("partial-actual-tool-producers")
@@ -43,10 +43,10 @@ def partial_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     assert len(records) == 3
     wheels = []
     for record in records:
-        artifact = record["source_artifact"]
-        wheel = artifacts / artifact["filename"]
+        artefact = record["source_artifact"]
+        wheel = artefacts / artefact["filename"]
         assert wheel.is_file() and not wheel.is_symlink()
-        assert hashlib.sha256(wheel.read_bytes()).hexdigest() == artifact["sha256"]
+        assert hashlib.sha256(wheel.read_bytes()).hexdigest() == artefact["sha256"]
         wheels.append(str(wheel))
     subprocess.run(
         [sys.executable, "-I", "-m", "venv", "--without-pip", "--copies", str(directory)],

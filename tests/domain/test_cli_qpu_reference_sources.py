@@ -130,7 +130,7 @@ def _assert_complete_publication(
     assert (destination / "refs.json").read_bytes() == _canonical({"content_ref": reference})
 
 
-def _materialize_store(population: dict[str, Path], directory: Path) -> None:
+def _materialise_store(population: dict[str, Path], directory: Path) -> None:
     """Preserve full physical source bytes while collapsing only actual equal digest aliases."""
     directory.mkdir()
     selected: dict[str, bytes] = {}
@@ -216,8 +216,8 @@ def test_whole_qpu_optional_sources_real_seal_process_and_required_output_refusa
     )
     objects = tmp_path / "fault-source-store"
     recovery_objects = tmp_path / "complete-recovery-store"
-    _materialize_store(supplied, objects)
-    _materialize_store(population, recovery_objects)
+    _materialise_store(supplied, objects)
+    _materialise_store(population, recovery_objects)
     inputs = {"optional": optional, "required": required, "recovery": recovery}
     for name, raw in inputs.items():
         (tmp_path / (name + ".json")).write_bytes(raw)

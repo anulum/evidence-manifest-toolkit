@@ -42,7 +42,7 @@ def acquire_protected_certificate_sources(
         Complete already acquired root/grant/current/archive source histories. They are
         source declarations, not an admitted bootstrap or authenticated protected state.
     formats : Mapping
-        Original fixed native structural lookup, without artifact-selected code dispatch.
+        Original fixed native structural lookup, without artefact-selected code dispatch.
     resolver : Resolver
         Sole original bounded source for actual complete certificate and parent arguments.
     budget : ReferenceBudget

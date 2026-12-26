@@ -4,7 +4,7 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# EVIDENCE-MANIFEST-TOOLKIT — complete software authorization use intervals
+# EVIDENCE-MANIFEST-TOOLKIT — complete software authorisation use intervals
 
 """Require one whole actual signature-verified source row through native entry."""
 
@@ -90,6 +90,6 @@ def check_software_intervals(
                     receipt.envelope.reference.digest,
                     None,
                     "/statement/authorization_ref",
-                    "Software authorization does not cover the complete verification interval.",
+                    "Software authorisation does not cover the complete verification interval.",
                 )
             )

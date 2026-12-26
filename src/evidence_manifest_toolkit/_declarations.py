@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — fixed native declaration positions
 
-"""Retain the eight known common declaration shapes without artifact discovery."""
+"""Retain the eight known common declaration shapes without artefact discovery."""
 
 from collections.abc import Mapping
 from types import MappingProxyType

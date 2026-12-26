@@ -140,7 +140,7 @@ def check_method_header(
     value : dict
         Full already closed raw method record.
     method, units : str
-        Literal installed dispatch and dimensional interpretation, never artifact code.
+        Literal installed dispatch and dimensional interpretation, never artefact code.
     subject : str
         Actual raw record identity for malformed local fields.
     policy_subject : str

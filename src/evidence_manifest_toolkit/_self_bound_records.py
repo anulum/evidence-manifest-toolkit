@@ -317,7 +317,7 @@ def sample_declaration(sample: CapturedSample, declaration: SelfBoundDeclaration
 
 
 def sample_radius(declaration: SelfBoundDeclaration) -> int:
-    """Return a sample's whole declared error radius: accuracy, mapping and quantization.
+    """Return a sample's whole declared error radius: accuracy, mapping and quantisation.
 
     Parameters
     ----------
@@ -373,7 +373,7 @@ def sample_terms(
     -------
     dict
         The terms ``source_encoding``, ``elapsed_holdover``, ``post_exchange_adjustment``,
-        ``acquisition``, ``mapping`` and ``quantization``.
+        ``acquisition``, ``mapping`` and ``quantisation``.
     """
     bounds = declaration.sample_bounds
     source = wire(declaration.rule_references["term_source_ref"])
@@ -672,7 +672,7 @@ def use_error_bound(
     Returns
     -------
     int
-        ceil(rate * elapsed ticks) plus the use sample's acquisition, mapping, quantization and
+        ceil(rate * elapsed ticks) plus the use sample's acquisition, mapping, quantisation and
         adjustment, in nanoseconds.
     """
     bounds = declaration.sample_bounds

@@ -37,15 +37,15 @@ def verify_successor_signature(
     envelope : SuccessorEnvelope
         Whole independently parsed V2 target and its original raw64 signature.
     public_key : bytes
-        Actual independently selected raw32 bytes, not an artifact-selected trust root.
+        Actual independently selected raw32 bytes, not an artefact-selected trust root.
     verifier : NativeVerifier
-        Explicit initialized maintained point implementation for the exact selected equation.
+        Explicit initialised maintained point implementation for the exact selected equation.
 
     Returns
     -------
     bool
         Canonical key/identity/signature relationship for the ENTIRE disjoint message.
-        This does not qualify provider/custody, authorization, Clock, current use or domain.
+        This does not qualify provider/custody, authorisation, Clock, current use or domain.
     """
     return (
         verifier.public_key_valid(public_key)
@@ -62,19 +62,19 @@ def sign_successor_statement(
     verifier: NativeVerifier,
     budget: ReferenceBudget,
 ) -> bytes:
-    """Invoke the authorized adapter once and verify its exact whole-message response.
+    """Invoke the authorised adapter once and verify its exact whole-message response.
 
     Parameters
     ----------
     statement : SuccessorStatement
         Entire validated V2 statement AFTER independent class/source/target/scope/time/
-        authority checks. This mathematical boundary grants no missing authorization.
+        authority checks. This mathematical boundary grants no missing authorisation.
     signer : Signer
-        Explicit actual caller-owned adapter; no artifact code or provider is loaded.
+        Explicit actual caller-owned adapter; no artefact code or provider is loaded.
     expected_public_key : bytes
         Actual eligible software or protected key from that independently checked state.
     verifier : NativeVerifier
-        Initialized exact uncofactored reduced-challenge PureEd25519 implementation.
+        Initialised exact uncofactored reduced-challenge PureEd25519 implementation.
     budget : ReferenceBudget
         SAME invocation source budget and complete receipt size/depth bounds, without
         a fresh allowance for the returned signature or fixed statement definition.
@@ -111,7 +111,7 @@ def sign_successor_statement(
                 subject,
                 None,
                 "/signer_key_id",
-                "Native signer identity does not match the selected authorization.",
+                "Native signer identity does not match the selected authorisation.",
             )
         )
     failure = Reason(

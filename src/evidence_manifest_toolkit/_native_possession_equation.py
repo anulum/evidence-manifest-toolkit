@@ -32,7 +32,7 @@ from ._native_possession_sources import (
     possession_value,
 )
 from ._native_record_formats import NativePossessionRecord, NativeRunRecord
-from ._signature_provider import initialize_verifier
+from ._signature_provider import initialise_verifier
 from ._subject_formats import SubjectFormat
 from ._values import BlobRef, Reason, Utc
 
@@ -87,7 +87,7 @@ def check_native_possession_equation(
     identity_rule, method : FixedSource
         Independently selected whole identity and possession method declarations.
     role : {"producer", "runner"}
-        Owning callsite role, never an artifact-selected request decoder.
+        Owning callsite role, never an artefact-selected request decoder.
     expected_request : BlobRef or None
         Full independently committed runner request, or absent for an earlier producer
         request whose complete external selection still needs native qualification.
@@ -280,7 +280,7 @@ def check_native_possession_equation(
     if closure.reasons:
         raise InputRefused(closure.reasons[0])
     message = context.message
-    verifier = initialize_verifier()
+    verifier = initialise_verifier()
     if not verifier.verify(public, message, proof):
         raise refuse(result, "proof_bytes_ref", signature=True)
     return NativePossessionEquation(

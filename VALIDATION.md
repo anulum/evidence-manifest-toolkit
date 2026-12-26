@@ -112,7 +112,6 @@ For dependency configuration, invalid TOML syntax returns 4. Parsed `tool` and
 `mypy` values must be tables; other shapes return 2 with the existing
 `dependency_alignment.hook-drift` reason while preserving all input bytes.
 
-
 REUSE consumes an exact temporary copy of every bounded public input at its
 original relative path, including all licence files, sidecars and nested
 `REUSE.toml` files. The existing cache and private-document exclusions apply.

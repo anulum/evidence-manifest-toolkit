@@ -19,7 +19,7 @@ def control_target_schema(parent_schema: str, pointer: str) -> str | None:
     parent_schema : str
         Already independently selected and validated containing native schema.
     pointer : str
-        Actual concrete selected reference position, never an arbitrary artifact label.
+        Actual concrete selected reference position, never an arbitrary artefact label.
 
     Returns
     -------

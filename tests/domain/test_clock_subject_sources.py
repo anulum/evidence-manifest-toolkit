@@ -182,7 +182,7 @@ def _sample(
     }, raw
 
 
-def _synchronization(directory: Path, *, exchange_after_us: int = 0) -> tuple[BlobRef, int]:
+def _synchronisation(directory: Path, *, exchange_after_us: int = 0) -> tuple[BlobRef, int]:
     """Retain the actual whole daemon reply and independently calculate its reported offset.
 
     Parameters
@@ -673,9 +673,9 @@ def assert_whole_clock_source_workflow(
             changes={"authorized_keys": table_value["authorized_keys"]},
         )
     issuer = ref if software_table is not None else None
-    issuer_authorization = dict(software_table.to_mapping()) if software_table is not None else None
+    issuer_authorisation = dict(software_table.to_mapping()) if software_table is not None else None
     acceptance_before, _ = _sample(tmp_path)
-    acceptance_raw, acceptance_offset = _synchronization(tmp_path)
+    acceptance_raw, acceptance_offset = _synchronisation(tmp_path)
     acceptance_after, _ = _sample(tmp_path)
     beginning = datetime.now(UTC) - timedelta(
         seconds=10
@@ -730,7 +730,7 @@ def assert_whole_clock_source_workflow(
         "monotonic_mapping_rule_ref": ref,
         "uncertainty_derivation_rule_ref": dict(uncertainty_method.to_mapping()),
         "issuer_identity_ref": issuer,
-        "issuer_authorization_ref": issuer_authorization,
+        "issuer_authorization_ref": issuer_authorisation,
         "independence_rule_ref": ref,
         "maximum_uncertainty_ns": "5000000000",
         "renewal_rule": "one_utc_civil_year_feb29_clamped_to_feb28",
@@ -751,7 +751,7 @@ def assert_whole_clock_source_workflow(
         "controller_identity_ref": ref,
         "observer_identity_ref": ref,
         "issuer_identity_ref": issuer,
-        "issuer_authorization_ref": issuer_authorization,
+        "issuer_authorization_ref": issuer_authorisation,
         "rule_implementation_ref": ref,
         "checks": [
             {
@@ -913,9 +913,9 @@ def assert_whole_clock_source_workflow(
             window = _object(window["lifetime"])
         lower_field = "issued_at" if "issued_at" in window else "not_before"
         upper_field = "expires_at" if "expires_at" in window else "not_after"
-        center = Utc(before["utc_lexeme"])
-        assert Utc(window[lower_field]).compare(center) <= 0
-        assert window[upper_field] is None or center.compare(Utc(window[upper_field])) < 0
+        centre = Utc(before["utc_lexeme"])
+        assert Utc(window[lower_field]).compare(centre) <= 0
+        assert window[upper_field] is None or centre.compare(Utc(window[upper_field])) < 0
     if condition == "clock_subject_first_coordinate":
         before = {**before, "utc_epoch_ns": str(int(_text(before["utc_epoch_ns"])) + 1)}
     first = _stored(
@@ -1031,7 +1031,7 @@ def assert_whole_clock_source_workflow(
         },
         tmp_path,
     )
-    synchronization_ref, _ = _synchronization(
+    synchronisation_ref, _ = _synchronisation(
         tmp_path,
         exchange_after_us=60_000_000 if condition == "clock_exchange_after_sample" else 0,
     )
@@ -1049,7 +1049,7 @@ def assert_whole_clock_source_workflow(
         first=first,
         uncertainty=uncertainty_method,
         drift=drift_method,
-        ntp=synchronization_ref,
+        ntp=synchronisation_ref,
         before=before,
         after=after,
         use=use,
@@ -1070,7 +1070,7 @@ def assert_whole_clock_source_workflow(
             "ordered_acceptance_receipt_refs": acceptance_receipts,
             "controller_identity_ref": ref,
             "observer_identity_ref": ref,
-            "raw_synchronization_refs": [dict(synchronization_ref.to_mapping())],
+            "raw_synchronization_refs": [dict(synchronisation_ref.to_mapping())],
             "monotonic_domain_ref": dict(boot.to_mapping()),
             "ticks_per_second": {**rate, "numerator": "1"} if condition == "rate" else rate,
             "before": {**before, "clock_sample_raw_ref": dict(raw_use.to_mapping())}
@@ -1347,7 +1347,7 @@ def assert_whole_clock_source_workflow(
                 "subject_digest": ordinary_ref.digest,
                 "claim_id": None,
                 "pointer": "/statement/authorization_ref",
-                "detail": "Software authorization does not cover the complete verification interval.",
+                "detail": "Software authorisation does not cover the complete verification interval.",
             }
         )
     if protected_use_reason is not None:

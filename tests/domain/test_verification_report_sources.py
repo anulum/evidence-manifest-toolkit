@@ -34,7 +34,7 @@ from evidence_manifest_toolkit import (
     VerificationPolicy,
     verify,
 )
-from evidence_manifest_toolkit._serialization import report_bytes
+from evidence_manifest_toolkit._serialisation import report_bytes
 
 type _Wire = None | bool | int | float | str | list[_Wire] | dict[str, _Wire]
 type _OptionalRule = Literal["schema_optional", "refuse"]

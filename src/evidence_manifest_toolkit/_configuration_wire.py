@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — closed offline configuration decoding
 
-"""Decode original caller configurations without loading an artifact-selected executable."""
+"""Decode original caller configurations without loading an artefact-selected executable."""
 
 import re
 from typing import Literal, cast
@@ -227,7 +227,7 @@ def decode_registry(value: JsonValue, *, limits: Limits) -> SchemaRegistry:
     -------
     SchemaRegistry
         Complete immutable typed registry; identity/dependencies/profiles are checked later
-        under one shared budget before artifact interpretation or authentication.
+        under one shared budget before artefact interpretation or authentication.
 
     Raises
     ------

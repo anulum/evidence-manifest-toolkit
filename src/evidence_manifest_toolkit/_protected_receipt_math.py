@@ -14,7 +14,7 @@ from ._budget import ReferenceBudget
 from ._interfaces import Resolver
 from ._protected_certificate_keys import acquire_certificate_public_key
 from ._protected_ordinary_sources import ProtectedOrdinarySource
-from ._signature_provider import initialize_verifier
+from ._signature_provider import initialise_verifier
 from ._values import BlobRef, Reason
 
 
@@ -78,7 +78,7 @@ def check_protected_receipt_math(
     reference, public = acquire_certificate_public_key(
         source.certificate, resolver=resolver, budget=budget
     )
-    verifier = initialize_verifier()
+    verifier = initialise_verifier()
     from ._successor_signatures import verify_successor_signature
 
     valid = verify_successor_signature(source.envelope, public_key=public, verifier=verifier)

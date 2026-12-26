@@ -18,7 +18,7 @@ readme = "README.md"
 requires-python = ">=3.13.18,<3.14"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE", "LICENSES/*.txt"]
-authors = [{name = "Miroslav Šotek", email = "protoscience@anulum.li"}]
+authors = [{ name = "Miroslav Šotek", email = "protoscience@anulum.li" }]
 dependencies = [
     "jsonschema==4.26.0",
     "referencing==0.37.0",
@@ -30,17 +30,39 @@ dependencies = [
 emt = "evidence_manifest_toolkit._cli:main"
 
 [tool.poetry]
-packages = [{include = "evidence_manifest_toolkit", from = "src"}]
-include = [
-    {path = "src/evidence_manifest_toolkit/_native_entry_method.json", format = ["sdist", "wheel"]},
-    {path = "src/evidence_manifest_toolkit/_native_entry_method.json.license", format = ["sdist", "wheel"]},
-    {path = "src/evidence_manifest_toolkit/_qpu_registry_bindings.json", format = ["sdist", "wheel"]},
-    {path = "src/evidence_manifest_toolkit/_qpu_registry_bindings.json.license", format = ["sdist", "wheel"]},
-    {path = "src/evidence_manifest_toolkit/_schemas/*.json", format = ["sdist", "wheel"]},
-    {path = "src/evidence_manifest_toolkit/_schemas/*.json.license", format = ["sdist", "wheel"]},
-    {path = "src/evidence_manifest_toolkit/py.typed", format = ["sdist", "wheel"]},
-    {path = "src/evidence_manifest_toolkit/py.typed.license", format = ["sdist", "wheel"]},
-]
+packages = [{ include = "evidence_manifest_toolkit", from = "src" }]
+
+[[tool.poetry.include]]
+path = "src/evidence_manifest_toolkit/_native_entry_method.json"
+format = ["sdist", "wheel"]
+
+[[tool.poetry.include]]
+path = "src/evidence_manifest_toolkit/_native_entry_method.json.license"
+format = ["sdist", "wheel"]
+
+[[tool.poetry.include]]
+path = "src/evidence_manifest_toolkit/_qpu_registry_bindings.json"
+format = ["sdist", "wheel"]
+
+[[tool.poetry.include]]
+path = "src/evidence_manifest_toolkit/_qpu_registry_bindings.json.license"
+format = ["sdist", "wheel"]
+
+[[tool.poetry.include]]
+path = "src/evidence_manifest_toolkit/_schemas/*.json"
+format = ["sdist", "wheel"]
+
+[[tool.poetry.include]]
+path = "src/evidence_manifest_toolkit/_schemas/*.json.license"
+format = ["sdist", "wheel"]
+
+[[tool.poetry.include]]
+path = "src/evidence_manifest_toolkit/py.typed"
+format = ["sdist", "wheel"]
+
+[[tool.poetry.include]]
+path = "src/evidence_manifest_toolkit/py.typed.license"
+format = ["sdist", "wheel"]
 
 [tool.ruff]
 target-version = "py313"

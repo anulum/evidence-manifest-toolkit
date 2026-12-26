@@ -133,7 +133,7 @@ def build_wheel(upstream: Path, destination: Path) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Build one explicitly selected local dependency artifact without downloading or installing.
+    """Build one explicitly selected local dependency artefact without downloading or installing.
 
     Parameters
     ----------

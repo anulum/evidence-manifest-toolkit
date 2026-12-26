@@ -19,7 +19,7 @@ def native_reference_reason(reason: Reason, *, schema_id: str, pointer: str) -> 
     reason : Reason
         Actual identity/read failure with its real subject, claim and source location.
     schema_id : str
-        Independently selected known containing schema, never an artifact implementation label.
+        Independently selected known containing schema, never an artefact implementation label.
     pointer : str
         Actual concrete reference position inside that known source.
 

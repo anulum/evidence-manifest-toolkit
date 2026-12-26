@@ -117,7 +117,7 @@ def test_entire_success_and_detached_immutable_roundtrip(case: _Case, readonly: 
 
 @pytest.mark.parametrize("case", _REFUSALS, ids=[case["case_id"] for case in _REFUSALS])
 def test_whole_refusal_and_original_complete_recovery(case: _Case) -> None:
-    """Exercise every selected public boundary and the fixed original repair afterward.
+    """Exercise every selected public boundary and the fixed original repair afterwards.
 
     Parameters
     ----------

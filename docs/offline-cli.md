@@ -200,7 +200,6 @@ Thrown failures produce stdout `{"operation": ..., "reasons": [...]}` with the f
 
 V2 verification also reads the complete selected identity and validation rules, and the optional foreign rule, before Clock acquisition. Their private formats, class and source joins share the original reference quota. Missing required rules preserve their exact original references. Consistent rule declarations do not authenticate their referenced procedures or authorise foreign execution, identity, reproduction or Clock use.
 
-
 Before Clock acquisition, verification also reads the
 [four whole native method declarations](api.md#native-method-declaration-sources)
 through the existing policy and object store. No new flag, public schema ID,
@@ -223,7 +222,6 @@ continues through the complete conditional Clock calculation and applicable
 ordinary signature coverage. Covered scope then reaches the unsigned report, or
 the pending V2 state refusal of a software or delegated selection; rule
 consistency alone does not produce a successful report or qualify the Clock.
-
 
 The same V2 path now reads all three complete
 [conditional Clock method records](api.md#complete-conditional-clock-methods)
@@ -336,8 +334,6 @@ The command preserves the existing source-error exit and publishes no report
 on a thrown failure. No extra option, signing operation or state installation
 is introduced.
 
-
-
 For an explicitly supplied nonempty protected ordinary receipt population, verification
 prepares the complete content once and binds each receipt to that exact content,
 the selected current or archived snapshot, and a complete certificate listed in that
@@ -347,7 +343,6 @@ windows. Whole scope sources and inline statements share the invocation quota an
 Clock closure. These source checks precede Clock acquisition; matching sources
 still require actual native signatures, identity, custody, authority and Clock
 qualification. The prepared content and parsed receipts are reused by verification.
-
 
 The protected ordinary route also retains complete independent-validation packages,
 bodies, producer and runner bindings, earlier subjects and policies, and their full
@@ -359,7 +354,6 @@ correspondence checks apply to these records. Their presence supplies no accepte
 run, eligible runner authority, identity, non-use or whole-parent reconstruction;
 those predicates remain required before reproduction or class admission.
 
-
 A source-compatible protected ordinary receipt now checks the unchanged native V2
 signature equation using the selected certificate's actual bounded raw32 public
 key data. Length and the original SHA-256 key identity must match before provider
@@ -370,7 +364,6 @@ root, custody, identity, possession, Clock or current-use authorisation. Encoded
 key-source objects require their actual selected decoder and are never guessed
 from a generic reference or media label. Empty protected receipt populations
 initialise no verifier for this mathematical check.
-
 
 Independent-validation records now check their entire explicit validation manifest,
 actual body citation, native receipt targets and real runner signatures. Protected
@@ -437,7 +430,6 @@ also be permitted by the selected execution method, alongside the caller policy
 and validation rule. These policy relations establish no actual execution,
 comparison, non-use or isolation evidence.
 
-
 After the complete selected protected source closure, verification also checks
 that the grant's initial issuer key and every certificate key in the current
 and selected archived source forests contain 32 raw bytes matching their own
@@ -446,7 +438,6 @@ are supplied. This uses the original resolver and cumulative quota; key-data
 consistency authenticates no root, issuer, protected custody, signature, Clock
 or positive-use state. Missing and conflicting original sources retain their
 typed failures, without an unsigned retry.
-
 
 After complete key-source validation, every non-grant parent edge in the selected
 current and archived certificate forests also checks that the child issuer names
@@ -457,7 +448,6 @@ Direct grant children retain the independent earlier-state and rotation rules;
 the initial grant issuer is not a permanent issuer shortcut. This comparison
 supplies no signature, custody, Clock or accepted-state qualification.
 
-
 Protected verification also compares complete selected control targets with their
 matched receipts. A grant's root key and full independent root-selection reference
 must match; a certificate's issuer and full parent authorisation must match; a new
@@ -467,14 +457,12 @@ earlier source errors. Rotation and owner withdrawal keep their separate rules;
 an owner's withdrawal is not constrained to the retained machine issuer. Matching
 declarations supply no accepted root, key custody, Clock, signature or transition.
 
-
 Selected `issue_certificate` control targets and their complete ancestors enter
 the same bounded certificate forest as current and archived snapshots. Exact
 parent/grant identity, stream, permission, scope, decreasing depth, finite windows,
 key data and non-grant parent issuer checks apply even when a target is absent
 from the earlier snapshots. Matching source declarations still do not admit a
 certificate, signature, identity, custody, native state or Clock qualification.
-
 
 Every traversed certificate edge must pass strict child-to-parent depth ordering
 before advancing, which also refuses a cyclic parent relation. A selected ordinary

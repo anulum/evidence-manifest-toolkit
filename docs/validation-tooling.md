@@ -130,7 +130,6 @@ a hosted run, and preflight does not accept the optional flag.
 
 ::: local_scaffold.yaml_inputs
 
-
 The prepared workflow references use the dedicated same-repository syntax on github.com. GitHub Enterprise Server is outside this prepared profile. References bind the caller commit and accept neither an explicit ref nor an expression. This is checked locally; no hosted run or service configuration is inferred.
 
 After `make environment`, run `make prepare-test-inputs` before tests on a clean checkout. It acquires the pinned native archives, CodeQL input, strace fixture and unsupported-patch interpreter, then runs the real strict dependency audit. The prepared test workflow uses this order. Fixture acquisition uses the original HTTPS URLs and verifies the retained artefact digests. The separate explicit audit operation queries OSV for the exact 104 registry distributions and publishes its original output with a private, source-bound current admission receipt. The historical audit declaration in dependency provenance remains unchanged; it cannot renew current trust. Current admission binds all 105 installed metadata bodies, the interpreter, registry population and trusted tooling policy, with the same one-day freshness and five-minute future limits. An altered, stale, incomplete or failed current attempt remains unavailable or refused.
@@ -170,7 +169,6 @@ and original notices. Their intentional refusal inputs remain opaque test data;
 production Unicode, depth and value limits stay unchanged. Other files keep
 ordinary checks.
 
-
 `analyse_reuse` preserves every public relative path and byte in a temporary
 licence-check tree. It runs the installed REUSE CLI, including global and nested
 licensing and unused-licence checks, then verifies both the original and copied
@@ -185,7 +183,6 @@ The absolute isolated Python producer also receives a closed executable search
 path. Native licence discovery cannot select received programs through the
 caller's `PATH`; the caller's environment remains unchanged. Original producer
 code, licence rules, source bytes and native findings remain in force.
-
 
 ## Offline development environment
 
@@ -204,9 +201,9 @@ the pins, the maintained wheel is copied from its tracked path, and a failure
 leaves no directory. Then run:
 
 ~~~sh
-make fetch-environment-inputs BASE_PYTHON=/path/to/python3.13 ENVIRONMENT_INPUTS=/path/to/artifacts
-make check-environment-inputs BASE_PYTHON=/path/to/python3.13 ENVIRONMENT_INPUTS=/path/to/artifacts
-make environment BASE_PYTHON=/path/to/python3.13 ENVIRONMENT_INPUTS=/path/to/artifacts
+make fetch-environment-inputs BASE_PYTHON=/path/to/python3.13 ENVIRONMENT_INPUTS=/path/to/artefacts
+make check-environment-inputs BASE_PYTHON=/path/to/python3.13 ENVIRONMENT_INPUTS=/path/to/artefacts
+make environment BASE_PYTHON=/path/to/python3.13 ENVIRONMENT_INPUTS=/path/to/artefacts
 ~~~
 
 The check command reads only data. The same check runs before environment or

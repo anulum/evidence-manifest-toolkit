@@ -34,7 +34,7 @@ from .provenance import public_bytes
 from .reports import Fault, Report
 
 _SIGNATURE = "src/evidence_manifest_toolkit/_native_signature.py"
-_SIGNATURE_SHA256 = "e800d972bb64940ad05ab8e3c8a8acd74396f22a8d08dac1a7fc0f906dd406cb"
+_SIGNATURE_SHA256 = "544396f6da74ed026b895bd046301242f4eb7f57c3e4a5059168130ae30c4820"
 _SOURCE_LINES = frozenset({14, 15})
 _CAPTURE = "src/evidence_manifest_toolkit/_timesyncd_capture.py"
 _CAPTURE_SHA256 = "085bb4b2b145cddfa96a94df609edff853f70f5a510cf506bf2f27dbb685178a"
@@ -54,7 +54,7 @@ def inspect_findings(
     Parameters
     ----------
     data : bytes
-        Original complete native Bandit JSON, never a synthesized clean result.
+        Original complete native Bandit JSON, never a synthesised clean result.
     native_exit : int
         Actual scanner completion status supplied by the owning operation.
     signature : bytes | None

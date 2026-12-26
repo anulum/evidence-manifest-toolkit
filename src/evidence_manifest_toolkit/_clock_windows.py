@@ -66,7 +66,7 @@ class UseErrorTerms:
         Returns
         -------
         int
-            Full acquisition, mapping, quantization and bounded-adjustment contribution.
+            Full acquisition, mapping, quantisation and bounded-adjustment contribution.
         """
         return self.acquisition_ns + self.mapping_ns + self.quantization_ns + self.adjustment_ns
 
@@ -179,7 +179,7 @@ def extend_interval(
     captured : ClockInterval
         Complete original recomputed S0..S1 interval.
     after : ClockSample
-        Whole original S1 with every source/bracket/mapping/quantization error retained.
+        Whole original S1 with every source/bracket/mapping/quantisation error retained.
     handoff : ClockHandoff
         Actual H/E and complete independently supported nonnegative propagation inputs.
     subject : str
@@ -229,10 +229,10 @@ def extend_interval(
         + ceil(handoff.maximum_error_rate * (entry_elapsed - use_elapsed))
         + handoff.entry_terms.total_ns
     )
-    use_center = after.utc_ns + use_elapsed
-    entry_center = after.utc_ns + entry_elapsed
-    at_use = ClockInterval(floor(use_center - use_error), ceil(use_center + use_error))
-    at_entry = ClockInterval(floor(entry_center - entry_error), ceil(entry_center + entry_error))
+    use_centre = after.utc_ns + use_elapsed
+    entry_centre = after.utc_ns + entry_elapsed
+    at_use = ClockInterval(floor(use_centre - use_error), ceil(use_centre + use_error))
+    at_entry = ClockInterval(floor(entry_centre - entry_error), ceil(entry_centre + entry_error))
     whole = ClockInterval(
         min(captured.lower_ns, at_use.lower_ns, at_entry.lower_ns),
         max(captured.upper_ns, at_use.upper_ns, at_entry.upper_ns),
@@ -248,7 +248,7 @@ def require_five_second_budget(
     Parameters
     ----------
     interval : ClockInterval
-        Whole conservative capture-through-entry interval, not a center or partial range.
+        Whole conservative capture-through-entry interval, not a centre or partial range.
     evaluation_origin_ns : int
         Exact fixed earlier S0, never moved to traversal completion or entry UTC.
     subject : str
@@ -320,7 +320,7 @@ def require_civil_year(valid_from: str, valid_until: str, *, subject: Digest, po
     Parameters
     ----------
     valid_from, valid_until : str
-        Original start and end tokens; equivalent rounded/normalized suffixes do not match.
+        Original start and end tokens; equivalent rounded/normalised suffixes do not match.
     subject : str
         Whole policy identity.
     pointer : str

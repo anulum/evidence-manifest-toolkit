@@ -78,7 +78,7 @@ def select_trust_state(
     ----------
     trust : TrustContext
         Validated trusted caller selection; supplying this value presupposes independent
-        owner or fixture acceptance, which identical serialized input cannot prove.
+        owner or fixture acceptance, which identical serialised input cannot prove.
     registry : SchemaRegistry
         Whole independently selected catalogue and entries, already statically validated.
     schemas : Mapping
@@ -88,7 +88,7 @@ def select_trust_state(
     budget : ReferenceBudget
         Sole cumulative operation budget, shared with content and static schema reads.
     verifier : NativeVerifier
-        Initialized maintained full-message native verification implementation.
+        Initialised maintained full-message native verification implementation.
 
     Returns
     -------

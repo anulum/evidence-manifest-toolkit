@@ -294,8 +294,8 @@ def acquire_clock_methods(
         expected=expected,
     )
     use_value = _value(use)
-    synchronization = cast(list[JsonValue], witness["raw_synchronization_refs"])
-    if any(use_value[name] not in synchronization for name in ("before_ntp_ref", "after_ntp_ref")):
+    synchronisation = cast(list[JsonValue], witness["raw_synchronization_refs"])
+    if any(use_value[name] not in synchronisation for name in ("before_ntp_ref", "after_ntp_ref")):
         raise clock_unavailable(subject, CLOCK_POINTER)
     use = _sources(
         use,

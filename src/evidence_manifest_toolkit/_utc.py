@@ -32,11 +32,11 @@ def utc_key(
 ) -> UtcKey:
     """Read a complete UTC token while retaining every fractional digit.
 
-    The caller retains the original string for hashing and serialization. The
+    The caller retains the original string for hashing and serialisation. The
     returned comparison key removes only insignificant trailing fraction zeros.
     No clock, epoch float or platform date parser supplies validity or precision.
     Genuine leap seconds use the independently pinned IERS history/C72 source.
-    The parser does not consume an artifact table or infer future announcements.
+    The parser does not consume an artefact table or infer future announcements.
 
     Parameters
     ----------

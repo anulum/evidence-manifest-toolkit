@@ -21,7 +21,7 @@ _INDEX = re.compile(r"0|[1-9][0-9]*")
 
 
 def configuration_refusal(pointer: str) -> ConfigurationError:
-    """Locate invalid caller configuration without artifact or backend diagnostics.
+    """Locate invalid caller configuration without artefact or backend diagnostics.
 
     Parameters
     ----------
@@ -31,7 +31,7 @@ def configuration_refusal(pointer: str) -> ConfigurationError:
     Returns
     -------
     ConfigurationError
-        Fixed safe reason with null artifact identity.
+        Fixed safe reason with null artefact identity.
     """
     return ConfigurationError(
         Reason("configuration_error", None, None, pointer, "Invalid local configuration.")
@@ -89,7 +89,7 @@ def validate_path(path: ReferencePath, *, pointer: str) -> None:
 
 
 def pointer_tokens(pointer: str) -> tuple[str, ...]:
-    """Decode literal RFC6901 tokens without URI decoding or Unicode normalization.
+    """Decode literal RFC6901 tokens without URI decoding or Unicode normalisation.
 
     Parameters
     ----------

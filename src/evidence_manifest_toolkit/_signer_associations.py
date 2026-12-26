@@ -34,7 +34,7 @@ class Association:
     descriptor : SignerConfig
         Exact original four-field identity independently selected by the trusted installation.
     signer : Signer
-        Actual already qualified owner-controlled object; this value performs no enrollment,
+        Actual already qualified owner-controlled object; this value performs no enrolment,
         device discovery, code import, factory call or qualification transaction.
     """
 

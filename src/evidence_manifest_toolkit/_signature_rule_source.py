@@ -58,7 +58,7 @@ class SignatureRuleSource:
 
 
 def _conflict(subject: Digest, pointer: str) -> InputRefused:
-    """Locate a complete rule/source/scope conflict without echoing artifact content.
+    """Locate a complete rule/source/scope conflict without echoing artefact content.
 
     Parameters
     ----------

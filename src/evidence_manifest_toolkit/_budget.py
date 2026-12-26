@@ -31,7 +31,7 @@ class ReferenceBudget:
     """
 
     def __init__(self, limits: Limits) -> None:
-        """Initialize one shared operation budget without per-root resets.
+        """Initialise one shared operation budget without per-root resets.
 
         Parameters
         ----------

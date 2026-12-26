@@ -4,7 +4,7 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# EVIDENCE-MANIFEST-TOOLKIT — complete maintained Python quality enrollment
+# EVIDENCE-MANIFEST-TOOLKIT — complete maintained Python quality enrolment
 
 """Keep every required quality hook bound to the whole maintained source population."""
 

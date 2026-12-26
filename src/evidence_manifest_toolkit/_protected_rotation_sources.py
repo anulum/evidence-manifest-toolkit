@@ -47,7 +47,7 @@ def acquire_protected_rotation_sources(
     bindings : tuple of ProtectedControlBinding
         Actual selected control targets, statements and original authorising-state refs.
     formats : Mapping
-        Original known fixed structural lookup, without artifact-selected code.
+        Original known fixed structural lookup, without artefact-selected code.
     resolver : Resolver
         Sole bounded source for every complete original rotation and earlier state.
     budget : ReferenceBudget

@@ -66,7 +66,7 @@ def _validate(
     Parameters
     ----------
     namespace : str
-        Fixed binding selected by the public value class, never by received artifact fields.
+        Fixed binding selected by the public value class, never by received artefact fields.
     value : dict
         Complete detached caller fields with original references and encoded receipt bytes.
 
@@ -224,7 +224,7 @@ class SoftwareTrustContextV2:
     clock_entry_binding : Mapping
         Detached complete nine-field binding with every original source reference.
     software_authorization_ref : BlobRef
-        Whole independently selected software authorization table, not a root grant.
+        Whole independently selected software authorisation table, not a root grant.
     accepted_authorization_sequence_floor : str
         Exact nonnegative canonical decimal floor; construction never advances it.
     archived_software_authorization_ref : BlobRef or None

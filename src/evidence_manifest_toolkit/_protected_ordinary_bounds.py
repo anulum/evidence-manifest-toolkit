@@ -91,11 +91,11 @@ def match_protected_ordinary_certificate(
     ):
         if statement[field] != expected:
             raise refuse(envelope, field, "scope_missing")
-    authorization = thaw_json(statement["authorization_ref"])
-    if authorization not in cast(list[JsonValue], snapshot["certificate_refs"]):
+    authorisation = thaw_json(statement["authorization_ref"])
+    if authorisation not in cast(list[JsonValue], snapshot["certificate_refs"]):
         raise refuse(envelope, "authorization_ref")
     reference = decode_reference(
-        authorization, subject=envelope.reference.digest, pointer="/statement/authorization_ref"
+        authorisation, subject=envelope.reference.digest, pointer="/statement/authorization_ref"
     )
     certificate = certificates[reference]
     body = cast(dict[str, JsonValue], cast(AcquiredDocument, certificate.source.document).value)

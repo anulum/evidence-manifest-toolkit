@@ -52,7 +52,7 @@ def check_certificate_source_parent_bounds(child: FixedSource, *, parent: FixedS
     preserving the independently selected grant and original graph bounds. A grant's
     until_withdrawal upper bound is explicitly absent here, not accepted infinity:
     actual owner approval, current withdrawal and the full Clock/native law still apply.
-    Issuer eligibility is selected from the earlier admitted authorizing state, including
+    Issuer eligibility is selected from the earlier admitted authorising state, including
     actual rotations. Grant.initial_issuer_key_id is not a permanent issuer shortcut.
     """
     subject = child.source.reference.digest

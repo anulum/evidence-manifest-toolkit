@@ -73,7 +73,7 @@ def check_native_receiver_sources(
     method : FixedSource
         Independently selected possession binding and exact receiver-method reference.
     formats : Mapping
-        Original known structural lookup, never artifact-selected code.
+        Original known structural lookup, never artefact-selected code.
     resolver : Resolver
         Sole bounded offline source. Historical head locations are never opened.
     budget : ReferenceBudget

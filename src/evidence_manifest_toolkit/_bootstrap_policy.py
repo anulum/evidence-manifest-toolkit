@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — independently selected local bootstrap declarations
 
-"""Parse the closed bootstrap wire without treating artifact fields as owner approval."""
+"""Parse the closed bootstrap wire without treating artefact fields as owner approval."""
 
 import hashlib
 from collections.abc import Mapping
@@ -33,7 +33,7 @@ class BootstrapDeclaration:
     Attributes
     ----------
     namespace : {"fixture", "operational"}
-        Closed selected local wire, without an approval or signer-enrollment verdict.
+        Closed selected local wire, without an approval or signer-enrolment verdict.
     root_public_key : bytes
         Exact canonical raw32 public declaration after key-identifier correspondence.
     root_key_id : str
@@ -42,7 +42,7 @@ class BootstrapDeclaration:
         Explicit operational catalogue, or no invented field for the original fixture.
     declaration : Mapping
         Complete original closed wire, including every false/null fixture fact. Recognition
-        of these fields establishes no signer enrollment or previously approved authority.
+        of these fields establishes no signer enrolment or previously approved authority.
     """
 
     namespace: Literal["fixture", "operational"]

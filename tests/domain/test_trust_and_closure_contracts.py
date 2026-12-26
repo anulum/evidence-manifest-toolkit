@@ -66,7 +66,7 @@ from evidence_manifest_toolkit._protected_state_history import (
 )
 from evidence_manifest_toolkit._registry import validate_registry
 from evidence_manifest_toolkit._semantics import subject_semantics
-from evidence_manifest_toolkit._signature_provider import initialize_verifier
+from evidence_manifest_toolkit._signature_provider import initialise_verifier
 from evidence_manifest_toolkit._snapshot_history import snapshot_history
 from evidence_manifest_toolkit._statements import (
     scope_digest,
@@ -306,7 +306,7 @@ def test_a_historical_selection_needs_its_archive(fixture: _Fixture) -> None:
             schemas=schemas,
             resolver=resolver,
             budget=budget,
-            verifier=initialize_verifier(),
+            verifier=initialise_verifier(),
         )
     assert refused.value.reason.pointer == "/trust/archived_snapshot_ref"
 
@@ -346,7 +346,7 @@ def test_a_snapshot_that_does_not_accept_the_profile_is_unsupported(fixture: _Fi
         closure=traverse_closure((), schemas={}, resolver=resolver, budget=budget, requirements=()),
         envelopes=(),
         registry=fixture.registry,
-        verifier=initialize_verifier(),
+        verifier=initialise_verifier(),
     )
     located = {(reason.code, reason.subject_digest) for reason in reasons}
     assert ("unsupported_profile", reference.digest) in located

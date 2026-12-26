@@ -42,7 +42,7 @@ def derive_timesyncd_estimate(
         still match the whole selected method; daemon fields alone do not establish them.
     mapping_rule_ref : BlobRef
         Whole independently selected mapping rule, requiring actual byte/implementation/
-        environment correspondence. The reference never loads artifact-selected code.
+        environment correspondence. The reference never loads artefact-selected code.
     additional : AdditionalNtpBounds
         Complete actual encoding/holdover/post-exchange-adjustment bounds and whole
         derivation sources. None has a default or is inferred from Frequency or jitter.
@@ -56,13 +56,13 @@ def derive_timesyncd_estimate(
     NtpEstimate
         Exact reported-coordinate D/theta and all eight conditional source-error terms,
         with whole raw/mapping/additional references. This is no complete Clock pass:
-        accepted bound provenance, actual bracket/mapping/quantization, calibrated use
+        accepted bound provenance, actual bracket/mapping/quantisation, calibrated use
         and entry observations, request joins and full validity windows remain required.
 
     Raises
     ------
     InputRefused
-        Unsynchronized/ignored/unsupported protocol data, signed root-delay encoding,
+        Unsynchronised/ignored/unsupported protocol data, signed root-delay encoding,
         unresolved rollover, insufficient encoding bound or an invalid exact NTP
         calculation prevents this selected source mapping. No term is silently zeroed.
 

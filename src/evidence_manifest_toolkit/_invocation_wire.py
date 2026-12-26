@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — whole immutable invocation configuration values
 
-"""Serialize complete selected caller and registry values for whole-source equality."""
+"""Serialise complete selected caller and registry values for whole-source equality."""
 
 from ._codecs import encode_bytes, reference_value
 from ._immutable import thaw_json

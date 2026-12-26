@@ -36,7 +36,7 @@ def publish_report(destination: Path, data: bytes) -> None:
     destination : Path
         Caller-selected fresh file within an existing local parent directory.
     data : bytes
-        Entire already serialized canonical result; no content is changed during publication.
+        Entire already serialised canonical result; no content is changed during publication.
 
     Raises
     ------

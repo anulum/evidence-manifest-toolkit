@@ -38,7 +38,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the locked development environment, 
 
 Version 0.1.0 is the first source release, archived under [10.5281/zenodo.25539422](https://doi.org/10.5281/zenodo.25539422). No package is published to a package index, and no service is hosted.
 
-The licence is [AGPL-3.0-or-later](LICENSE). Commercial licensing enquiries use protoscience@anulum.li. Security reports use the private route in [SECURITY.md](SECURITY.md). No donor roster has been supplied; no sponsorship identities are claimed.
+The licence is [AGPL-3.0-or-later](LICENSE). Commercial licensing enquiries use <protoscience@anulum.li>. Security reports use the private route in [SECURITY.md](SECURITY.md). No donor roster has been supplied; no sponsorship identities are claimed.
 
 <p align="center"><img src="docs/assets/anulum_logo_company.jpg" alt="ANULUM" width="240"> <img src="docs/assets/fortis_studio_logo.jpg" alt="Fortis Studio" width="160"></p>
 

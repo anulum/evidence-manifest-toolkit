@@ -128,7 +128,7 @@ def derive_ntp_estimate(
     Parameters
     ----------
     measurement : NtpMeasurement
-        Whole source-mapped exchange. Raw source identity, synchronization, authorized
+        Whole source-mapped exchange. Raw source identity, synchronisation, authorised
         address/configuration and installed mapping qualification remain owning predicates.
     additional : AdditionalNtpBounds
         All independently supported encoding/holdover/adjustment terms and their sources.

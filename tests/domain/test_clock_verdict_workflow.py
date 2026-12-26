@@ -56,7 +56,7 @@ def _recorded(monkeypatch: pytest.MonkeyPatch) -> list[ClockVerdict]:
     return verdicts
 
 
-def test_a_declared_synchronization_reproduces_from_the_real_calculation(
+def test_a_declared_synchronisation_reproduces_from_the_real_calculation(
     tmp_path: Path, capfd: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The real exchange and samples hold, so synchronisation passes; the report is unchanged."""

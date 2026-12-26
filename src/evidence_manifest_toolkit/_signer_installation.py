@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — private trusted CLI signer association
 
-"""Acquire an existing installation-owned signer without enrollment or artifact-selected code."""
+"""Acquire an existing installation-owned signer without enrolment or artefact-selected code."""
 
 from ._errors import SignerUnavailable
 from ._interfaces import Signer
@@ -34,7 +34,7 @@ def installed_signer(configuration: SignerConfig) -> Signer:
     ------
     ConfigurationError
         A supplied field differs from the trusted installed descriptor, at /signer/field with
-        the original caller reason. Received configuration never updates or enrolls an entry.
+        the original caller reason. Received configuration never updates or enrols an entry.
     SignerUnavailable
         No qualified association exists. The current verified empty installation refuses with
         null subject/claim/pointer before signing or publication, without unsigned fallback.

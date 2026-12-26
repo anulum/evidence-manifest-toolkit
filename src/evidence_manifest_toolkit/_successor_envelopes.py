@@ -43,7 +43,7 @@ class SuccessorStatement:
         Complete immutable original sixteen-field statement, including all scope/state
         references, unchanged signing UTC and original sorted unique claim population.
     canonical_bytes : bytes
-        Whole RFC8785 statement; no digest projection or invented authorization enters it.
+        Whole RFC8785 statement; no digest projection or invented authorisation enters it.
     reference : BlobRef
         Complete canonical statement reference under the independently selected native ID.
     message : bytes

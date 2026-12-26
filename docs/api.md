@@ -107,8 +107,6 @@ response failures.
 
 The complete selected V2 identity and validation method rules are acquired after class source initialisation and before Clock acquisition, using their known private format bindings and the same operation quota. Verification checks the rule classes, permitted minimum identity, full identity-rule reference, compatible non-use classes and the optional foreign-rule/trust-reference pair. Every whole rule and its declared procedure edges remains in the source closure. Required rule absence preserves the original full unavailable reference; malformed rules and contradictory selections retain located typed errors. These checks establish source consistency, not authenticated identity, reproduction, foreign trust or Clock acceptance. No foreign verifier, root refresh or network operation is launched by this selection.
 
-
-
 ## The offline submodule: the store, configuration decoders and document acquisition
 
 The module `evidence_manifest_toolkit.offline` exports, unchanged, the objects the Toolkit itself uses to read local evidence. A consumer imports them from here instead of from a private module. The package root does not export them, and they are not among the seven pure operations.
@@ -230,7 +228,6 @@ Parsing the window does not check a caller time centre in place of the complete
 Clock-through-entry interval. Parsing provenance does not establish independent
 authority, identity, source accuracy or reproduction. No signature requirement,
 legacy rule, Clock bound or native acceptance is cleared by these source checks.
-
 
 Once these complete bindings and the conditional Clock calculation succeed,
 unsigned and software verification check the whole content signature scope.
@@ -565,8 +562,6 @@ key refuses at the rotation's `/new_public_key_ref`; malformed earlier key
 data locates that snapshot's `/revocations/{index}/target_ref`. These checks
 supply no key possession, protected custody, signature or Clock qualification.
 
-
-
 For an explicitly supplied nonempty protected ordinary receipt population, verification
 prepares the complete content once and binds each receipt to that exact content,
 the selected current or archived snapshot, and a complete certificate listed in that
@@ -577,7 +572,6 @@ Clock closure. These source checks precede Clock acquisition; matching sources
 still require actual native signatures, identity, custody, authority and Clock
 qualification. The prepared content and parsed receipts are reused by verification.
 
-
 The protected ordinary route also retains complete independent-validation packages,
 bodies, producer and runner bindings, earlier subjects and policies, and their full
 reference closure. Preparation checks known native descendants against the fixed
@@ -587,7 +581,6 @@ calculations under the same quota. Existing class, claim, policy, vendor and key
 correspondence checks apply to these records. Their presence supplies no accepted
 run, eligible runner authority, identity, non-use or whole-parent reconstruction;
 those predicates remain required before reproduction or class admission.
-
 
 A source-compatible protected ordinary receipt now checks the unchanged native V2
 signature equation using the selected certificate's actual bounded raw32 public
@@ -646,7 +639,6 @@ also be permitted by the selected execution method, alongside the caller policy
 and validation rule. These policy relations establish no actual execution,
 comparison, non-use or isolation evidence.
 
-
 After the complete selected protected source closure, verification also checks
 that the grant's initial issuer key and every certificate key in the current
 and selected archived source forests contain 32 raw bytes matching their own
@@ -655,7 +647,6 @@ are supplied. This uses the original resolver and cumulative quota; key-data
 consistency authenticates no root, issuer, protected custody, signature, Clock
 or positive-use state. Missing and conflicting original sources retain their
 typed failures, without an unsigned retry.
-
 
 After complete key-source validation, every non-grant parent edge in the selected
 current and archived certificate forests also checks that the child issuer names
@@ -666,7 +657,6 @@ Direct grant children retain the independent earlier-state and rotation rules;
 the initial grant issuer is not a permanent issuer shortcut. This comparison
 supplies no signature, custody, Clock or accepted-state qualification.
 
-
 Protected verification also compares complete selected control targets with their
 matched receipts. A grant's root key and full independent root-selection reference
 must match; a certificate's issuer and full parent authorisation must match; a new
@@ -676,14 +666,12 @@ earlier source errors. Rotation and owner withdrawal keep their separate rules;
 an owner's withdrawal is not constrained to the retained machine issuer. Matching
 declarations supply no accepted root, key custody, Clock, signature or transition.
 
-
 Selected `issue_certificate` control targets and their complete ancestors enter
 the same bounded certificate forest as current and archived snapshots. Exact
 parent/grant identity, stream, permission, scope, decreasing depth, finite windows,
 key data and non-grant parent issuer checks apply even when a target is absent
 from the earlier snapshots. Matching source declarations still do not admit a
 certificate, signature, identity, custody, native state or Clock qualification.
-
 
 Every traversed certificate edge must pass strict child-to-parent depth ordering
 before advancing, which also refuses a cyclic parent relation. A selected ordinary

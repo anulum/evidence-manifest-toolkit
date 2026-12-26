@@ -282,9 +282,9 @@ def test_real_renderer_excludes_private_documents_and_assets(root: Path, tmp_pat
         "adr/0001-repository-boundary/index.html",
     ):
         assert (output / name).is_file()
-        dialogs = DialogNames()
-        dialogs.feed((output / name).read_text())
-        assert dialogs.names == ["Search"], name
+        observed_page = DialogNames()
+        observed_page.feed((output / name).read_text())
+        assert observed_page.names == ["Search"], name
     search = json.loads((output / "search/search_index.json").read_bytes())
     assert all(not item["location"].startswith("internal/") for item in search["docs"])
     assert marker not in (output / "search/search_index.json").read_text()

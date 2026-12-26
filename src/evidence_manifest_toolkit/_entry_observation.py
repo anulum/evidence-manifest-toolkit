@@ -102,7 +102,7 @@ class NativeEntryObservation:
     resolution_ns : int
         Exact integer clock_getres result, not a float-derived accuracy guarantee.
     raw_timex : bytes
-        Entire zero-initialized 208-byte ABI result, including all reported fields/padding.
+        Entire zero-initialised 208-byte ABI result, including all reported fields/padding.
         The query always uses modes0 and never adjusts any clock parameter.
     kernel_result, kernel_status : int
         Actual reported clock state. Successful acquisition is not Clock eligibility.
@@ -189,7 +189,7 @@ def _read_source(path: str, maximum: int) -> bytes:
     Returns
     -------
     bytes
-        Whole actual source, without trimming or normalization.
+        Whole actual source, without trimming or normalisation.
 
     Raises
     ------
@@ -215,7 +215,7 @@ def capture_verifier_entry() -> NativeEntryCapture:
     Notes
     -----
     Only this built-in read-only method runs. No input chooses a library, symbol, mode,
-    executable, path or callback. The complete independent binding is checked afterward.
+    executable, path or callback. The complete independent binding is checked afterwards.
     """
     if (
         sys.platform != "linux"

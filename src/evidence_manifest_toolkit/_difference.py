@@ -25,7 +25,7 @@ def pointer_member(name: str) -> str:
     Returns
     -------
     str
-        Inverse tilde/slash escaping without normalization.
+        Inverse tilde/slash escaping without normalisation.
     """
     return name.replace("~", "~0").replace("/", "~1")
 
@@ -41,7 +41,7 @@ def utf16_key(value: str) -> bytes:
     Returns
     -------
     bytes
-        Big-endian UTF16 ordering key with no Unicode normalization.
+        Big-endian UTF16 ordering key with no Unicode normalisation.
     """
     return value.encode("utf-16-be")
 

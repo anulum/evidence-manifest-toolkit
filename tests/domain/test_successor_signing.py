@@ -44,7 +44,7 @@ from evidence_manifest_toolkit import (
 from evidence_manifest_toolkit._budget import ReferenceBudget
 from evidence_manifest_toolkit._content import CompleteContent, prepare_content
 from evidence_manifest_toolkit._registry import validate_registry
-from evidence_manifest_toolkit._signature_provider import initialize_verifier
+from evidence_manifest_toolkit._signature_provider import initialise_verifier
 from evidence_manifest_toolkit._statements import key_id
 from evidence_manifest_toolkit._successor_envelopes import (
     SuccessorSignatureContext,
@@ -191,7 +191,7 @@ def _sign(fixture: _Fixture, signer: object, *, expected: bytes | None = None) -
         _construct(fixture, _fields(fixture)),
         signer=cast(Any, signer),
         expected_public_key=expected or _PublishedKey(_RFC8032_TEST_2).public_key,
-        verifier=initialize_verifier(),
+        verifier=initialise_verifier(),
         budget=ReferenceBudget(fixture.limits),
     )
 
@@ -236,7 +236,7 @@ def test_a_complete_request_is_bound_signed_and_reparsed(fixture: _Fixture) -> N
     assert parsed.statement.message == b"GOTM-EMT-AUTHORITY-V2\x00" + (
         parsed.statement.canonical_bytes
     )
-    verifier = initialize_verifier()
+    verifier = initialise_verifier()
     other = _PublishedKey(_RFC8032_TEST_1).public_key
     assert verify_successor_signature(parsed, public_key=signer.public_key, verifier=verifier)
     assert not verify_successor_signature(parsed, public_key=other, verifier=verifier)
@@ -463,7 +463,7 @@ def test_a_key_the_statement_does_not_name_is_never_used(fixture: _Fixture) -> N
                 digest,
                 None,
                 "/signer_key_id",
-                "Native signer identity does not match the selected authorization.",
+                "Native signer identity does not match the selected authorisation.",
             ),
         )
     assert signer.calls == 0

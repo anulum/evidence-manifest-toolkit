@@ -30,11 +30,11 @@ _PRIME = 2**255 - 19
 _CURVE_D = -121665 * pow(121666, -1, _PRIME) % _PRIME
 _PROGRAM = """import Crypto
 from evidence_manifest_toolkit import ConfigurationError
-from evidence_manifest_toolkit._signature_provider import initialize_verifier
+from evidence_manifest_toolkit._signature_provider import initialise_verifier
 
 print(Crypto.__file__)
 try:
-    print(initialize_verifier().provider_version)
+    print(initialise_verifier().provider_version)
 except ConfigurationError as error:
     print(error.reason.code, error.reason.pointer, error.reason.detail)
     print(error.__cause__)
@@ -59,12 +59,12 @@ _REFUSED = (
             "PublicKey/_point.py",
             "return self == self.point_at_infinity()",
             "return self != self.point_at_infinity()",
-            [_REFUSED, "Local point provider initialization failed."],
+            [_REFUSED, "Local point provider initialisation failed."],
         ),
     ),
     ids=("unchanged", "another-version", "damaged-arithmetic"),
 )
-def test_only_the_selected_working_provider_initializes(
+def test_only_the_selected_working_provider_initialises(
     tmp_path: Path, name: str, original: str, changed: str, expected: list[str]
 ) -> None:
     """The verifier starts with an unchanged provider and with no other copy of it.

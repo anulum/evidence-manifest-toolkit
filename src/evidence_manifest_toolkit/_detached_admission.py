@@ -26,7 +26,7 @@ import rfc8785
 from ._codecs import decode_bytes
 from ._errors import EmtError
 from ._json import JsonValue, parse_document, validate_limits
-from ._signature_provider import initialize_verifier
+from ._signature_provider import initialise_verifier
 from ._statements import PROFILE_ID
 from ._statements import key_id as compute_key_id
 from ._values import Limits, Utc
@@ -338,7 +338,7 @@ def _select_policy(
         raise _Refusal(code, "/trust_class", "Unknown trust class.")
     _members(policy, _POLICY_MEMBERS, code, "")
     keys = _string_map(policy.get("keys"), code, "/keys")
-    verifier = initialize_verifier()
+    verifier = initialise_verifier()
     for identity, encoded in keys.items():
         try:
             raw = decode_bytes(encoded)
@@ -615,7 +615,7 @@ def _receipt_time(
             "The countersigner holds no grant at the qualified clock.",
         )
     keys = cast(dict[str, str], policy["keys"])
-    if not initialize_verifier().verify(
+    if not initialise_verifier().verify(
         decode_bytes(keys[signer_id]), receipt_message(body), signature
     ):
         raise _Refusal(code, "/signature", "Receipt signature does not verify.")
@@ -660,7 +660,7 @@ def _decide(
     principal = _content(statement, content_json, policy, limits)
     _check_statement(statement)
     keys = cast(dict[str, str], policy["keys"])
-    if signer in keys and not initialize_verifier().verify(
+    if signer in keys and not initialise_verifier().verify(
         decode_bytes(keys[signer]), statement_message_v2(statement), signature
     ):
         raise _Refusal(

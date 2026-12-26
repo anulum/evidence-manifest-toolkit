@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — complete independently selected registry validation
 
-"""Check closed entries, raw schema identity and protected semantics before artifact use."""
+"""Check closed entries, raw schema identity and protected semantics before artefact use."""
 
 import hashlib
 from collections.abc import Mapping
@@ -105,7 +105,7 @@ def _constraints(schema: Schema) -> bytes:
 def validate_registry(
     registry: SchemaRegistry, *, limits: Limits, budget: ReferenceBudget, resolver: Resolver
 ) -> Mapping[str, StaticSchema]:
-    """Validate complete caller entries before reading artifacts or authenticating them.
+    """Validate complete caller entries before reading artefacts or authenticating them.
 
     Parameters
     ----------

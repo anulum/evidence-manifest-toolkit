@@ -120,9 +120,9 @@ def genuine_graph_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """
     directory = tmp_path_factory.mktemp("complete-current-producers")
     target = directory / "environment"
-    artifacts = Path(
+    artefacts = Path(
         os.environ.get(
-            "EMT_TEST_ENVIRONMENT_ARTIFACTS", str(SOURCE / ".tool-cache/environment-inputs")
+            "EMT_TEST_ENVIRONMENT_ARTEFACTS", str(SOURCE / ".tool-cache/environment-inputs")
         )
     )
     cache = Path(os.environ.get("EMT_TEST_UV_CACHE", str(SOURCE / ".tool-cache/uv-cache")))
@@ -133,7 +133,7 @@ def genuine_graph_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
             "environment",
             "BASE_PYTHON=" + sys.executable,
             "ENVIRONMENT_DIR=" + str(target),
-            "ENVIRONMENT_INPUTS=" + str(artifacts),
+            "ENVIRONMENT_INPUTS=" + str(artefacts),
             "UV_CACHE=" + str(cache),
         ],
         cwd=SOURCE,

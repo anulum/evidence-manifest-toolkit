@@ -23,7 +23,7 @@ from ._values import BlobRef, Limits, Reason
 
 
 def _declared_reference(value: JsonValue) -> BlobRef | None:
-    """Recognize only complete reference declarations for diagnostic display.
+    """Recognise only complete reference declarations for diagnostic display.
 
     Parameters
     ----------
@@ -33,7 +33,7 @@ def _declared_reference(value: JsonValue) -> BlobRef | None:
     Returns
     -------
     BlobRef or None
-        Whole valid declaration, or no recognized reference; no metadata is invented.
+        Whole valid declaration, or no recognised reference; no metadata is invented.
     """
     try:
         return decode_reference(value, subject=None, pointer="")

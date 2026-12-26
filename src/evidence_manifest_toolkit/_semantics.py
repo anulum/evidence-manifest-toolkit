@@ -66,7 +66,7 @@ def subject_semantics(
     documents : Mapping
         Complete matching schema-valid required closure subjects, indexed by byte identity.
     schemas : Mapping
-        Complete independently selected static registry; artifact labels select no code.
+        Complete independently selected static registry; artefact labels select no code.
     limits : Limits
         Entire operation bounds for the fixed native claim schema.
 

@@ -33,7 +33,7 @@ from ._report_reservation import publish_reserved_report, release_report, reserv
 from ._results import VerificationReport
 from ._sealing import seal
 from ._self_bound_launch import verify_self_bound
-from ._serialization import reference_mapping, report_bytes
+from ._serialisation import reference_mapping, report_bytes
 from ._signer_installation import installed_signer
 from ._signing_request import validate_signing_request
 from ._values import Limits

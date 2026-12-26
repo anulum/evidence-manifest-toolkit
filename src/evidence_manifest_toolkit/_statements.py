@@ -51,7 +51,7 @@ def scope_digest(statement: Mapping[str, JsonValue]) -> Digest:
     -------
     str
         SHA-256 of JCS of the exact original scope object. Group claim IDs sort
-        by UTF16 code units; their Unicode content is neither normalized nor repaired.
+        by UTF16 code units; their Unicode content is neither normalised nor repaired.
     """
     if statement["signature_context"] == "group_statement":
         identifiers = cast(list[str], statement["claim_ids"])

@@ -39,7 +39,7 @@ class ValidationReceiptSources:
         Whole protected runner leaf source, absent for the unprotected mathematical route.
     closure : ClosureResult
         All selected statement/certificate reference edges with actual byte identities.
-        Source presence proves no historical authorization, scope, custody or Clock bound.
+        Source presence proves no historical authorisation, scope, custody or Clock bound.
     """
 
     envelope: SuccessorEnvelope

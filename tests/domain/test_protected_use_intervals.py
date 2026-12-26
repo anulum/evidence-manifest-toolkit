@@ -18,7 +18,7 @@ from tests.domain.test_clock_subject_sources import (
 
 
 @pytest.mark.parametrize("condition", PROTECTED_USE_INTERVAL_CASES)
-def test_whole_protected_authorization_covers_capture_through_native_entry(
+def test_whole_protected_authorisation_covers_capture_through_native_entry(
     condition: str, tmp_path: Path, capfd: pytest.CaptureFixture[str]
 ) -> None:
     """Verify actual full-source windows with the shared whole public invocation construction.

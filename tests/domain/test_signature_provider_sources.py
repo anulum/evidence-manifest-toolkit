@@ -29,7 +29,7 @@ _SOURCE = Path(__file__).resolve().parents[2]
 _OBJECTS = Path(__file__).parent / "fixtures/evidence-command-sources/objects"
 _CLI_SOURCE = "4d6365dc18f8a55f7b28e25105750d7229f83baf7a8be48c0ed840f8fd7cb0c1"
 _METHOD_SOURCE = "6b428b552cbb27a4c17d2bf9429a3996409c91f2f57a4d1c006ce7cb62d81473"
-_INITIALIZATION_SOURCE = "102bae120b36fcc5d80c8e5c5a0e59b3e198e6baabdcd5a379b6ed8e2b7a3655"
+_INITIALISATION_SOURCE = "102bae120b36fcc5d80c8e5c5a0e59b3e198e6baabdcd5a379b6ed8e2b7a3655"
 
 
 def _object(value: object) -> dict[str, object]:
@@ -172,12 +172,12 @@ def _without_provider(root: Path, environment: dict[str, str]) -> Path:
     }
     del pins["pycryptodome"]
     uv = str(_SOURCE / ".tool-cache/bootstrap-uv/uv")
-    artifacts = Path(
+    artefacts = Path(
         os.environ.get(
-            "EMT_TEST_ENVIRONMENT_ARTIFACTS", str(_SOURCE / ".tool-cache/environment-inputs")
+            "EMT_TEST_ENVIRONMENT_ARTEFACTS", str(_SOURCE / ".tool-cache/environment-inputs")
         )
     )
-    assert artifacts.is_dir()
+    assert artefacts.is_dir()
     uv_environment = {
         **environment,
         "UV_CONCURRENT_INSTALLS": "1",
@@ -234,7 +234,7 @@ def _without_provider(root: Path, environment: dict[str, str]) -> Path:
             "--offline",
             "--no-index",
             "--find-links",
-            str(artifacts),
+            str(artefacts),
             "--no-build",
             "--require-hashes",
             "--link-mode",
@@ -388,7 +388,7 @@ def test_original_missing_provider_cli_whole_error_storage_and_report_recovery(
     assert isinstance(cases, list)
     selected = next(_object(row) for row in cases if _object(row)["case_id"] == case_id)
     source_digest = (
-        _METHOD_SOURCE if case_id == "verify-missing-local-provider" else _INITIALIZATION_SOURCE
+        _METHOD_SOURCE if case_id == "verify-missing-local-provider" else _INITIALISATION_SOURCE
     )
     case = _object(json.loads(_original(source_digest)))
     method_pin = _object(selected["complete_method_case"])

@@ -118,9 +118,9 @@ class ClockMethodInputs:
         Exact finite nonnegative declared nanosecond error per elapsed nanosecond.
         Source/model/calibration qualification remains a separate owning predicate.
     before_bounds, after_bounds : Mapping
-        All six source-encoding/holdover/adjustment/acquisition/mapping/quantization terms.
+        All six source-encoding/holdover/adjustment/acquisition/mapping/quantisation terms.
     use_terms, entry_terms : Mapping
-        All four acquisition/mapping/quantization/adjustment terms, without defaults.
+        All four acquisition/mapping/quantisation/adjustment terms, without defaults.
     acceptance : ClockAcceptanceInputs
         Whole original annual associations, six-term derivations and all raw sources.
         This remains distinct from the later request-bound before/after/use records.

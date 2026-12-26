@@ -108,7 +108,7 @@ def _failure(subject: str, pointer: str, *, unsupported: bool = False) -> Config
 
 
 def _population(value: JsonValue, *, subject: str, pointer: str) -> tuple[str, ...]:
-    """Check exact ordered string members without coercion, normalization or duplicates.
+    """Check exact ordered string members without coercion, normalisation or duplicates.
 
     Parameters
     ----------

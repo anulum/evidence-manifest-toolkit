@@ -34,7 +34,7 @@ def native_receipt_source_fault(
     Parameters
     ----------
     case : str
-        Named whole native certificate/key/scope/authorizing-source contradiction.
+        Named whole native certificate/key/scope/authorising-source contradiction.
     statement : dict
         Entire actual validation statement, re-signed by the caller after mutation.
     directory : Path

@@ -60,7 +60,7 @@ def reproduction_transition_matches(
     Returns
     -------
     bool
-        True only for exact whole canonical correspondence. This is no authorization,
+        True only for exact whole canonical correspondence. This is no authorisation,
         independent execution, comparison, Clock, non-use or class acceptance verdict.
 
     Raises

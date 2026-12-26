@@ -37,7 +37,7 @@ _PURPOSES = {
 
 
 def _valid_string(value: object) -> bool:
-    """Check nonempty exact Unicode strings without normalization.
+    """Check nonempty exact Unicode strings without normalisation.
 
     Parameters
     ----------

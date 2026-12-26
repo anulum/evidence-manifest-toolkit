@@ -26,7 +26,7 @@ def _storage_refusal() -> StorageError:
     Returns
     -------
     StorageError
-        Original storage_error code with no fabricated artifact location.
+        Original storage_error code with no fabricated artefact location.
     """
     return StorageError(
         Reason("storage_error", None, None, None, "The requested local storage operation failed.")
@@ -40,7 +40,7 @@ class OfflineStore:
     ----------
     directory : Path
         Existing flat store containing files named by the 64 lowercase digest hex digits.
-        Artifact labels and URLs never become paths; symlinks and special files are refused.
+        Artefact labels and URLs never become paths; symlinks and special files are refused.
 
     Notes
     -----

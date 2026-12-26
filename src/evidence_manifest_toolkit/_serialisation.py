@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — exact diagnostic result transport
 
-"""Serialize existing report values without assigning an evidence schema or eligibility."""
+"""Serialise existing report values without assigning an evidence schema or eligibility."""
 
 import rfc8785
 
@@ -81,7 +81,7 @@ def observation_mapping(observation: ReferenceObservation) -> dict[str, JsonValu
 
 
 def report_mapping(report: Inspection | Difference | VerificationReport) -> dict[str, JsonValue]:
-    """Serialize the existing closed result type field-for-field.
+    """Serialise the existing closed result type field-for-field.
 
     Parameters
     ----------
@@ -159,7 +159,7 @@ def error_bytes(operation: str, reasons: tuple[Reason, ...]) -> bytes:
     Parameters
     ----------
     operation : str
-        Actual recognized operation or the executable's invocation diagnostic context.
+        Actual recognised operation or the executable's invocation diagnostic context.
     reasons : tuple of Reason
         Whole deliberately authored refusal population; no exception text is substituted.
 

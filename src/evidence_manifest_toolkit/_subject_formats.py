@@ -64,7 +64,7 @@ def subject_format_reasons(
     Parameters
     ----------
     selected : StaticSchema or FixedFormat
-        Exact independent structural binding, never an artifact-selected executable.
+        Exact independent structural binding, never an artefact-selected executable.
     document : AcquiredDocument
         Whole identity-matching strict source with original numeric custody.
     reference : BlobRef

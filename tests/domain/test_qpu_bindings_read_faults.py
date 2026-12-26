@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 from tests.conftest import actual_strace as actual_strace
 from tests.conftest import source_python, traced_calls
-from tests.domain.test_cli_qpu_reference_sources import _materialize_store
+from tests.domain.test_cli_qpu_reference_sources import _materialise_store
 from tests.domain.test_qpu_reference_closure_sources import _canonical, _whole_report_sources
 from tests.domain.test_qpu_registry_sources import _construction_sources
 from tests.domain.test_verification_report_sources import _array, _mapping, _object
@@ -59,7 +59,7 @@ def _seal_arguments(directory: Path) -> list[str]:
     reason = _object(_array(report["reasons"])[0])
     report["reasons"] = [dict(reason, subject_ref=dict(snapshot.to_mapping()))]
     objects = directory / "objects"
-    _materialize_store(population, objects)
+    _materialise_store(population, objects)
     content = directory / "content.json"
     content.write_bytes(_canonical(report))
     registry_path = directory / "registry.json"

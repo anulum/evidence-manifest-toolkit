@@ -20,6 +20,11 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ### Changed
 
+- Texts, messages and own names use British spelling. The two commands that prepare the development
+  environment take `--artefacts` instead of `--artifacts`. Fields and values of records keep their
+  published spelling.
+- The installed descriptors of the entry method and of the native launch name the new digests of the
+  changed sources. A caller that selects either of them by its digest selects the new one.
 - The runtime and development locks move `rpds-py`, which the schema check uses, from 2026.9.1 to
   2026.12.2.
 - The development lock moves `markdown`, which renders the documentation, from 3.11.4 to 3.11.5.

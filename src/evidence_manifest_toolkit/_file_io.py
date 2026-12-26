@@ -68,7 +68,7 @@ def read_file(path: Path, *, max_bytes: int) -> bytes:
     Parameters
     ----------
     path : Path
-        Local caller-selected file, never a received artifact URL or executable.
+        Local caller-selected file, never a received artefact URL or executable.
     max_bytes : int
         Already validated positive acquisition cap before reading or allocating bytes.
 

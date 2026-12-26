@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — verified exact signer response and detached envelope
 
-"""Accept only an actual raw64 signature for the complete authorized statement message."""
+"""Accept only an actual raw64 signature for the complete authorised statement message."""
 
 from __future__ import annotations
 
@@ -40,11 +40,11 @@ def sign_statement(
     statement : Mapping
         Whole schema-valid native statement whose delegation/context/scope is already checked.
     signer : Signer
-        Explicit caller-owned actual adapter; this operation never loads artifact code.
+        Explicit caller-owned actual adapter; this operation never loads artefact code.
     expected_public_key : bytes
         Exact previously authenticated eligible delegation or pinned root public bytes.
     verifier : NativeVerifier
-        Actually initialized maintained verifier for the exact selected signature profile.
+        Actually initialised maintained verifier for the exact selected signature profile.
 
     Returns
     -------

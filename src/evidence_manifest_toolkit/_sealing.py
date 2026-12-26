@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — full immutable known-schema construction
 
-"""Construct complete known-schema content and optional current-authorized detached receipts."""
+"""Construct complete known-schema content and optional current-authorised detached receipts."""
 
 from ._budget import ReferenceBudget
 from ._caller_config import validate_trust_argument
@@ -19,7 +19,7 @@ from ._reference_paths import configuration_refusal
 from ._registry import validate_registry
 from ._registry_types import SchemaRegistry
 from ._results import SealResult
-from ._signature_provider import initialize_verifier
+from ._signature_provider import initialise_verifier
 from ._signer_response import sign_statement
 from ._signing_authority import signing_public_key
 from ._signing_request import construct_statement, validate_signing_request
@@ -45,7 +45,7 @@ def seal(
     content_json : bytes
         Entire original content; no identity, verdict, future link or timestamp is inserted.
     schema_id : str
-        Independently selected known schema, never chosen by artifact fields.
+        Independently selected known schema, never chosen by artefact fields.
     registry : SchemaRegistry
         Complete pinned static schemas, dependencies, common roles and closure selectors.
     resolver : Resolver
@@ -118,7 +118,7 @@ def seal(
     if fields is None or signer is None or checked_trust is None:
         return SealResult(content.canonical_content, content.content_ref, None)
     statement = construct_statement(fields, content=content)
-    verifier = initialize_verifier()
+    verifier = initialise_verifier()
     public_key = signing_public_key(
         statement,
         content=content,

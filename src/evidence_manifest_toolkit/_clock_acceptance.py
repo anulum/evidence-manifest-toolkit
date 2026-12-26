@@ -52,7 +52,7 @@ def calculate_acceptance_capture(
     -------
     ClockInterval
         Whole original declared acceptance interval after raw/sample/order/budget
-        checks. Declared error/calibration provenance, actual synchronization, six annual
+        checks. Declared error/calibration provenance, actual synchronisation, six annual
         predicates, physical source/model support and class admission remain required.
 
     Raises

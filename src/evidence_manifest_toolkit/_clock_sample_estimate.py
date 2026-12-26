@@ -47,7 +47,7 @@ def calculate_sample_estimate(
         Exact positive calibration of this sample's own original monotonic domain.
         A later invocation's rate is not an annual-input default.
     mapping_rule_ref : BlobRef
-        Whole selected daemon mapping, without artifact-selected executable code.
+        Whole selected daemon mapping, without artefact-selected executable code.
     subject : str
         Original policy identity for the prescribed Clock-unavailable diagnostic.
     budget : ReferenceBudget

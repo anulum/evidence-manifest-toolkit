@@ -132,7 +132,7 @@ def decode_reference(value: object, *, subject: Digest | None, pointer: str) -> 
 
 
 def reference_value(reference: BlobRef) -> dict[str, JsonValue]:
-    """Serialize the whole original reference without adding an absent schema declaration.
+    """Serialise the whole original reference without adding an absent schema declaration.
 
     Parameters
     ----------

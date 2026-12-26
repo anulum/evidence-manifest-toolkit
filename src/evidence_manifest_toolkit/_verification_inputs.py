@@ -39,7 +39,7 @@ from ._reproduction_history import ReproductionHistory
 from ._reproduction_record_relations import ReproductionRecordSources
 from ._schema_resources import StaticSchema
 from ._signature_obligations import SignatureObligationCheck
-from ._signature_provider import initialize_verifier
+from ._signature_provider import initialise_verifier
 from ._signature_rule_source import SignatureRuleSource
 from ._software_receipts import SoftwareReceiptCheck
 from ._successor_content import prepare_successor_content
@@ -148,7 +148,7 @@ class LegacyVerificationInvocation:
     trust : TrustContext
         Original validated legacy caller, never reconstructed from a V2 declaration.
     verifier : NativeVerifier
-        Actual maintained provider initialized at the original legacy boundary.
+        Actual maintained provider initialised at the original legacy boundary.
     """
 
     inputs: VerificationInputs
@@ -208,7 +208,7 @@ def acquire_verification_inputs(
         Exact selected policy reference and complete required claim/purpose/path populations.
     trust : TrustContext or successor context
         Entire explicit caller class, current/archive selection and fixed UTC. Source
-        acceptance remains an independent method obligation rather than an artifact bit.
+        acceptance remains an independent method obligation rather than an artefact bit.
     native_entry : native capture or None
         Actual V2 E captured at the public operation entry before source traversal;
         None only for the legacy method, without inventing a native sample.
@@ -216,16 +216,16 @@ def acquire_verification_inputs(
     Returns
     -------
     LegacyVerificationInvocation or SuccessorVerificationInvocation
-        Entire actual sources paired with the explicit original caller. Legacy initializes
+        Entire actual sources paired with the explicit original caller. Legacy initialises
         its verifier at the original boundary. Compatible actual software receipts select
         the provider only for their mathematical check; unsigned and source-only routes
-        initialize none. A declaration supplies no authority, Clock or current verdict.
+        initialise none. A declaration supplies no authority, Clock or current verdict.
 
     Raises
     ------
     ConfigurationError
         Limits, closed caller configuration, selected static registry, local policy grammar
-        or native verifier initialization is invalid.
+        or native verifier initialisation is invalid.
     InputRefused
         Strict content/envelope acquisition or an explicit shared bound is violated.
     """
@@ -241,7 +241,7 @@ def acquire_verification_inputs(
     schemas = validate_registry(registry, limits=limits, budget=budget, resolver=resolver)
     validate_policy_argument(policy, schemas=schemas)
     if isinstance(checked_trust, TrustContext):
-        verifier = initialize_verifier()
+        verifier = initialise_verifier()
         inputs = _acquire_selected_inputs(
             content_json,
             schema_id=schema_id,
@@ -381,7 +381,7 @@ def _acquire_selected_inputs(
             envelopes=envelopes,
             registry=registry,
             limits=budget.limits,
-            final_policy=selected_policy.artifact_source.document,
+            final_policy=selected_policy.artefact_source.document,
             policy_reference=policy.policy_ref,
             budget=budget,
             native_entry=bound_entry,
@@ -389,7 +389,7 @@ def _acquire_selected_inputs(
         if not isinstance(trust, TrustContext)
         and bound_entry is not None
         and selected_policy.clock_sources is not None
-        and selected_policy.artifact_source.document is not None
+        and selected_policy.artefact_source.document is not None
         else None
     )
     details = acquire_successor_source_details(

@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — explicit static registry configuration
 
-"""Represent owner-selected schemas and typed paths without loading artifact code."""
+"""Represent owner-selected schemas and typed paths without loading artefact code."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -112,7 +112,7 @@ class RegistryEntry:
     domain_support : str
         Not required, required_unqualified or required_qualified; no automatic admission.
     domain_verifier_ref, domain_qualification_ref : BlobRef or None
-        Actual selected data references, never artifact-supplied plugin handles.
+        Actual selected data references, never artefact-supplied plugin handles.
     """
 
     schema_id: str

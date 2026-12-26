@@ -56,13 +56,13 @@ def control_state_reasons(
     registry : SchemaRegistry
         Entire independently selected catalogue and original complete entries.
     verifier : NativeVerifier
-        Initialized maintained verifier for the exact whole native statement profile.
+        Initialised maintained verifier for the exact whole native statement profile.
 
     Returns
     -------
     tuple of Reason
         Every actual native interval/profile/issuer/signature/catalogue contradiction. No
-        prior approval, signer enrollment, clock or domain qualification is inferred.
+        prior approval, signer enrolment, clock or domain qualification is inferred.
     """
     reasons: list[Reason] = []
     if not verifier.public_key_valid(bootstrap.root_public_key):

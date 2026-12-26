@@ -23,7 +23,7 @@ class Utc(str):
     Parameters
     ----------
     raw : object
-        Original string content; no coercion, repair, normalization or precision loss.
+        Original string content; no coercion, repair, normalisation or precision loss.
 
     Notes
     -----

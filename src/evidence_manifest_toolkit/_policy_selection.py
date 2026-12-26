@@ -52,7 +52,7 @@ class PolicySelection:
     ----------
     source : ContextSource
         Original independent policy argument and all actual acquired bytes or refusals.
-    artifact_source : ContextSource
+    artefact_source : ContextSource
         Whole ordinary invocation policy P, equal to source for the legacy route.
     declaration : PolicyDeclaration or None
         Entire ordinary policy requirements; absent when its source is unavailable.
@@ -63,7 +63,7 @@ class PolicySelection:
         Entire independently selected successor Clock acquisition, configuration and
         closure. Source joins, actual entry and physical predicates remain separate.
     software_sources : SoftwareSources or None
-        Entire selected software stream/floor/archive/key-source initialization before
+        Entire selected software stream/floor/archive/key-source initialisation before
         Clock acquisition. Absent for unsigned/legacy/delegated; not signing authority.
     method_rules : MethodRuleSources or None
         Complete identity/validation and optional foreign source selection and closure,
@@ -77,7 +77,7 @@ class PolicySelection:
     """
 
     source: ContextSource
-    artifact_source: ContextSource
+    artefact_source: ContextSource
     declaration: PolicyDeclaration | None
     successor: Mapping[str, FrozenJson] | None
     clock_sources: ClockSources | None = None
@@ -180,7 +180,7 @@ def acquire_policy_selection(
     resolver: Resolver,
     budget: ReferenceBudget,
 ) -> PolicySelection:
-    """Acquire and pair whole original or successor policy without initializing authority.
+    """Acquire and pair whole original or successor policy without initialising authority.
 
     Parameters
     ----------
@@ -235,7 +235,7 @@ def acquire_policy_selection(
     value = cast(dict[str, JsonValue], document.value)
     successor = None
     successor_trust: SuccessorTrust | None = None
-    artifact_source = source
+    artefact_source = source
     if (
         policy.policy_ref.schema_id == _SUCCESSOR_POLICY
         or value.get("schema_id") == _SUCCESSOR_POLICY
@@ -266,7 +266,7 @@ def acquire_policy_selection(
             subject=policy.policy_ref.digest,
             pointer="/whole_legacy_artifact_policy_ref",
         )
-        artifact_source = acquire_context_source(
+        artefact_source = acquire_context_source(
             reference,
             expected_control=None,
             resolver=resolver,
@@ -274,14 +274,14 @@ def acquire_policy_selection(
             subject=policy.policy_ref.digest,
             pointer="/whole_legacy_artifact_policy_ref",
         )
-        if artifact_source.document is None:
-            if artifact_source.raw_bytes is None:
-                raise ReferenceUnavailable(artifact_source.reference)
-            raise InputRefused(artifact_source.reasons[0])
+        if artefact_source.document is None:
+            if artefact_source.raw_bytes is None:
+                raise ReferenceUnavailable(artefact_source.reference)
+            raise InputRefused(artefact_source.reasons[0])
     elif not isinstance(trust, TrustContext):
         raise _refusal(policy.policy_ref.digest, "/policy_ref")
     declaration = (
-        None if artifact_source.document is None else parse_policy_source(artifact_source.document)
+        None if artefact_source.document is None else parse_policy_source(artefact_source.document)
     )
     if (
         successor_trust is not None
@@ -376,7 +376,7 @@ def acquire_policy_selection(
     )
     return PolicySelection(
         source,
-        artifact_source,
+        artefact_source,
         declaration,
         successor,
         clock_sources,

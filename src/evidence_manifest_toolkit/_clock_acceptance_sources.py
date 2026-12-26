@@ -144,8 +144,8 @@ def acquire_acceptance_inputs(
         edges.append(
             (pointer, reader.field_source(value[field], subject=reference.digest, pointer=pointer))
         )
-    synchronization = cast(list[JsonValue], annual["raw_synchronization_refs"])
-    for index, raw in enumerate(synchronization):
+    synchronisation = cast(list[JsonValue], annual["raw_synchronization_refs"])
+    for index, raw in enumerate(synchronisation):
         pointer = "/raw_synchronization_refs/" + str(index)
         edges.append((pointer, reader.field_source(raw, subject=reference.digest, pointer=pointer)))
     samples: list[ClockMethodSource] = []
@@ -161,7 +161,7 @@ def acquire_acceptance_inputs(
         original = cast(dict[str, JsonValue], annual[name])
         if (
             association["clock_sample_raw_ref"] != original["clock_sample_raw_ref"]
-            or association["ntp_ref"] not in synchronization
+            or association["ntp_ref"] not in synchronisation
         ):
             raise clock_unavailable(subject, CLOCK_POINTER)
         for field, population in (("clock_sample_raw_ref", samples), ("ntp_ref", packets)):

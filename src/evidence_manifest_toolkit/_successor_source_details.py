@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — complete successor source and conditional Clock details
 
-"""Retain actual source initialization without converting it into legacy or native authority."""
+"""Retain actual source initialisation without converting it into legacy or native authority."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -170,7 +170,7 @@ def acquire_successor_source_details(
         and not any(receipt.reasons for receipt in protected_receipts)
         and clock is not None
         and selection.successor is not None
-        and selection.artifact_source.document is not None
+        and selection.artefact_source.document is not None
     ):
         if (
             selection.protected_sources is not None
@@ -189,7 +189,7 @@ def acquire_successor_source_details(
         signature = acquire_signature_rule(
             selection.successor,
             policy=policy,
-            final_policy=selection.artifact_source.document,
+            final_policy=selection.artefact_source.document,
             base_policy_reference=clock.sources.configurations["base_policy"].reference,
             content=content,
             resolver=resolver,
