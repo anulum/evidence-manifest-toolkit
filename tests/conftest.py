@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -34,6 +35,14 @@ CHILD_SECONDS = 120
 """Seconds after which a child process counts as hung; the limit does not measure speed."""
 _ADMISSION_PUBLISHERS = frozenset({"static_security"})
 _ADMISSION_READERS = frozenset({"dependency_alignment", "preflight"})
+
+
+def pytest_configure() -> None:
+    """Take the default interrupt handler, so that the children of the tests start with it.
+
+    A shell starts a background command with SIGINT ignored, and a child would inherit that.
+    """
+    signal.signal(signal.SIGINT, signal.default_int_handler)
 
 
 def pytest_collection_finish(session: pytest.Session) -> None:
