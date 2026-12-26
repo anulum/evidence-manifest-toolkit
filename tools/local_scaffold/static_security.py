@@ -34,7 +34,7 @@ from .provenance import public_bytes
 from .reports import Fault, Report
 
 _SIGNATURE = "src/evidence_manifest_toolkit/_native_signature.py"
-_SIGNATURE_SHA256 = "544396f6da74ed026b895bd046301242f4eb7f57c3e4a5059168130ae30c4820"
+_SIGNATURE_SHA256 = "659f0989eb3ab41d9b1aa94634fdd07480f1f011dd682d3204fc8ac98bef711b"
 _SOURCE_LINES = frozenset({14, 15})
 _CAPTURE = "src/evidence_manifest_toolkit/_timesyncd_capture.py"
 _CAPTURE_SHA256 = "085bb4b2b145cddfa96a94df609edff853f70f5a510cf506bf2f27dbb685178a"
@@ -102,7 +102,7 @@ def inspect_findings(
                 and line in _SOURCE_LINES
                 and signature is not None
                 and hashlib.sha256(signature).hexdigest() == _SIGNATURE_SHA256
-                and provider_version == "4.8.0"
+                and provider_version == "4.8.1"
             )
             or (
                 finding.get("filename") == _CAPTURE
@@ -139,7 +139,7 @@ def verify(root: Path, report: Report, timeout: float = LEAF_SECONDS) -> None:
     Notes
     -----
     Bandit labels these exact imports as deprecated PyCrypto. They import the
-    maintained PyCryptodome 4.8.0 provider. Whole source identity,
+    maintained PyCryptodome 4.8.1 provider. Whole source identity,
     exact native locations and the complete installed producer graph must agree;
     other B413 findings remain refusals. Native severity and confidence stay all.
     The NTP capture module's subprocess import and its one fixed call are admitted

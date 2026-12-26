@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "8f2c3566b0a7092884dccd5f36b7ff8af270fd4e2b08ff451ec51f4bae749642",
+  "lock_sha256": "b390061cf8b4f6260f4d912aa7075acd2568c32ab010d620866f6e09e5ae8e44",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -2320,37 +2320,37 @@
       "license_files": [
         {
           "bytes": 3690,
-          "path": "pycryptodome-4.8.0.dist-info/licenses/LICENSE.rst",
+          "path": "pycryptodome-4.8.1.dist-info/licenses/LICENSE.rst",
           "sha256": "a260ad1a6f7137cfc79d371529818ec279a27a97bd86e02ebbf1900a23087955"
         },
         {
           "bytes": 16152,
-          "path": "pycryptodome-4.8.0.dist-info/licenses/src/mldsa-native/LICENSE",
+          "path": "pycryptodome-4.8.1.dist-info/licenses/src/mldsa-native/LICENSE",
           "sha256": "22f7173776d0a36d3f13ec1f45d51e0502e67d17e384bddf39690d833974ff93"
         },
         {
           "bytes": 16119,
-          "path": "pycryptodome-4.8.0.dist-info/licenses/src/mlkem-native/LICENSE",
+          "path": "pycryptodome-4.8.1.dist-info/licenses/src/mlkem-native/LICENSE",
           "sha256": "1c730e3c2cd4f70e058519ef3e910d8bdd4ed822ae2ce689f3c63d32fc52314b"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "dbe9654ef0e977c6db061d2f991c513ce9460395c729beeafecfcac33810a6e1",
+      "metadata_sha256": "8797655242d46a051bfeae0509daac4a28ee87ca1c91d998561cc5fcf10de473",
       "name": "pycryptodome",
-      "official_metadata_sha256": "dbae53262d0b1c95758f539a897c1ba92ca9f743c708204c44dec8f07c46777e",
+      "official_metadata_sha256": "1ac751cacdab5458709f324d0dfc64b4200df4eec062b5f041c326a5844f0943",
       "requires_dist": [
         "pytest; extra == \"test\"",
         "pycryptodome-test-vectors; extra == \"test\""
       ],
       "role": "direct",
       "source_artifact": {
-        "bytes": 3634551,
-        "filename": "pycryptodome-4.8.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "bytes": 3640834,
+        "filename": "pycryptodome-4.8.1-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
         "kind": "bdist_wheel",
-        "sha256": "5e9e11bd78cd597c1b1c77097f5538c769de9fe3197619a83d089042359ba7d4",
-        "url": "https://files.pythonhosted.org/packages/d0/03/2573163d7d9f89d573791672c5f2b7bd46cf39300e8f3e88599d4b8e2a7b/pycryptodome-4.8.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        "sha256": "f71ef802f0a9bc3eecd5c0518b4794beb2e547aa5e4f674ba3c1bbb82c36d869",
+        "url": "https://files.pythonhosted.org/packages/31/9e/154ba006d67d1863244dbef26004bf995a0c28e142230fe10dda6167059d/pycryptodome-4.8.1-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
       },
-      "version": "4.8.0"
+      "version": "4.8.1"
     },
     {
       "license_classifiers": [],

@@ -48,11 +48,11 @@ _REFUSED = (
 @pytest.mark.parametrize(
     ("name", "original", "changed", "expected"),
     (
-        ("__init__.py", "", "", ["4.8.0"]),
+        ("__init__.py", "", "", ["4.8.1"]),
         (
             "__init__.py",
+            '= (4, 8, "1")',
             '= (4, 8, "0")',
-            '= (4, 7, "0")',
             [_REFUSED, "Unsupported local point provider version."],
         ),
         (

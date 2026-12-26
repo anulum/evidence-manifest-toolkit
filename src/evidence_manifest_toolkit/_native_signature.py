@@ -15,7 +15,7 @@ from Crypto.PublicKey.ECC import EccKey
 from Crypto.Signature.eddsa import import_public_key
 
 _ORDER = 2**252 + 27742317777372353535851937790883648493
-_PROVIDER_VERSION = "4.8.0"
+_PROVIDER_VERSION = "4.8.1"
 _BASE = b"\x58" + b"\x66" * 31
 _TEST_KEY = bytes.fromhex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
 _TEST_SIGNATURE = bytes.fromhex(

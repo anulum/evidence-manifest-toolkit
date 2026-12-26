@@ -141,7 +141,7 @@ def check(root: Path, report: Report) -> dict[str, Json] | None:
             [
                 "jsonschema==4.26.0",
                 "referencing==0.37.0",
-                "pycryptodome==4.8.0",
+                "pycryptodome==4.8.1",
                 "rfc8785==0.1.4+emt.1",
             ],
         ),
