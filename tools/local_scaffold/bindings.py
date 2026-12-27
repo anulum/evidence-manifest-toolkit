@@ -55,10 +55,10 @@ SCHEMA_SHA256: Final = "d2bb021e790ea95db433da60ed96ead22865340b4e02d46710bb9789
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "872a21f595aa13f8a5f667fbd86a31927976cb2067db10c8d3014ccae668f13c"
+PROVENANCE_SHA256: Final = "f7e034c5142482ed149236a3fbeec3e1bd2fbfe293ff1dd6c81d8dd0efb7b246"
 
 
-LOCK_SHA256: Final = "7b5595282b060c4e96870f530c60a9189cd9232ea1c639655e5ef6ac01e25f81"
+LOCK_SHA256: Final = "06a5f71e1eaefaaa8bf9c0d39bfeb823893ac430ba0527a34a85da30237671e6"
 
 
 EXPECTED_GRAPH: Final = {
@@ -170,7 +170,7 @@ EXPECTED_GRAPH: Final = {
     "uv": "0.14.0",
     "virtualenv": "21.19.0",
     "watchdog": "7.1.1",
-    "webcolors": "25.10.0",
+    "webcolors": "26.12.0",
     "yamllint": "1.38.0",
     "zizmor": "1.33.1",
 }

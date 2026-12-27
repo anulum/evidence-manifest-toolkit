@@ -59,6 +59,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   2026.12.2.
 - The development lock moves `markdown`, which renders the documentation, from 3.11.4 to 3.11.5.
 - The development and interpreter locks move `coverage`, which measures the tests, from 7.18.0 to 7.18.1.
+- The development lock moves `webcolors`, which jsonschema loads for its colour formats, from 25.10.0
+  to 26.12.0.
 - The development lock moves `jsonpointer` from 3.12 to 3.13, the type stubs of jsonschema to
   their release of 24 December 2026, those of Markdown to 23 December and those of PyYAML to
   26 December.
