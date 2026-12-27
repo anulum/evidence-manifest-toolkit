@@ -119,6 +119,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - The tests of time limits leave a busy machine two seconds or more to end a program.
 - The lint in the preflight accepts the complexity ceiling of the tests. It applied the lower one of
   the source folders to them and refused five functions.
+- Seven tests that change a file during a check stop the process first. Before, they had to be faster
+  than the next step of the check, which a slow disk does not always allow.
 
 ### Removed
 

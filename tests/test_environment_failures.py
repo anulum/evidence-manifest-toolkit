@@ -8,13 +8,12 @@
 
 """Exercise unavailable real dependencies and process-local kernel refusals."""
 
-import ctypes
 import fcntl
 import hashlib
 import json
 import os
-import select
 import shutil
+import signal
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -24,7 +23,18 @@ from typing import cast
 
 import pytest
 
-from tests.conftest import CHILD_SECONDS, SOURCE, admission_lease, payload, snapshots, source_python
+from tests.conftest import (
+    CHILD_SECONDS,
+    SOURCE,
+    admission_lease,
+    await_stop,
+    payload,
+    restore,
+    snapshots,
+    source_python,
+    stop,
+    traced_lines,
+)
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -392,9 +402,9 @@ def test_actual_complete_producer_graph_refusals(
 
 
 def test_actual_producer_metadata_disappears_after_graph_read(
-    root: Path, genuine_graph_python: Path
+    root: Path, genuine_graph_python: Path, actual_strace: Path, tmp_path: Path
 ) -> None:
-    """A real post-discovery metadata loss stays refused and restores the actual producer."""
+    """Remove real METADATA behind its first read and refuse the later native reopen."""
     prefix = genuine_graph_python.parents[1]
     with genuine_graph_lock(prefix.parent), admission_lease(exclusive=False):
         qualify_complete_graph(genuine_graph_python)
@@ -402,26 +412,40 @@ def test_actual_producer_metadata_disappears_after_graph_read(
         original = metadata.read_bytes()
         held = metadata.with_name("METADATA.actual-retained")
         assert not held.exists()
-        libc = ctypes.CDLL(None, use_errno=True)
-        descriptor = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
-        assert descriptor >= 0
-        assert libc.inotify_add_watch(descriptor, os.fsencode(metadata), 0x10) >= 0
+        trace = tmp_path / "actual-metadata-reopen.native-trace"
         process = subprocess.Popen(
-            source_python(
-                str(SOURCE / "tools/check_dependency_alignment.py"),
-                "--root",
-                str(root),
-                "--json",
-                executable=str(genuine_graph_python),
-            ),
+            [
+                str(actual_strace),
+                "-f",
+                "--kill-on-exit",
+                "-yy",
+                "-s",
+                "4096",
+                "-o",
+                str(trace),
+                "-P",
+                str(metadata),
+                "-e",
+                "trace=openat,close",
+                "-e",
+                "inject=close:signal=SIGSTOP:when=1",
+                *source_python(
+                    str(SOURCE / "tools/check_dependency_alignment.py"),
+                    "--root",
+                    str(root),
+                    "--json",
+                    executable=str(genuine_graph_python),
+                ),
+            ],
             cwd=SOURCE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
+        tracee: int | None = None
         try:
-            assert select.select([descriptor], [], [], CHILD_SECONDS)[0]
-            assert os.read(descriptor, 4096)
+            tracee = await_stop(process, trace, "The first read of METADATA was not observed.")
             metadata.rename(held)
+            os.kill(tracee, signal.SIGCONT)
             stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
             record = payload(
                 subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
@@ -436,13 +460,14 @@ def test_actual_producer_metadata_disappears_after_graph_read(
                 not isinstance(reason, dict) or reason["code"] != "unexpected_fault"
                 for reason in reasons
             )
+            lines = traced_lines(trace)
+            opens = [line for line in lines if "openat(" in line and str(metadata) in line]
+            assert "O_RDONLY" in opens[0] and "ENOENT" not in opens[0]
+            assert opens[1:] and all("ENOENT" in line for line in opens[1:]), opens
+            assert held.read_bytes() == original and not metadata.exists()
         finally:
-            if process.poll() is None:
-                process.kill()
-            process.wait(timeout=CHILD_SECONDS)
-            os.close(descriptor)
-            if held.exists():
-                held.rename(metadata)
+            stop(process, resume=tracee)
+            restore(held, metadata)
         assert metadata.read_bytes() == original
         qualify_complete_graph(genuine_graph_python)
 

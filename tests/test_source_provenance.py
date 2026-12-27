@@ -8,12 +8,10 @@
 
 """Check native ownership, immutable asset provenance and real REUSE output."""
 
-import ctypes
 import hashlib
 import json
 import math
 import os
-import select
 import signal
 import subprocess
 import time
@@ -28,12 +26,15 @@ from local_scaffold.reports import Fault, Report
 from tests.conftest import (
     CHILD_SECONDS,
     SOURCE,
+    await_stop,
     change,
     payload,
     run_guard,
     snapshots,
     source_python,
+    stop,
     traced_calls,
+    traced_lines,
 )
 from tests.test_atomic_publication import actual_strace as actual_strace
 
@@ -418,18 +419,17 @@ def test_a_tree_at_the_size_limit_leaves_no_room_for_the_licence_report(tmp_path
 
 
 @pytest.mark.parametrize("case", ["source-bytes", "cache-kind", "deadline"])
-def test_real_native_licence_input_change_is_refused(root: Path, case: str) -> None:
-    """Actual kernel events expose changed bytes, cache links and elapsed deadlines."""
-    original = (root / "README.md").read_bytes()
+def test_real_native_licence_input_change_is_refused(
+    root: Path, case: str, actual_strace: Path, tmp_path: Path
+) -> None:
+    """Stop the check behind an actual native read, change its input or let its time run out."""
+    document = root / "README.md"
+    original = document.read_bytes()
     cache = root / ".tool-cache"
     held = root.parent / "actual-retained-original-cache"
     assert not held.exists()
     # The operation keeps four seconds for its cleanup; the licence checker gets the rest.
     limit = 60 if case == "deadline" else 90
-    libc = ctypes.CDLL(None, use_errno=True)
-    descriptor = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
-    assert descriptor >= 0
-    assert libc.inotify_add_watch(descriptor, os.fsencode(root / "README.md"), 0x10) >= 0
     program = """import json,sys
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
@@ -442,30 +442,53 @@ except Fault as fault:
     print(json.dumps({'code':fault.code,'exit_code':fault.exit_code}))
     sys.exit(fault.exit_code)
 """
+    trace = tmp_path / (case + "-licence-original-read.native-trace")
+    arguments = [
+        str(actual_strace),
+        "-f",
+        "--kill-on-exit",
+        "-yy",
+        "-s",
+        "4096",
+        "-o",
+        str(trace),
+        "-P",
+        str(document),
+        "-P",
+        "README.md",
+        "-e",
+        "trace=openat,close",
+        "-e",
+        "inject=close:signal=SIGSTOP:when=" + ("2" if case == "deadline" else "1"),
+    ]
     process = subprocess.Popen(
-        source_python("-I", "-c", program, str(SOURCE / "tools"), str(root), str(limit)),
+        [
+            *arguments,
+            *source_python("-I", "-c", program, str(SOURCE / "tools"), str(root), str(limit)),
+        ],
         cwd=SOURCE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
+    tracee: int | None = None
     try:
-        assert select.select([descriptor], [], [], limit)[0]
-        assert os.read(descriptor, 4096)
+        tracee = await_stop(process, trace, "The read of README.md was not observed.")
         if case == "source-bytes":
-            (root / "README.md").write_bytes(original + b"\nActual received input changed.\n")
+            document.write_bytes(original + b"\nActual received input changed.\n")
         elif case == "cache-kind":
             cache.rename(held)
             cache.symlink_to(held, target_is_directory=True)
         else:
-            assert select.select([descriptor], [], [], limit)[0]
-            assert os.read(descriptor, 4096)
-            os.kill(process.pid, signal.SIGSTOP)
             time.sleep(limit + 1)
-            os.kill(process.pid, signal.SIGCONT)
+        os.kill(tracee, signal.SIGCONT)
         stdout, stderr = process.communicate(timeout=limit + 10)
         expected = 3 if case == "deadline" else 2
         assert process.returncode == expected, (stdout, stderr)
-        assert not stderr, stderr
+        notice = b'%s: Requested path "README.md" resolved into "%s"\n' % (
+            bytes(actual_strace),
+            os.path.realpath(SOURCE / "README.md").encode(),
+        )
+        assert stderr in (b"", notice), stderr
         assert json.loads(stdout) == {
             "code": {
                 "source-bytes": "source_identity_mismatch",
@@ -474,17 +497,18 @@ except Fault as fault:
             }[case],
             "exit_code": expected,
         }
+        lines = traced_lines(trace)
+        opens = [line for line in lines if "openat(" in line and str(document) in line]
+        assert len(opens) == 2 and all("O_RDONLY" in line for line in opens), lines
+        assert any("SIGSTOP" in line and "SI_KERNEL" in line for line in lines)
+        assert any("SIGCONT" in line for line in lines)
     finally:
-        if process.poll() is None:
-            os.kill(process.pid, signal.SIGCONT)
-            process.kill()
-        process.wait(timeout=CHILD_SECONDS)
-        os.close(descriptor)
-        (root / "README.md").write_bytes(original)
+        stop(process, resume=tracee)
+        document.write_bytes(original)
         if held.exists():
             cache.unlink()
             held.rename(cache)
-    assert (root / "README.md").read_bytes() == original
+    assert document.read_bytes() == original
     assert cache.is_dir() and not cache.is_symlink() and not held.exists()
 
 

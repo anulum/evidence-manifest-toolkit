@@ -19,8 +19,9 @@ import shutil
 import signal
 import subprocess
 import sys
-from collections.abc import Iterator
-from contextlib import AbstractContextManager, contextmanager, nullcontext
+import time
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext, suppress
 from pathlib import Path
 from typing import cast
 
@@ -326,6 +327,138 @@ def traced_calls(trace: Path) -> list[bytes]:
             unfinished[process] = len(lines)
         lines.append(line)
     return lines
+
+
+def traced_lines(trace: Path) -> list[str]:
+    """Read a record of strace as text, with every call on one line; see `traced_calls`."""
+    return [line.decode() for line in traced_calls(trace)]
+
+
+def stop(
+    process: subprocess.Popen[bytes],
+    *,
+    group: bool = False,
+    resume: int | None = None,
+) -> None:
+    """Kill a native child that is still running, then reap it.
+
+    Parameters
+    ----------
+    process : subprocess.Popen[bytes]
+        Child the test started; one that already exited is only reaped.
+    group : bool
+        Kill the child's whole process group, for a child started in its own session.
+    resume : int | None
+        A stopped traced process to continue first, so the kill is not held by its stop.
+    """
+    if process.poll() is None:
+        if resume is not None:
+            with suppress(ProcessLookupError):
+                os.kill(resume, signal.SIGCONT)
+        if group:
+            os.killpg(process.pid, signal.SIGKILL)
+        else:
+            process.kill()
+    process.wait(timeout=CHILD_SECONDS)
+
+
+@contextmanager
+def held_process(identifier: int) -> Iterator[None]:
+    """Stop a process while the test changes what it reads next, then let it go on.
+
+    Parameters
+    ----------
+    identifier : int
+        The process, which at this time waits for one of its own children.
+    """
+    os.kill(identifier, signal.SIGSTOP)
+    try:
+        yield
+    finally:
+        os.kill(identifier, signal.SIGCONT)
+
+
+def await_stop(process: subprocess.Popen[bytes], trace: Path, message: str) -> int:
+    """Wait until an injected SIGSTOP holds a traced process, and name that process.
+
+    With ``inject=CALL:signal=SIGSTOP`` strace lets the call run and stops the process behind it.
+    The process waits there until the test sends SIGCONT. A change in between needs no time
+    window, so a slow disk cannot make it late.
+
+    Parameters
+    ----------
+    process : subprocess.Popen[bytes]
+        The running strace.
+    trace : Path
+        Its record.
+    message : str
+        Failure stated when no stop is recorded in time.
+
+    Returns
+    -------
+    int
+        Identifier of the stopped process.
+    """
+    stopped: list[int] = []
+
+    def reached() -> bool:
+        """Read the recorded stop."""
+        lines = traced_lines(trace)
+        stopped[:] = [
+            int(line.split()[0]) for line in lines if "--- stopped by SIGSTOP ---" in line
+        ]
+        assert stopped or process.poll() is None, lines
+        return bool(stopped)
+
+    poll_until(reached, message, seconds=CHILD_SECONDS)
+    return stopped[0]
+
+
+def restore(held: Path, original: Path, *, replace: bool = False) -> None:
+    """Move a held original back after an interrupted test.
+
+    Parameters
+    ----------
+    held : Path
+        Where the test moved the original; nothing happens when it is absent.
+    original : Path
+        The original's own path.
+    replace : bool
+        Remove what the test put in the original's place first.
+    """
+    if held.exists():
+        if replace:
+            original.unlink()
+        held.rename(original)
+
+
+def poll_until(
+    step: Callable[[], bool], message: str, *, seconds: float, interval: float = 0.001
+) -> None:
+    """Repeat a step until it reports completion, failing after a native deadline.
+
+    Parameters
+    ----------
+    step : Callable[[], bool]
+        Observes the native event and acts on it, returning True once it has.
+    message : str
+        Failure stated when the event is not observed in time.
+    seconds : float
+        Deadline, measured on the monotonic clock.
+    interval : float
+        Pause between observations.
+
+    Raises
+    ------
+    AssertionError
+        Raised with ``message`` when the step has not completed by the deadline.
+    """
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if step():
+            return
+        time.sleep(interval)
+    raise AssertionError(message)
 
 
 def closed_stdout(gate: str, root: Path) -> int:

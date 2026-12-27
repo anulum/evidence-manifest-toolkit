@@ -8,14 +8,12 @@
 
 """Validate actual public pages, native source documentation and strict rendering."""
 
-import ctypes
 import json
 import os
 import re
-import select
 import signal
-import struct
 import subprocess
+import sys
 import time
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -25,7 +23,20 @@ import pytest
 
 from local_scaffold.documentation import verify
 from local_scaffold.reports import Report
-from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, snapshots, source_python
+from tests.conftest import (
+    CHILD_SECONDS,
+    SOURCE,
+    await_stop,
+    held_process,
+    payload,
+    poll_until,
+    restore,
+    run_guard,
+    snapshots,
+    source_python,
+    stop,
+    traced_lines,
+)
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -221,54 +232,76 @@ def test_received_template_refusal_prevents_execution(root: Path, fault: str) ->
     )
 
 
-def test_late_received_template_and_config_changes_cannot_execute(root: Path) -> None:
-    """Only captured pinned bytes reach the renderer after real input substitution."""
+def test_late_received_template_and_config_changes_cannot_execute(
+    root: Path, tmp_path: Path, actual_strace: Path
+) -> None:
+    """Change template and config while the genuine renderer is stopped behind its exec."""
     cache = root / ".tool-cache"
     marker = root.parent / "late-received-template-was-executed"
-    libc = ctypes.CDLL(None, use_errno=True)
-    descriptor = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
-    assert descriptor >= 0
-    assert libc.inotify_add_watch(descriptor, os.fsencode(cache), 0x100) >= 0
+    trace = tmp_path / "actual-captured-documentation-config.native-trace"
+    interpreter = Path(sys.executable)
+    resolved = interpreter.resolve()
+    # strace -P on a link traces the link and its target and announces the resolution once.
+    notice = (
+        f'{actual_strace}: Requested path "{interpreter}" resolved into "{resolved}"\n'.encode()
+        if resolved != interpreter
+        else b""
+    )
     process = subprocess.Popen(
-        source_python(str(SOURCE / "tools/check_documentation.py"), "--root", str(root), "--json"),
+        [
+            str(actual_strace),
+            "-f",
+            "--seccomp-bpf",
+            "--kill-on-exit",
+            "-yy",
+            "-s",
+            "4096",
+            "-o",
+            str(trace),
+            "-P",
+            str(interpreter),
+            "-e",
+            "trace=execve",
+            "-e",
+            "inject=execve:signal=SIGSTOP",
+            *source_python(
+                str(SOURCE / "tools/check_documentation.py"), "--root", str(root), "--json"
+            ),
+        ],
         cwd=SOURCE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    changed = False
+    tracee: int | None = None
     try:
-        deadline = time.monotonic() + CHILD_SECONDS
-        while not changed and time.monotonic() < deadline:
-            assert select.select([descriptor], [], [], max(0, deadline - time.monotonic()))[0]
-            data = os.read(descriptor, 65536)
-            offset = 0
-            while offset < len(data):
-                _, mask, _, length = struct.unpack_from("iIII", data, offset)
-                name = data[offset + 16 : offset + 16 + length].split(b"\0", 1)[0].decode()
-                offset += 16 + length
-                if mask & 0x100 and name.startswith("renderer-"):
-                    assert libc.inotify_add_watch(descriptor, os.fsencode(cache / name), 0x8) >= 0
-                elif mask & 0x8 and name == "mkdocs.yml":
-                    template = root / "overrides/main.html"
-                    template.write_text(
-                        template.read_text()
-                        + "\n{{ cycler.__init__.__globals__.os.system("
-                        + repr("touch " + str(marker))
-                        + ") }}\n"
-                    )
-                    (root / "mkdocs.yml").write_text("plugins: [received-uninstalled-plugin]\n")
-                    changed = True
-        assert changed
+        # strace does not stop the check itself, the program that it starts.
+        tracee = await_stop(process, trace, "The renderer's exec was not observed.")
+        [captured] = cache.glob("renderer-*/mkdocs.yml")
+        captured_text = captured.read_text()
+        assert captured_text.endswith("\n") and "docs_dir: " in captured_text
+        assert captured.parent.parent == cache and not captured.is_symlink()
+        assert str(root / "docs") in captured_text and str(root / "tools") in captured_text
+        template = root / "overrides/main.html"
+        assert (captured.parent / "overrides/main.html").read_bytes() == template.read_bytes()
+        template.write_text(
+            template.read_text()
+            + "\n{{ cycler.__init__.__globals__.os.system("
+            + repr("touch " + str(marker))
+            + ") }}\n"
+        )
+        (root / "mkdocs.yml").write_text("plugins: [received-uninstalled-plugin]\n")
         before = snapshots(root)
+        os.kill(tracee, signal.SIGCONT)
         stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
-        payload(subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 0)
+        assert stderr.startswith(notice), stderr
+        received = stderr.removeprefix(notice)
+        payload(subprocess.CompletedProcess(process.args, process.returncode, stdout, received), 0)
         assert not marker.exists()
         assert snapshots(root) == before
+        raw = trace.read_bytes()
+        assert raw.count(b"execve(") == 2 and raw.count(b"--- stopped by SIGSTOP ---") == 1
     finally:
-        if process.poll() is None:
-            process.kill()
-        process.wait(timeout=CHILD_SECONDS)
-        os.close(descriptor)
+        stop(process, resume=tracee)
     assert not any(p.name.startswith(("renderer-", "docs-")) for p in cache.iterdir())
 
 
@@ -406,50 +439,75 @@ def test_actual_event_loop_startup_interruption_has_no_resource_warnings(
 
 
 @pytest.mark.parametrize("fault", ["missing-index", "private-directory", "private-symlink"])
-def test_actual_renderer_success_with_missing_output_is_refused(root: Path, fault: str) -> None:
-    """Genuine renderer success cannot pass missing or private real output paths."""
+def test_actual_renderer_success_with_missing_output_is_refused(
+    root: Path, fault: str, tmp_path: Path, actual_strace: Path
+) -> None:
+    """Observe actual index close and refuse changed output after native success."""
     cache = root / ".tool-cache"
-    libc = ctypes.CDLL(None, use_errno=True)
-    descriptor = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
-    assert descriptor >= 0
-    assert libc.inotify_add_watch(descriptor, os.fsencode(cache), 0x100) >= 0
     before = snapshots(root)
+    trace = tmp_path / (fault + "-actual-renderer-output.native-trace")
     process = subprocess.Popen(
-        source_python(str(SOURCE / "tools/check_documentation.py"), "--root", str(root), "--json"),
+        [
+            str(actual_strace),
+            "-f",
+            "--seccomp-bpf",
+            "--kill-on-exit",
+            "-yy",
+            "-s",
+            "4096",
+            "-o",
+            str(trace),
+            "-e",
+            "trace=execve,close,exit_group",
+            "-e",
+            "inject=exit_group:delay_enter=2s",
+            *source_python(
+                str(SOURCE / "tools/check_documentation.py"), "--root", str(root), "--json"
+            ),
+        ],
         cwd=SOURCE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    removed = False
-    directory: Path | None = None
+    renderer_pid = -1
     try:
-        deadline = time.monotonic() + CHILD_SECONDS
-        while not removed and time.monotonic() < deadline:
-            assert select.select([descriptor], [], [], max(0, deadline - time.monotonic()))[0]
-            data = os.read(descriptor, 65536)
-            offset = 0
-            while offset < len(data):
-                _, mask, _, length = struct.unpack_from("iIII", data, offset)
-                name = data[offset + 16 : offset + 16 + length].split(b"\0", 1)[0].decode()
-                offset += 16 + length
-                if mask & 0x100 and name.startswith("docs-"):
-                    directory = cache / name
-                    assert libc.inotify_add_watch(descriptor, os.fsencode(directory), 0x8) >= 0
-                elif mask & 0x8 and name == "index.html":
-                    assert directory is not None and directory.is_dir()
-                    index = directory / name
-                    assert index.is_file() and index.stat().st_size > 0
-                    if fault == "missing-index":
-                        index.unlink()
-                    elif fault == "private-directory":
-                        (directory / "internal").mkdir()
-                        (directory / "internal/retained-owner-record.txt").write_bytes(
-                            b"actual retained private output bytes"
-                        )
-                    else:
-                        (directory / "internal").symlink_to(directory / "absent-private-target")
-                    removed = True
-        assert removed
+
+        def index_closed() -> bool:
+            """Change the rendered output once the renderer closes its written index."""
+            nonlocal renderer_pid
+            lines = traced_lines(trace)
+            closes = [
+                line
+                for line in lines
+                if "close(" in line
+                and str(cache) + "/docs-" in line
+                and "/index.html>" in line
+                and "= 0" in line
+            ]
+            if not closes:
+                assert process.poll() is None, lines
+                return False
+            renderer_pid = int(closes[0].split()[0])
+            index = Path(closes[0].split("<", 1)[1].split(">", 1)[0])
+            directory = index.parent
+            # The renderer ends two seconds later at the earliest; its caller waits stopped.
+            with held_process(int(lines[0].split()[0])):
+                assert directory.parent == cache and not directory.is_symlink()
+                assert index.is_file() and index.stat().st_size > 0
+                if fault == "missing-index":
+                    index.unlink()
+                elif fault == "private-directory":
+                    (directory / "internal").mkdir()
+                    (directory / "internal/retained-owner-record.txt").write_bytes(
+                        b"actual retained private output bytes"
+                    )
+                else:
+                    (directory / "internal").symlink_to(directory / "absent-private-target")
+            return True
+
+        poll_until(
+            index_closed, "Actual renderer index close was not observed.", seconds=CHILD_SECONDS
+        )
         stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         value = payload(
             subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
@@ -466,11 +524,19 @@ def test_actual_renderer_success_with_missing_output_is_refused(root: Path, faul
                 "detail": "Required local infrastructure condition failed: " + code + ".",
             }
         ]
+        native_lines = traced_lines(trace)
+        assert any(
+            line.startswith(str(renderer_pid) + " ")
+            and "execve(" in line
+            and '"mkdocs", "build"' in line
+            for line in native_lines
+        )
+        assert any(
+            line.startswith(str(renderer_pid) + " ") and "+++ exited with 0 +++" in line
+            for line in native_lines
+        )
     finally:
-        if process.poll() is None:
-            process.kill()
-        process.wait(timeout=CHILD_SECONDS)
-        os.close(descriptor)
+        stop(process)
     assert snapshots(root) == before
     assert not any(path.name.startswith("docs-") for path in cache.iterdir())
 
@@ -478,31 +544,29 @@ def test_actual_renderer_success_with_missing_output_is_refused(root: Path, faul
 def test_real_cache_link_after_configuration_read_is_refused(
     root: Path, tmp_path: Path, actual_strace: Path
 ) -> None:
-    """A genuine late cache substitution is refused before creating renderer output."""
+    """Replace the actual cache while the check is stopped behind its close of the config."""
     cache = root / ".tool-cache"
+    configuration = root / "mkdocs.yml"
     held = root.parent / "actual-retained-documentation-cache"
     assert not held.exists()
     before = snapshots(root)
-    libc = ctypes.CDLL(None, use_errno=True)
-    descriptor = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
-    assert descriptor >= 0
-    assert libc.inotify_add_watch(descriptor, os.fsencode(root / "mkdocs.yml"), 0x10) >= 0
     trace = tmp_path / "actual-late-documentation-cache.native-trace"
     process = subprocess.Popen(
         [
             str(actual_strace),
             "-f",
-            "-qq",
+            "--kill-on-exit",
+            "-yy",
             "-s",
             "4096",
             "-o",
             str(trace),
+            "-P",
+            str(configuration),
             "-e",
-            "trace=newfstatat,lstat,stat,statx,openat,close,execve,exit_group",
+            "trace=close",
             "-e",
-            "inject=newfstatat:delay_enter=1ms",
-            "-e",
-            "inject=lstat:delay_enter=1ms",
+            "inject=close:signal=SIGSTOP:when=1",
             *source_python(
                 str(SOURCE / "tools/check_documentation.py"), "--root", str(root), "--json"
             ),
@@ -512,11 +576,12 @@ def test_real_cache_link_after_configuration_read_is_refused(
         stderr=subprocess.PIPE,
         start_new_session=True,
     )
+    tracee: int | None = None
     try:
-        assert select.select([descriptor], [], [], CHILD_SECONDS)[0]
-        assert os.read(descriptor, 4096)
+        tracee = await_stop(process, trace, "The read of the configuration was not observed.")
         cache.rename(held)
         cache.symlink_to(held, target_is_directory=True)
+        os.kill(tracee, signal.SIGCONT)
         stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         value = payload(
             subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
@@ -529,17 +594,12 @@ def test_real_cache_link_after_configuration_read_is_refused(
                 "repository_inventory.symlink-entry.",
             }
         ]
-        raw = trace.read_bytes()
-        assert b"DELAYED" in raw and os.fsencode(root / "mkdocs.yml") in raw
-        assert os.fsencode(cache) in raw and b"S_IFLNK" in raw
+        closes = [line for line in traced_lines(trace) if "close(" in line]
+        assert closes[0].startswith(str(tracee) + " ") and closes[0].endswith("= 0")
+        assert str(configuration) in closes[0]
     finally:
-        if process.poll() is None:
-            os.killpg(process.pid, signal.SIGKILL)
-        process.wait(timeout=CHILD_SECONDS)
-        os.close(descriptor)
-        if held.exists():
-            cache.unlink()
-            held.rename(cache)
+        stop(process, group=True, resume=tracee)
+        restore(held, cache, replace=True)
     assert snapshots(root) == before
     assert cache.is_dir() and not cache.is_symlink() and not held.exists()
 

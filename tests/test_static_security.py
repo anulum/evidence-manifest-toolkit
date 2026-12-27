@@ -29,6 +29,7 @@ from tests.conftest import (
     CHILD_SECONDS,
     SOURCE,
     admission_lease,
+    held_process,
     payload,
     run_guard,
     snapshots,
@@ -325,7 +326,8 @@ raise SystemExit(report.exit_code)
                     ]
                     if native:
                         target = root / _SIGNATURE
-                        target.write_bytes(target.read_bytes() + b"\n")
+                        with held_process(int(native[0].split()[0])):
+                            target.write_bytes(target.read_bytes() + b"\n")
                         acted = True
                 time.sleep(0.01)
             stdout, stderr = child.communicate(timeout=CHILD_SECONDS)

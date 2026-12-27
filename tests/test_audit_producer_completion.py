@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import CHILD_SECONDS, payload, source_python, traced_calls
+from tests.conftest import CHILD_SECONDS, held_process, payload, source_python, traced_calls
 from tests.conftest import actual_strace as actual_strace
 
 
@@ -200,6 +200,22 @@ def native_audit_identity(process: int, root: Path) -> str:
     return fields[19]
 
 
+def parent_process(process: int) -> int:
+    """Read which process started another one that still runs.
+
+    Parameters
+    ----------
+    process : int
+        Identifier of the running child.
+
+    Returns
+    -------
+    int
+        Identifier of its parent.
+    """
+    return int((Path("/proc") / str(process) / "stat").read_text().rsplit(") ", 1)[1].split()[1])
+
+
 def signal_native_audit(process: int, identity: str, signum: signal.Signals) -> None:
     """Signal only the original owned auditor, refusing a reused PID.
 
@@ -310,7 +326,9 @@ def test_real_corrupted_audit_pipe_preserves_diagnostic_exhaustion(
                         if mode == "interrupted-corrupt-pipe":
                             signal_native_audit(process, identity, signal.SIGTERM)
                         else:
-                            configuration.rename(held)
+                            # The auditor ends two seconds later at the earliest; the check waits.
+                            with held_process(parent_process(process)):
+                                configuration.rename(held)
                         acted = True
                 time.sleep(0.01)
             child.wait(timeout=CHILD_SECONDS)
