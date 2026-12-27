@@ -559,8 +559,8 @@
     },
     {
       "filename": "_schema_resources.py",
-      "byte_length": "11954",
-      "sha256": "a0d6cfa32e4c508c642dbfdcc2d937ef54ca3fc29a7f48272120459d4dd86ba0"
+      "byte_length": "14080",
+      "sha256": "aa43ff39a27e5c5223b9b4ecfddd768c036687d2b2ced7df4f526d17c63c4754"
     },
     {
       "filename": "_schemas/adapter_conformance.json",
@@ -789,8 +789,8 @@
     },
     {
       "filename": "_successor_formats.py",
-      "byte_length": "8841",
-      "sha256": "859c87e891a1380d05b14b916cff30ad9907c5bc3d3745604abb3ff210387d43"
+      "byte_length": "8869",
+      "sha256": "a9d1600210f6dfc3a6af301c51f7e63d3f5f4737456a19f03dca3b17ee97a99b"
     },
     {
       "filename": "_successor_signatures.py",

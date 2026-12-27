@@ -25,7 +25,7 @@ from ._errors import InputRefused
 from ._json import JsonValue
 from ._reference_paths import configuration_refusal
 from ._registry_types import ReferencePath
-from ._schema_resources import parse_schema, utc_format_checker
+from ._schema_resources import exact_schema, parse_schema, utc_format_checker
 from ._successor_format_bindings import FORMAT_BINDINGS, NATIVE_FORMAT_IDS, RESOURCES
 from ._values import BlobRef, Digest, Reason
 
@@ -204,7 +204,7 @@ def load_fixed_format(
         budget.charge(reference, raw, subject=reference.digest, pointer=pointer)
     root = cast(
         dict[str, Schema],
-        json.loads(raw)
+        exact_schema(json.loads(raw))
         if budget is None
         else parse_schema(raw, limits=budget.limits, pointer=pointer),
     )

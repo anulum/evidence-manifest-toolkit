@@ -15,7 +15,9 @@ member is no schema. A reference to an undeclared resource, a
 dependency named with a fragment, and a dependency that claims the schema's own identity
 are refused at the dependencies. An optional unknown vocabulary and a repeated identical
 dependency are admitted. A record value that the UTC format check refuses is refused at
-its position with that check's reason.
+its position with that check's reason. A pattern's ``$`` stands for the end of the text, so a
+final line feed is refused in a value and in a member name; an escaped ``$`` and one inside a
+character class stay plain characters, and constants stay unchanged.
 """
 
 import json
@@ -291,3 +293,77 @@ def test_a_value_the_utc_format_refuses_is_refused_at_its_position(fixture: _Fix
         "/at",
         "Invalid UTC calendar fields.",
     )
+
+
+_SHAPES = {
+    "$defs": {"word": {"type": "string", "pattern": "^[a-z]+$"}},
+    "definitions": {"former": {"type": "string", "pattern": "^[a-z]+$"}},
+    "properties": {
+        "word": {"$ref": "#/$defs/word"},
+        "former": {"$ref": "#/definitions/former"},
+        "choice": {"anyOf": [{"pattern": "^(a|b$)"}, {"const": "^c$"}]},
+        "list": {"items": {"pattern": "^[0-9]+$"}},
+        "price": {"pattern": "^[0-9]+ \\$$"},
+        "sign": {"pattern": "^[$%]$"},
+        "bracket": {"pattern": "^[]$]$"},
+    },
+    "patternProperties": {"^x-[a-z]+$": {"type": "string"}},
+    "additionalProperties": False,
+}
+
+
+@pytest.mark.parametrize(
+    ("record", "pointer"),
+    (
+        ({"word": "abc\n"}, "/word"),
+        ({"former": "abc\n"}, "/former"),
+        ({"choice": "b\n"}, "/choice"),
+        ({"list": ["1", "2\n"]}, "/list/1"),
+        ({"price": "5 $\n"}, "/price"),
+        ({"sign": "$\n"}, "/sign"),
+        ({"bracket": "]\n"}, "/bracket"),
+        ({"x-a\n": "value"}, ""),
+    ),
+    ids=("value", "former-keyword", "choice", "list", "escaped", "class", "bracket", "member-name"),
+)
+def test_a_final_line_feed_is_refused_where_a_pattern_ends(
+    fixture: _Fixture, record: dict[str, object], pointer: str
+) -> None:
+    """A text with a line feed after the end that a caller's pattern states is refused.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    record : dict
+        The record with one line feed.
+    pointer : str
+        Expected position.
+    """
+    schema = {"$schema": _DIALECT, "$id": "urn:x", "type": "object", **_SHAPES}
+    with pytest.raises(InputRefused) as refused:
+        _seal(fixture, _registry(fixture, _bytes(schema)), _bytes(record))
+    assert (refused.value.reason.code, refused.value.reason.pointer) == ("invalid_schema", pointer)
+
+
+def test_the_same_patterns_admit_the_text_without_it(fixture: _Fixture) -> None:
+    """Every pattern admits its plain text, a dollar sign as a character, and an equal constant.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    """
+    schema = {"$schema": _DIALECT, "$id": "urn:x", "type": "object", **_SHAPES}
+    record = {
+        "bracket": "$",
+        "choice": "^c$",
+        "former": "abc",
+        "list": ["1", "2"],
+        "price": "5 $",
+        "sign": "$",
+        "word": "abc",
+        "x-a": "value",
+    }
+    data = _bytes(record)
+    assert _seal(fixture, _registry(fixture, _bytes(schema)), data) == data

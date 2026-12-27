@@ -91,6 +91,10 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 ### Fixed
 
 - Two logo files no longer name in their metadata the program that wrote them.
+- A text that ends with a line feed no longer passes a pattern that ends before it. JSON Schema
+  takes `$` as the end of the text, but Python's matcher also accepts it before a last line feed, so
+  `seal` admitted a claim's subject digest with one. This also holds for a caller's own schemas.
+  The published schemas and their digests are unchanged.
 - A self-bound launch counts a record as present when another writer stored the same bytes under
   its digest while the launch ran. It refused before. Other bytes, a link or a pipe there still
   refuse.

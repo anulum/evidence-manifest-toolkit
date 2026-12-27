@@ -8,6 +8,7 @@
 
 """Validate pinned Draft2020-12 resources using an offline, explicit dependency set."""
 
+import re
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import cast
@@ -42,6 +43,8 @@ _SINGLE_SUBSCHEMAS = (
     "then",
     "else",
 )
+# An escaped character and a character class are kept; what remains of "$" is the assertion.
+_PATTERN_PART = re.compile(r"\\.|\[\^?\]?(?:\\.|[^\]\\])*\]?|\$", re.DOTALL)
 
 
 def subschemas(schema: Schema) -> Iterator[Schema]:
@@ -77,6 +80,63 @@ def subschemas(schema: Schema) -> Iterator[Schema]:
             yield cast(Schema, child)
 
 
+def _exact_pattern(pattern: str) -> str:
+    """Return a pattern whose ``$`` matches only at the end of the text.
+
+    JSON Schema takes its patterns from ECMA-262, where ``$`` is the end of the text. In
+    Python it also matches before a final line feed, so ``^[0-9]+$`` would admit a number
+    with a line feed behind it.
+    Different patterns stay different, so no member of ``patternProperties`` is lost.
+
+    Parameters
+    ----------
+    pattern : str
+        Pattern as the schema states it.
+
+    Returns
+    -------
+    str
+        The pattern for Python's matcher.
+    """
+    return _PATTERN_PART.sub(lambda part: r"(?:$(?!\n))" if part[0] == "$" else part[0], pattern)
+
+
+def exact_schema(schema: Schema) -> Schema:
+    """Copy a checked schema so that every pattern ends where the text ends.
+
+    Only schema positions change. Constants, enumerations and examples are payload and stay
+    as they are, and so do the source bytes and their digest.
+
+    Parameters
+    ----------
+    schema : Mapping or bool
+        Whole Draft2020-12 resource that its metaschema admits.
+
+    Returns
+    -------
+    Mapping or bool
+        The schema for the validator.
+    """
+    if isinstance(schema, bool):
+        return schema
+    exact = dict(schema)
+    if "pattern" in exact:
+        exact["pattern"] = _exact_pattern(exact["pattern"])
+    for name in (*_MAP_SUBSCHEMAS, "definitions"):
+        if name in exact:
+            exact[name] = {
+                _exact_pattern(key) if name == "patternProperties" else key: exact_schema(child)
+                for key, child in exact[name].items()
+            }
+    for name in _ARRAY_SUBSCHEMAS:
+        if name in exact:
+            exact[name] = [exact_schema(child) for child in exact[name]]
+    for name in _SINGLE_SUBSCHEMAS:
+        if name in exact:
+            exact[name] = exact_schema(exact[name])
+    return exact
+
+
 def parse_schema(data: bytes, *, limits: Limits, pointer: str) -> Schema:
     """Check strict source bytes, the fixed dialect and the complete metaschema.
 
@@ -92,7 +152,8 @@ def parse_schema(data: bytes, *, limits: Limits, pointer: str) -> Schema:
     Returns
     -------
     Mapping or bool
-        Complete parsed schema under the sole supported Draft2020-12 dialect.
+        Complete parsed schema under the sole supported Draft2020-12 dialect, with
+        patterns that end where the text ends.
 
     Raises
     ------
@@ -135,7 +196,7 @@ def parse_schema(data: bytes, *, limits: Limits, pointer: str) -> Schema:
         Draft202012Validator.check_schema(schema)
     except SchemaError as error:
         raise configuration_refusal(pointer) from error
-    return schema
+    return exact_schema(schema)
 
 
 def utc_format_checker() -> FormatChecker:

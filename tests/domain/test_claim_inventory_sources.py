@@ -12,7 +12,8 @@ The original manifest's claims are changed one way per case and the result passe
 the public ``seal`` and ``verify``. A repeated claim identity is refused by seal and reported
 by verify at the repeated claim. A measured claim, with its four measurement references
 pointing at a stored object, seals unchanged and every reference is observed. A malformed
-claim is refused by the manifest schema first, at its position.
+claim is refused by the manifest schema first, at its position. So is a digest that ends with
+a line feed.
 """
 
 import copy
@@ -216,3 +217,34 @@ def test_a_malformed_claim_is_refused_by_the_manifest_schema(
     with pytest.raises(InputRefused) as refused:
         _seal(fixture, _manifest(fixture, change))
     assert (refused.value.reason.code, refused.value.reason.pointer) == ("invalid_schema", pointer)
+
+
+def _end_digest(value: dict[str, Any]) -> None:
+    """End the subject digest of the first claim with a line feed.
+
+    Parameters
+    ----------
+    value : dict
+        The decoded manifest.
+    """
+    value["claims"][0]["scope"]["subject_digest"] += "\n"
+
+
+def test_a_digest_that_ends_with_a_line_feed_is_refused(fixture: _Fixture) -> None:
+    """Seal refuses, and verify reports, a line feed after the last digit of a digest.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    """
+    pointer = "/claims/0/scope/subject_digest"
+    data = _manifest(fixture, _end_digest)
+    with pytest.raises(InputRefused) as refused:
+        _seal(fixture, data)
+    assert (refused.value.reason.code, refused.value.reason.pointer) == ("invalid_schema", pointer)
+    report = _verify(fixture, data)
+    assert (report.structure, report.common_eligibility) == ("invalid", "refused")
+    assert ("invalid_schema", pointer) in {
+        (reason.code, reason.pointer) for reason in report.reasons
+    }
