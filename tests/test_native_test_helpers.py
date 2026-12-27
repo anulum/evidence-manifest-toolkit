@@ -5,7 +5,7 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
-"""Exercise the shared helper that reads the system-call records of native test children."""
+"""Exercise the shared helpers that stop native test children and read their records."""
 
 import subprocess
 import sys
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import CHILD_SECONDS, SOURCE, traced_calls
+from tests.conftest import CHILD_SECONDS, SOURCE, stop, traced_calls
 
 INTERLEAVED = b"""\
 1982373 execve("/bin/sh", ["/bin/sh"], 0x7fffab3c7d98 /* 48 vars */) = 0
@@ -47,6 +47,14 @@ def test_traced_calls_join_what_another_process_interrupted(tmp_path: Path) -> N
     assert lines[3] == b"1982375 +++ exited with 0 +++"
     assert lines[4] == b"1982373 wait4(-1,  <unfinished ...>"
     assert lines[5] == b'1982380 <... read resumed>"", 1)            = 0'
+
+
+def test_stop_closes_the_pipes_of_the_child() -> None:
+    """No pipe of the child stays open, neither read to its end nor abandoned."""
+    child = subprocess.Popen(["/bin/sleep", "600"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    stop(child)
+    assert child.stdout is not None and child.stdout.closed
+    assert child.stderr is not None and child.stderr.closed
 
 
 CHILD_HANDLER = "import signal;print(signal.getsignal(signal.SIGINT) is signal.default_int_handler)"

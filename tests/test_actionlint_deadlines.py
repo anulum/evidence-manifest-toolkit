@@ -14,19 +14,17 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.dependencies import native_tool
-from tests.conftest import CHILD_SECONDS, SOURCE, snapshots, source_python, traced_calls
+from tests.conftest import CHILD_SECONDS, SOURCE, snapshots, source_python, traced_lines
 from tests.test_atomic_publication import actual_strace as actual_strace
 
+#: Seconds that the check may take in all. Git and Actionlint have to end within them on a busy
+#: machine as well; the delay of one second more then uses them up in the cleanup.
+BUDGET_SECONDS = 40
 
-@pytest.mark.parametrize(
-    "stage,fault",
-    [
-        ("setup-reaping", "kill:delay_enter=6s:when=1"),
-        ("view-cleanup", "unlinkat:delay_enter=6s:when=1"),
-    ],
-)
+
+@pytest.mark.parametrize("stage,call", [("setup-reaping", "kill"), ("view-cleanup", "unlinkat")])
 def test_actual_inclusive_adapter_cleanup(
-    root: Path, tmp_path: Path, actual_strace: Path, stage: str, fault: str
+    root: Path, tmp_path: Path, actual_strace: Path, stage: str, call: str
 ) -> None:
     """Native successful children cannot erase an expired inclusive adapter budget."""
     before = snapshots(root)
@@ -37,7 +35,7 @@ sys.path.insert(0,sys.argv[1])
 from local_scaffold.actionlint_view import analyse
 from local_scaffold.reports import Fault
 try:
-    analyse(Path(sys.argv[2]),5.0)
+    analyse(Path(sys.argv[2]),float(sys.argv[3]))
 except Fault as fault:
     print(fault.code)
     sys.exit(fault.exit_code)
@@ -55,8 +53,8 @@ raise AssertionError('Actual delayed cleanup exceeded the inclusive deadline')
         "-e",
         "trace=kill,unlinkat,execve,exit_group",
         "-e",
-        "inject=" + fault,
-        *source_python("-B", "-c", program, str(SOURCE / "tools"), str(root)),
+        f"inject={call}:delay_enter={BUDGET_SECONDS + 1}s:when=1",
+        *source_python("-B", "-c", program, str(SOURCE / "tools"), str(root), str(BUDGET_SECONDS)),
     ]
     result = subprocess.run(argv, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS)
     assert result.returncode == 3 and result.stdout == b"tool_timeout\n", (
@@ -67,7 +65,7 @@ raise AssertionError('Actual delayed cleanup exceeded the inclusive deadline')
     raw = trace.read_bytes()
     assert b"DELAYED" in raw and b"exit_group(0)" in raw
     if stage == "view-cleanup":
-        lines = [line.decode() for line in traced_calls(trace)]
+        lines = traced_lines(trace)
         producer = str(native_tool("actionlint"))
         executions = [line for line in lines if "execve(" in line and producer in line]
         assert len(executions) == 1
@@ -77,44 +75,44 @@ raise AssertionError('Actual delayed cleanup exceeded the inclusive deadline')
     assert snapshots(root) == before
 
 
-def test_actual_fixed_main_interrupt_at_producer_open() -> None:
-    """A real kernel open notification triggers SIGTERM during fixed input reading."""
-    program = """import ctypes,os,select,signal,sys,threading
+def test_actual_fixed_main_interrupt_at_producer_open(actual_strace: Path, tmp_path: Path) -> None:
+    """Deliver real SIGTERM at the fixed producer's kernel open and retain its trace."""
+    producer = native_tool("actionlint")
+    trace = tmp_path / "producer-open.native-trace"
+    program = """import sys
 sys.path.insert(0,sys.argv[1])
 from local_scaffold.actionlint_view import main
-from local_scaffold.policy import NATIVE_TOOLS
-from pathlib import Path
-record=next(item for item in NATIVE_TOOLS if item['role']=='actionlint')
-producer=Path(sys.argv[2])/record['binary_relative_path']
-libc=ctypes.CDLL(None,use_errno=True)
-descriptor=libc.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
-assert descriptor>=0
-assert libc.inotify_add_watch(descriptor,os.fsencode(producer),0x20)>=0
-ready=threading.Event()
-delivered=[]
-def interrupt_on_open():
-    '''Send one actual termination signal after the producer's kernel open event.'''
-    ready.set()
-    if select.select([descriptor],[],[],5)[0]:
-        event=os.read(descriptor,4096)
-        assert event
-        delivered.append(True)
-        os.kill(os.getpid(),signal.SIGTERM)
-thread=threading.Thread(target=interrupt_on_open)
-thread.start()
-assert ready.wait(2)
-try:
-    result=main()
-finally:
-    thread.join(6)
-    os.close(descriptor)
-assert delivered and not thread.is_alive()
-sys.exit(result)
+sys.exit(main())
 """
-    result = subprocess.run(
-        source_python("-c", program, str(SOURCE / "tools"), str(SOURCE)),
-        cwd=SOURCE,
-        capture_output=True,
-        timeout=CHILD_SECONDS,
-    )
+    argv = [
+        str(actual_strace),
+        "-f",
+        "--kill-on-exit",
+        "-yy",
+        "-s",
+        "4096",
+        "-o",
+        str(trace),
+        "-P",
+        str(producer),
+        "-e",
+        "trace=openat",
+        "-e",
+        "inject=openat:signal=SIGTERM:when=1",
+        *source_python("-B", "-c", program, str(SOURCE / "tools")),
+    ]
+    workflows = SOURCE / ".github/workflows"
+    before = {path.name: path.read_bytes() for path in workflows.iterdir()}
+    result = subprocess.run(argv, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS)
     assert result.returncode == 3 and not result.stdout and result.stderr == b"interrupted\n"
+    lines = traced_lines(trace)
+    opens = [line for line in lines if "openat(" in line]
+    assert len(opens) == 1
+    assert f'"{producer}"' in opens[0]
+    pid = opens[0].split()[0]
+    assert "O_NOFOLLOW" in opens[0] and "O_CLOEXEC" in opens[0]
+    assert any(
+        line.startswith(pid + " ") and "SIGTERM" in line and "SI_KERNEL" in line for line in lines
+    )
+    assert any(line.split() == [pid, "+++", "exited", "with", "3", "+++"] for line in lines)
+    assert {path.name: path.read_bytes() for path in workflows.iterdir()} == before

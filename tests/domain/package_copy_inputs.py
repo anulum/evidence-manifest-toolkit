@@ -19,7 +19,7 @@ import subprocess
 from collections.abc import Mapping
 from pathlib import Path
 
-from tests.conftest import SOURCE, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, source_python
 
 PACKAGE = SOURCE / "src/evidence_manifest_toolkit"
 
@@ -72,6 +72,6 @@ def run_copy(root: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]:
             "PYTHONDONTWRITEBYTECODE": "1",
         },
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
         check=False,
     )

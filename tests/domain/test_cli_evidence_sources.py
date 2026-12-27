@@ -22,9 +22,9 @@ from tests.conftest import CHILD_SECONDS, source_python
 _FIXTURES = Path(__file__).parent / "fixtures/evidence-command-sources"
 _REPOSITORY = Path(__file__).resolve().parents[2]
 # Each toolkit child runs a whole command from source under coverage: measured alone at
-# 29-35 s per child on ML350 at load 29. 120 s is the bound the repository gives whole
-# public-process runs (run_guard), so host load cannot turn a fault test into a timeout.
-_CHILD_SECONDS = 120.0
+# 29-35 s per child on a machine with load 29. The bound of every child of the suite only ends
+# a child that hangs, so host load cannot turn a fault test into a timeout.
+_CHILD_SECONDS = float(CHILD_SECONDS)
 _VERIFICATION_CASES = (
     "verify-current-whole-fixture",
     "verify-historical-whole-fixture",

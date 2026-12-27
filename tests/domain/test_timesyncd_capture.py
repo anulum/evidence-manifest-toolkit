@@ -59,7 +59,7 @@ def test_output_of_exactly_the_bound_is_returned_whole() -> None:
     """A reply of 4096 bytes is accepted byte for byte."""
     output = bounded_output(
         _python("import sys; sys.stdout.write('x' * 4095 + '\\n')"),
-        timeout=10.0,
+        timeout=CHILD_SECONDS,
         max_bytes=NTP_MESSAGE_MAX_BYTES,
     )
     assert output == b"x" * 4095 + b"\n"
@@ -84,7 +84,7 @@ def test_the_child_reads_dev_null_and_sees_only_lc_all() -> None:
     """Standard input is empty and the environment holds LC_ALL=C alone."""
     output = bounded_output(
         _python("import json, os, sys; print(json.dumps([sys.stdin.read(), dict(os.environ)]))"),
-        timeout=10.0,
+        timeout=CHILD_SECONDS,
         max_bytes=NTP_MESSAGE_MAX_BYTES,
     )
     assert json.loads(output) == ["", {"LC_ALL": "C"}]

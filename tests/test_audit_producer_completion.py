@@ -16,12 +16,17 @@ import re
 import signal
 import stat
 import subprocess
-import time
 from pathlib import Path
 
 import pytest
 
-from tests.conftest import CHILD_SECONDS, held_process, payload, source_python, traced_calls
+from tests.conftest import (
+    CHILD_SECONDS,
+    advance,
+    parent_process,
+    payload,
+    source_python,
+)
 from tests.conftest import actual_strace as actual_strace
 
 
@@ -96,7 +101,6 @@ def test_real_audit_completion_never_admits_a_failed_attempt(
     command = [
         str(actual_strace),
         "-f",
-        "-qq",
         "--kill-on-exit",
         "-s",
         "262144",
@@ -105,7 +109,7 @@ def test_real_audit_completion_never_admits_a_failed_attempt(
         "-e",
         "trace=execve,write,exit_group",
         "-e",
-        "inject=exit_group:delay_enter=2s",
+        "inject=execve,write:signal=SIGSTOP",
         *source_python(
             str(audited_clone / "tools/check_dependency_alignment.py"),
             "--root",
@@ -115,8 +119,23 @@ def test_real_audit_completion_never_admits_a_failed_attempt(
         ),
     ]
     acted = False
-    process = None
-    started = time.monotonic()
+    process: int | None = None
+
+    def meet(lines: list[bytes], stopped: int) -> None:
+        """Change the source, or end the auditor behind the write of its last output."""
+        nonlocal acted, process
+        raw = b"\n".join(lines)
+        process = audit_process(raw)
+        if acted or stopped != process:
+            return
+        if mode == "concurrent-source-drift":
+            with (audited_clone / "tools/local_scaffold/policy.py").open("ab") as stream:
+                stream.write(b"\n")
+            acted = True
+        elif completed_audit_output(raw, stopped):
+            os.kill(stopped, signal.SIGTERM)
+            acted = True
+
     with subprocess.Popen(
         command,
         cwd=audited_clone,
@@ -126,24 +145,7 @@ def test_real_audit_completion_never_admits_a_failed_attempt(
         start_new_session=True,
     ) as child:
         try:
-            while child.poll() is None:
-                assert time.monotonic() - started < CHILD_SECONDS
-                original_trace = b"\n".join(traced_calls(trace))
-                if process is None:
-                    process = audit_process(original_trace)
-                if process is not None and not acted:
-                    if mode == "concurrent-source-drift":
-                        with (audited_clone / "tools/local_scaffold/policy.py").open(
-                            "ab"
-                        ) as stream:
-                            stream.write(b"\n")
-                            stream.flush()
-                            os.fsync(stream.fileno())
-                        acted = True
-                    elif completed_audit_output(original_trace, process):
-                        os.kill(process, signal.SIGTERM)
-                        acted = True
-                time.sleep(0.01)
+            advance(child, trace, meet)
             stdout, stderr = child.communicate(timeout=CHILD_SECONDS)
         finally:
             if child.poll() is None:
@@ -176,8 +178,8 @@ def test_real_audit_completion_never_admits_a_failed_attempt(
     assert len(json.loads(original_output)["dependencies"]) == 110
 
 
-def native_audit_identity(process: int, root: Path) -> str:
-    """Bind a traced auditor to its real command, parent and process lifetime.
+def require_native_audit(process: int, root: Path) -> None:
+    """Require that a stopped process is the auditor that the public guard started.
 
     Parameters
     ----------
@@ -185,52 +187,11 @@ def native_audit_identity(process: int, root: Path) -> str:
         Auditor PID obtained from its successful exec in the owned native trace.
     root : Path
         Isolated installation whose public guard must be the direct parent.
-
-    Returns
-    -------
-    str
-        Original kernel process-start counter used to reject PID reuse.
     """
-    directory = Path("/proc") / str(process)
-    fields = (directory / "stat").read_text().rsplit(") ", 1)[1].split()
-    arguments = (directory / "cmdline").read_bytes().split(b"\0")
+    arguments = (Path("/proc") / str(process) / "cmdline").read_bytes().split(b"\0")
     assert arguments[1:5] == [b"-I", b"-B", b"-m", b"pip_audit"]
-    parent = Path("/proc") / fields[1] / "cmdline"
-    assert os.fsencode(root / "tools/check_dependency_alignment.py") in parent.read_bytes()
-    return fields[19]
-
-
-def parent_process(process: int) -> int:
-    """Read which process started another one that still runs.
-
-    Parameters
-    ----------
-    process : int
-        Identifier of the running child.
-
-    Returns
-    -------
-    int
-        Identifier of its parent.
-    """
-    return int((Path("/proc") / str(process) / "stat").read_text().rsplit(") ", 1)[1].split()[1])
-
-
-def signal_native_audit(process: int, identity: str, signum: signal.Signals) -> None:
-    """Signal only the original owned auditor, refusing a reused PID.
-
-    Parameters
-    ----------
-    process : int
-        Previously observed native auditor PID.
-    identity : str
-        Kernel process-start counter captured with its original command.
-    signum : signal.Signals
-        Actual native stop, continue or termination signal for this control.
-    """
-    fields = (Path("/proc") / str(process) / "stat").read_text().rsplit(") ", 1)[1].split()
-    assert fields[19] == identity
-    os.kill(process, signum)
+    parent = (Path("/proc") / str(parent_process(process)) / "cmdline").read_bytes()
+    assert os.fsencode(root / "tools/check_dependency_alignment.py") in parent
 
 
 @pytest.mark.parametrize("mode", ["interrupted-corrupt-pipe", "missing-context-corrupt-pipe"])
@@ -263,7 +224,6 @@ def test_real_corrupted_audit_pipe_preserves_diagnostic_exhaustion(
     command = [
         str(actual_strace),
         "-f",
-        "-qq",
         "--kill-on-exit",
         "-s",
         "262144",
@@ -272,7 +232,7 @@ def test_real_corrupted_audit_pipe_preserves_diagnostic_exhaustion(
         "-e",
         "trace=execve,write,exit_group",
         "-e",
-        "inject=exit_group:delay_enter=2s",
+        "inject=execve,write:signal=SIGSTOP",
         *source_python(
             str(audited_clone / "tools/check_dependency_alignment.py"),
             "--root",
@@ -281,12 +241,37 @@ def test_real_corrupted_audit_pipe_preserves_diagnostic_exhaustion(
             "--json",
         ),
     ]
-    process = None
-    identity = None
-    writer = None
-    original = None
+    process: int | None = None
+    writer: int | None = None
+    original: bytes | None = None
     acted = False
-    started = time.monotonic()
+
+    def meet(lines: list[bytes], stopped: int) -> None:
+        """Write before and behind the auditor's own output, then end it or take its context."""
+        nonlocal acted, original, process, writer
+        raw = b"\n".join(lines)
+        process = audit_process(raw)
+        if acted or stopped != process:
+            return
+        if writer is None:
+            require_native_audit(stopped, audited_clone)
+            assert completed_audit_output(raw, stopped) is None
+            writer = os.open(Path("/proc") / str(stopped) / "fd/1", os.O_WRONLY | os.O_CLOEXEC)
+            assert stat.S_ISFIFO(os.fstat(writer).st_mode)
+            assert os.write(writer, prefix) == len(prefix)
+            return
+        original = completed_audit_output(raw, stopped)
+        if original is not None:
+            assert os.write(writer, suffix) == len(suffix)
+            os.close(writer)
+            writer = None
+            (tmp_path / "authentic-native-registry-audit.json").write_bytes(original)
+            if mode == "interrupted-corrupt-pipe":
+                os.kill(stopped, signal.SIGTERM)
+            else:
+                configuration.rename(held)
+            acted = True
+
     with (
         output.open("wb") as stdout,
         errors.open("wb") as stderr,
@@ -300,37 +285,7 @@ def test_real_corrupted_audit_pipe_preserves_diagnostic_exhaustion(
         ) as child,
     ):
         try:
-            while child.poll() is None:
-                assert time.monotonic() - started < CHILD_SECONDS
-                raw = b"\n".join(traced_calls(trace))
-                if process is None:
-                    process = audit_process(raw)
-                    if process is not None:
-                        identity = native_audit_identity(process, audited_clone)
-                        signal_native_audit(process, identity, signal.SIGSTOP)
-                        assert completed_audit_output(raw, process) is None
-                        writer = os.open(
-                            Path("/proc") / str(process) / "fd/1", os.O_WRONLY | os.O_CLOEXEC
-                        )
-                        assert stat.S_ISFIFO(os.fstat(writer).st_mode)
-                        assert os.write(writer, prefix) == len(prefix)
-                        signal_native_audit(process, identity, signal.SIGCONT)
-                if process is not None and not acted:
-                    original = completed_audit_output(raw, process)
-                    if original is not None:
-                        assert writer is not None and identity is not None
-                        assert os.write(writer, suffix) == len(suffix)
-                        os.close(writer)
-                        writer = None
-                        (tmp_path / "authentic-native-registry-audit.json").write_bytes(original)
-                        if mode == "interrupted-corrupt-pipe":
-                            signal_native_audit(process, identity, signal.SIGTERM)
-                        else:
-                            # The auditor ends two seconds later at the earliest; the check waits.
-                            with held_process(parent_process(process)):
-                                configuration.rename(held)
-                        acted = True
-                time.sleep(0.01)
+            advance(child, trace, meet)
             child.wait(timeout=CHILD_SECONDS)
         finally:
             if writer is not None:

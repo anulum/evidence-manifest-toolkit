@@ -44,6 +44,8 @@ REPLY_COMMAND = (
 DEFAULT_DEADLINE_SECONDS = 120.0
 DEADLINE_VARIABLE = "EMT_NTP_SAMPLE_DEADLINE_SECONDS"
 _SIGNATURE = "(uuuuittayttttbtt)"
+_REPLY_SECONDS = 600
+"""Seconds after which a request that hangs is ended; an ordinary one takes milliseconds."""
 _SAMPLE_USERS = ("test_clock_subject_sources", "self_bound_inputs", "host_sample(")
 _ERA0_END_US = 2_085_978_496_000_000
 _SHORT_UNSIGNED_MAX_US = 65_535_999_984
@@ -240,7 +242,9 @@ def _property(name: str) -> bytes:
     bytes
         Its whole output.
     """
-    result = subprocess.run([*REPLY_COMMAND, name], capture_output=True, check=True, timeout=10)
+    result = subprocess.run(
+        [*REPLY_COMMAND, name], capture_output=True, check=True, timeout=_REPLY_SECONDS
+    )
     assert not result.stderr
     return result.stdout
 

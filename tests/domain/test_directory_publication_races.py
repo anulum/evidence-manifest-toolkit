@@ -8,20 +8,21 @@
 
 """Publish a sealed directory while another process changes the entries it works with.
 
-The real unsigned ``seal`` process runs under the pinned strace, which holds one kernel
-call long enough for this test to change the entry that the process just made or checked.
-The publication refuses, never removes the foreign entry and never publishes it.
+The real unsigned ``seal`` process runs under the pinned strace, which stops it behind one
+kernel call. This test then changes the entry that the process just made or checked, and lets
+the process go on. The publication refuses, never removes the foreign entry and never
+publishes it.
 """
 
 import os
 import shutil
+import signal
 import subprocess
-import time
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from tests.conftest import CHILD_SECONDS, source_python
+from tests.conftest import CHILD_SECONDS, await_stop, source_python, stop
 from tests.conftest import actual_strace as actual_strace
 from tests.domain.test_cli_evidence_sources import _inputs, _source
 from tests.domain.test_directory_publication_faults import _SOURCE_ROOT, _STORAGE, _transport
@@ -30,11 +31,10 @@ from evidence_manifest_toolkit import StorageError
 from evidence_manifest_toolkit._directory_publication import publish_directory
 
 _UNAVAILABLE = ("configuration_error", "Native publication is unavailable.")
-_HOLD = "2000000"
 
 
 def _entry(directory: Path, pattern: str) -> Path:
-    """Wait for the one entry that the publication makes under a pattern.
+    """Return the one entry that the stopped publication made under a pattern.
 
     Parameters
     ----------
@@ -48,20 +48,14 @@ def _entry(directory: Path, pattern: str) -> Path:
     Path
         The entry.
     """
-    deadline = time.monotonic() + CHILD_SECONDS
-    while time.monotonic() < deadline:
-        found = list(directory.glob(pattern))
-        if found:
-            assert len(found) == 1
-            return found[0]
-        time.sleep(0.001)
-    raise AssertionError("The publication never made " + pattern)
+    (found,) = directory.glob(pattern)
+    return found
 
 
 def _seal_while(
     strace: Path, directory: Path, injection: str, change: Callable[[Path], None]
 ) -> tuple[int, bytes, bytes]:
-    """Run the unsigned seal command and change its parent directory while a call is held.
+    """Run the unsigned seal command and change its parent directory while it is stopped.
 
     Parameters
     ----------
@@ -70,9 +64,9 @@ def _seal_while(
     directory : Path
         Owned command directory, whose ``out`` is the requested output.
     injection : str
-        The strace injection that holds one call.
+        The strace injection that stops the process behind one call.
     change : callable
-        The change, which first waits for the entry it changes.
+        The change made meanwhile.
 
     Returns
     -------
@@ -80,7 +74,8 @@ def _seal_while(
         Exit status, standard output and standard error.
     """
     arguments = _inputs(_source("seal-unsigned-whole-fixture"), directory)
-    command = [str(strace), "-f", "-qq", "-o", str(directory / "native.trace")]
+    trace = directory / "native.trace"
+    command = [str(strace), "-f", "--kill-on-exit", "-o", str(trace)]
     command += ["-e", "trace=renameat2,fsync", "-e", injection]
     command += source_python(
         "-B", "-m", "evidence_manifest_toolkit", *arguments, "--output", str(directory / "out")
@@ -98,9 +93,14 @@ def _seal_while(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     ) as process:
-        change(directory)
-        output, errors = process.communicate(timeout=CHILD_SECONDS)
-    assert b"DELAYED" in (directory / "native.trace").read_bytes()
+        tracee: int | None = None
+        try:
+            tracee = await_stop(process, trace, "The publication never reached the call.")
+            change(directory)
+            os.kill(tracee, signal.SIGCONT)
+            output, errors = process.communicate(timeout=CHILD_SECONDS)
+        finally:
+            stop(process, resume=tracee)
     return process.returncode, output, errors
 
 
@@ -138,12 +138,10 @@ def test_a_replaced_probe_target_is_not_the_moved_directory(
     identity = foreign.stat().st_ino
 
     def change(directory: Path) -> None:
-        """Replace the moved probe directory before its rename returns."""
+        """Replace the moved probe directory before it is inspected."""
         foreign.rename(_entry(directory, ".emt-probe-*-target"))
 
-    outcome = _seal_while(
-        actual_strace, tmp_path, "inject=renameat2:delay_exit=" + _HOLD + ":when=1", change
-    )
+    outcome = _seal_while(actual_strace, tmp_path, "inject=renameat2:signal=SIGSTOP:when=1", change)
     assert outcome == (3, _transport(*_STORAGE), b"")
     (left,) = tmp_path.glob(".emt-*")
     assert left.name.endswith("-target") and left.stat().st_ino == identity
@@ -168,9 +166,7 @@ def test_a_vanished_probe_competitor_ends_the_probe_as_unsupported(
         _entry(directory, ".emt-probe-*-target")
         _entry(directory, ".emt-probe-*-occupied").rmdir()
 
-    outcome = _seal_while(
-        actual_strace, tmp_path, "inject=renameat2:delay_enter=" + _HOLD + ":when=2", change
-    )
+    outcome = _seal_while(actual_strace, tmp_path, "inject=renameat2:signal=SIGSTOP:when=1", change)
     assert outcome == (4, _transport(*_UNAVAILABLE), b"")
     assert not list(tmp_path.glob(".emt-*"))
     assert not (tmp_path / "out").exists()
@@ -196,9 +192,7 @@ def test_a_replaced_probe_competitor_is_not_the_original(
         _entry(directory, ".emt-probe-*-target")
         foreign.rename(_entry(directory, ".emt-probe-*-occupied"))
 
-    outcome = _seal_while(
-        actual_strace, tmp_path, "inject=renameat2:delay_enter=" + _HOLD + ":when=2", change
-    )
+    outcome = _seal_while(actual_strace, tmp_path, "inject=renameat2:signal=SIGSTOP:when=1", change)
     assert outcome == (3, _transport(*_STORAGE), b"")
     assert identity in {path.stat().st_ino for path in tmp_path.glob(".emt-probe-*")}
     assert not (tmp_path / "out").exists()
@@ -222,14 +216,12 @@ def test_a_replaced_staging_directory_is_never_published(
     aside = tmp_path / "aside"
 
     def change(directory: Path) -> None:
-        """Replace the staging directory while its last synchronisation is held."""
+        """Replace the staging directory behind its last synchronisation."""
         stage = _entry(_entry(directory, ".emt-seal-*"), "refs.json").parent
         stage.rename(aside)
         foreign.rename(stage)
 
-    outcome = _seal_while(
-        actual_strace, tmp_path, "inject=fsync:delay_enter=" + _HOLD + ":when=3", change
-    )
+    outcome = _seal_while(actual_strace, tmp_path, "inject=fsync:signal=SIGSTOP:when=3", change)
     assert outcome == (3, _transport(*_STORAGE), b"")
     (left,) = tmp_path.glob(".emt-*")
     assert left.stat().st_ino == identity
@@ -252,13 +244,13 @@ def test_a_replaced_staged_file_is_never_removed(tmp_path: Path, actual_strace: 
     foreign.write_bytes(b"another process's file")
 
     def change(directory: Path) -> None:
-        """Replace the staged references while the failing synchronisation is held."""
+        """Replace the staged references behind the failing synchronisation."""
         foreign.rename(_entry(_entry(directory, ".emt-seal-*"), "refs.json"))
 
     outcome = _seal_while(
         actual_strace,
         tmp_path,
-        "inject=fsync:error=EIO:delay_enter=" + _HOLD + ":when=3",
+        "inject=fsync:error=EIO:signal=SIGSTOP:when=3",
         change,
     )
     assert outcome == (3, _transport(*_STORAGE), b"")

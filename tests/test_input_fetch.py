@@ -83,7 +83,7 @@ def fetch(root: Path, destination: Path, *extra: str) -> subprocess.CompletedPro
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=180,
+        timeout=CHILD_SECONDS,
     )
 
 
@@ -135,7 +135,7 @@ def test_make_target_acquires_into_the_selected_directory(project: Path, tmp_pat
         ],
         cwd=project,
         capture_output=True,
-        timeout=180,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert json.loads(result.stdout.splitlines()[-1])["status"] == "passed"

@@ -101,9 +101,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   site ran 39 points into the text around them.
 - The tests that read a record of system calls join a call which the record splits when
   another process reports before the call ends. Such a call counted as missing before.
-- The tests give a child process 120 seconds before it counts as hung. Two tests check that a
+- The tests give a child process ten minutes before it counts as hung. Two tests check that a
   call ends before its own deadline; that deadline now lies above the limit of the test.
-- The test of a timed-out process group gives the group ten seconds to start instead of two.
+- The tests of the runner's own time limits use 4 to 60 seconds instead of 0.2 to 10.
 - The register of coverage exclusions holds the present digest of the source check, which changed
   with the accepted end years.
 - The tests no longer rely on a software authorisation table that ended on 1 January 2027. Cases
@@ -112,15 +112,18 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   instead of four. Of the five seconds of uncertainty that the clock profile states, almost
   three now remain for the work between the first sample and the entry. Less than one was
   left before.
-- The runner of the checks closes both pipes of a child whose output it refuses. One stayed open
-  until the garbage collector found it.
+- The runner of the checks closes both pipes of a child whose output it refuses, and of a child
+  that has not ended when the time for its cleanup is over. They stayed open until the garbage
+  collector found them.
+- A test that ends a child also closes the pipes of that child. An open one can make a later test
+  fail.
 - A preflight role with less than two seconds of the shared time left does not start and is
   recorded as not run. Before, it was started and killed, and nothing waited for its end.
-- The tests of time limits leave a busy machine two seconds or more to end a program.
 - The lint in the preflight accepts the complexity ceiling of the tests. It applied the lower one of
   the source folders to them and refused five functions.
-- Seven tests that change a file during a check stop the process first. Before, they had to be faster
-  than the next step of the check, which a slow disk does not always allow.
+- The tests that act while a check runs stop the process first. Before, they had one or two seconds
+  for it, or had to be faster than the next step, which a busy machine does not always allow.
+- The copy of the audit records for a test waits until no other test writes to them.
 
 ### Removed
 

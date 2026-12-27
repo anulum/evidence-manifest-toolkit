@@ -106,17 +106,17 @@ def test_changed_original_provenance_bytes_refuse_context(audited_clone: Path) -
 
 @pytest.fixture(scope="session")
 def genuine_graph_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Bootstrap one real complete105 producer for owned negative metadata transitions.
+    """Install one real complete environment for tests that change its package metadata.
 
     Parameters
     ----------
     tmp_path_factory : pytest.TempPathFactory
-        Owned Samsung allocation for the single shared negative producer.
+        Owned temporary folder of the one environment that these tests share.
 
     Returns
     -------
     Path
-        Genuine hash-locked interpreter and complete original installed105 graph.
+        Interpreter of the environment with every hash-locked package.
     """
     directory = tmp_path_factory.mktemp("complete-current-producers")
     target = directory / "environment"
@@ -152,7 +152,7 @@ def qualify_complete_graph(python: Path) -> None:
     Parameters
     ----------
     python : Path
-        Independently selected actual complete105 interpreter.
+        Interpreter of the complete environment.
     """
     program = """import importlib.metadata as metadata,json,hashlib,sys
 from pathlib import Path
@@ -262,7 +262,7 @@ from local_scaffold.audit_context import context
 from local_scaffold.reports import Fault,Report
 ready,resume,output=map(Path,sys.argv[2:])
 ready.write_bytes(b'actual-context-api-imported\\n')
-deadline=time.monotonic()+120
+deadline=time.monotonic()+600
 while not resume.exists():
     assert time.monotonic()<deadline
     time.sleep(0.001)

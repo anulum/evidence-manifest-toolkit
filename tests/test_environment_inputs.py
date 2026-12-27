@@ -331,7 +331,7 @@ def test_boolean_api_budget_refuses(inputs: EnvironmentInputs) -> None:
 
 
 def test_actual_unsupported_interpreter_refuses_before_any_write(inputs: EnvironmentInputs) -> None:
-    """The preserved original 3.13.16 producer cannot run the 3.13.18 bootstrap."""
+    """An interpreter older than 3.13.18 cannot run the bootstrap."""
     before = snapshot(inputs.root)
     result = invoke(inputs, python=UNSUPPORTED_PYTHON)
     assert result.returncode == 2, (result.stdout, result.stderr)

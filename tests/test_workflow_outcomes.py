@@ -380,7 +380,7 @@ def test_received_outcomes_closed_stdout(root: Path) -> None:
             cwd=SOURCE,
             stdout=writer,
             stderr=subprocess.PIPE,
-            timeout=120,
+            timeout=CHILD_SECONDS,
         )
     finally:
         os.close(writer)

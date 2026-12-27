@@ -159,7 +159,7 @@
     "tests/test_process_capture.py": 0.149,
     "tests/test_process_interruption.py": 40.865,
     "tests/test_production_naming.py": 317.949,
-    "tests/test_quality_enrollment.py": 23.084,
+    "tests/test_quality_enrolment.py": 23.084,
     "tests/test_report_semantics.py": 4.277,
     "tests/test_repository_inventory.py": 458.069,
     "tests/test_repository_metadata.py": 59.004,

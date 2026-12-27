@@ -18,13 +18,13 @@ at the caller's bound, and the store itself refuses a call that its contract exc
 import json
 import os
 import shutil
+import signal
 import subprocess
-import time
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from tests.conftest import CHILD_SECONDS, source_python, traced_calls
+from tests.conftest import CHILD_SECONDS, await_stop, source_python, stop, traced_calls
 from tests.conftest import actual_strace as actual_strace
 from tests.domain.test_cli_evidence_sources import _inputs, _source
 
@@ -224,8 +224,8 @@ def test_an_object_that_grows_while_it_is_read_is_refused(
 ) -> None:
     """An object that passes its size check and then grows is refused at the blob bound.
 
-    The pinned strace holds the first read of the object. The test appends to the object once
-    the trace shows that its size was already measured.
+    The pinned strace stops the process behind the call that measured the object. The test
+    appends to the object and lets the process go on to its first read.
 
     Parameters
     ----------
@@ -238,8 +238,9 @@ def test_an_object_that_grows_while_it_is_read_is_refused(
     limits = json.loads(Path(command[command.index("--limits") + 1]).read_bytes())
     path = sorted(objects.iterdir())[0]
     trace = tmp_path / "native.trace"
-    traced = [str(actual_strace), "-f", "-qq", "-o", str(trace), "-P", str(path)]
-    traced += ["-e", "trace=fstat,newfstatat,read", "-e", "inject=read:delay_enter=3000000:when=1"]
+    traced = [str(actual_strace), "-f", "--kill-on-exit", "-o", str(trace), "-P", str(path)]
+    traced += ["-e", "trace=fstat,newfstatat,read"]
+    traced += ["-e", "inject=fstat,newfstatat:signal=SIGSTOP:when=1"]
     traced += source_python("-B", "-m", "evidence_manifest_toolkit", *command)
     environment = os.environ.copy()
     for key in ("PYTHONPATH", "MYPYPATH"):
@@ -254,17 +255,20 @@ def test_an_object_that_grows_while_it_is_read_is_refused(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     ) as process:
-        deadline = time.monotonic() + CHILD_SECONDS
-        while not (trace.exists() and b"st_size=" in trace.read_bytes()):
-            assert process.poll() is None and time.monotonic() < deadline
-            time.sleep(0.001)
-        with path.open("ab") as stream:
-            stream.write(b" " * limits["max_blob_bytes"])
-        output, errors = process.communicate(timeout=CHILD_SECONDS)
+        tracee: int | None = None
+        try:
+            tracee = await_stop(process, trace, "The object was never measured.")
+            (measured,) = traced_calls(trace)[:1]
+            assert b"st_size=" in measured
+            with path.open("ab") as stream:
+                stream.write(b" " * limits["max_blob_bytes"])
+            os.kill(tracee, signal.SIGCONT)
+            output, errors = process.communicate(timeout=CHILD_SECONDS)
+        finally:
+            stop(process, resume=tracee)
     assert (process.returncode, errors) == (2, b"")
     (reason,) = json.loads(output)["reasons"]
     assert (reason["code"], reason["subject_digest"]) == ("limit_exceeded", "sha256:" + path.name)
-    assert b"DELAYED" in trace.read_bytes()
     assert not (tmp_path / "report.json").exists()
 
 

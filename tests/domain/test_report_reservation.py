@@ -9,23 +9,21 @@
 """Check that the self-bound command holds its report name from the first capture to the report.
 
 Two tests run a real process under the pinned strace. In one, strace answers ``renameat2`` as a
-kernel without the exchange does. In the other it holds the command's first link into the object
-store, and this test acts as the other writer meanwhile.
+kernel without the exchange does. In the other it stops the command before its first link into
+the object store, and this test acts as the other writer meanwhile.
 """
 
 import hashlib
 import json
-import mmap
 import os
+import signal
 import stat
 import subprocess
-import time
-from contextlib import suppress
 from fractions import Fraction
 from pathlib import Path
 
 import pytest
-from tests.conftest import CHILD_SECONDS, source_python, traced_calls
+from tests.conftest import CHILD_SECONDS, await_stop, source_python, stop, traced_calls
 from tests.conftest import actual_strace as actual_strace
 from tests.domain.self_bound_inputs import SelfBoundInputs, self_bound_inputs
 
@@ -40,7 +38,6 @@ from evidence_manifest_toolkit._report_reservation import (
 
 QUALIFIED = Fraction(15, 1_000_000)
 _SOURCE_ROOT = Path(__file__).resolve().parents[2] / "src"
-_HOLDS_SECONDS = (2, 4, 8, 16, 32)
 
 _PUBLISH = """
 import sys
@@ -82,34 +79,6 @@ def _environment(directory: Path) -> dict[str, str]:
         PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(directory), TMP=str(directory), TEMP=str(directory)
     )
     return environment
-
-
-def _staged_record(objects: Path) -> bytes:
-    """Wait for the command's first staged record in the object store and return its bytes.
-
-    The command writes a record with one call. The kernel shows a file's new length only after
-    it copied the bytes of a page, so a staged file that is not empty is whole if the record is
-    shorter than one page, which is asserted.
-
-    Parameters
-    ----------
-    objects : Path
-        The object store.
-
-    Returns
-    -------
-    bytes
-        The record.
-    """
-    deadline = time.monotonic() + CHILD_SECONDS
-    while time.monotonic() < deadline:
-        for path in objects.glob(".emt-object-*"):
-            data = path.read_bytes()
-            if data:
-                assert len(data) < mmap.PAGESIZE
-                return data
-        time.sleep(0.001)
-    raise AssertionError("The command never staged a record.")
 
 
 def _names(directory: Path) -> list[str]:
@@ -438,91 +407,65 @@ def test_a_file_system_without_the_exchange_refuses_before_anything_is_captured(
     assert not list(tmp_path.glob(".emt-report-*"))
 
 
-def _meet_another_writer(directory: Path, strace: Path, hold: int) -> bool:
-    """Launch the command and act as another writer while strace holds its first store link.
-
-    The record is linked into the store in one step, as another launch would do it. If that
-    succeeds, everything seen before it was seen while the command was held.
-
-    Parameters
-    ----------
-    directory : Path
-        Owned launch directory.
-    strace : Path
-        The pinned strace.
-    hold : int
-        How long the first link is held, in seconds.
-
-    Returns
-    -------
-    bool
-        Whether the other writer's record came first. If not, nothing else was decided.
-    """
-    case = self_bound_inputs(
-        directory,
-        rate=QUALIFIED,
-        declared_checks=dict.fromkeys(CHECK_IDS, "pass"),
-        evidence={"whole_source_match": [{"role": "annual_ntp_reply"}, {"role": "profile"}]},
-    )
-    report = directory / "report.json"
-    trace = directory / "native.trace"
-    command = [str(strace), "-f", "-qq", "-o", str(trace), "-e", "signal=none"]
-    command += ["-e", "trace=linkat"]
-    command += ["-e", f"inject=linkat:delay_enter={hold * 1_000_000}:when=1"]
-    command += source_python(*_self_bound_arguments(case, report))
-    with subprocess.Popen(
-        command,
-        cwd=_SOURCE_ROOT,
-        env=_environment(directory),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    ) as process:
-        data = _staged_record(case.objects)
-        with pytest.raises(FileExistsError):
-            os.open(report, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
-        held, requested = report.read_bytes(), case.request.exists()
-        own = directory / "own-record"
-        own.write_bytes(data)
-        record = case.objects / hashlib.sha256(data).hexdigest()
-        with suppress(FileExistsError):
-            record.hardlink_to(own)
-        output, errors = process.communicate(timeout=CHILD_SECONDS)
-    assert (process.returncode, errors) == (0, b"")
-    assert report.read_bytes() == output
-    assert json.loads(output)["common_eligibility"] == "eligible"
-    assert not list(case.objects.glob(".emt-object-*"))
-    if not record.samefile(own):
-        return False
-    first = traced_calls(trace)[0]
-    assert b"EEXIST" in first and b"(DELAYED)" in first and record.name.encode() in first
-    assert (held, requested) == (b"", False)
-    return True
-
-
 def test_another_writer_meets_a_held_report_and_its_equal_record_counts_as_present(
     tmp_path: Path, actual_strace: Path
 ) -> None:
     """While the command stores its records, its report name is taken and an equal record is one.
 
-    strace holds the command's first link into the store. The test then tries to create the
-    report and stores the same record under its digest. The attempt is refused, the command
-    ends as without the other writer, and the other writer's record stays the one in the store.
-    On a loaded host the other writer can come too late; the launch is then repeated with
-    twice the hold.
+    strace stops the command behind the synchronisation of its first staged record, which is
+    its second synchronisation: the first one belongs to the report's name. The test then tries
+    to create the report and links the same record under its digest, in one step, as another
+    launch would do it. The attempt is refused, the command ends as without the other writer,
+    and the other writer's record stays the one in the store.
 
     Parameters
     ----------
     tmp_path : Path
-        Owned directory of the launches.
+        Owned launch directory.
     actual_strace : Path
         The pinned strace.
     """
-    for hold in _HOLDS_SECONDS:
-        directory = tmp_path / f"hold-{hold}"
-        directory.mkdir()
-        if _meet_another_writer(directory, actual_strace, hold):
-            return
-    raise AssertionError("The other writer came too late in every launch.")
+    case = self_bound_inputs(
+        tmp_path,
+        rate=QUALIFIED,
+        declared_checks=dict.fromkeys(CHECK_IDS, "pass"),
+        evidence={"whole_source_match": [{"role": "annual_ntp_reply"}, {"role": "profile"}]},
+    )
+    report = tmp_path / "report.json"
+    trace = tmp_path / "native.trace"
+    command = [str(actual_strace), "-f", "--kill-on-exit", "-o", str(trace)]
+    command += ["-e", "trace=fsync,linkat", "-e", "inject=fsync:signal=SIGSTOP:when=2"]
+    command += source_python(*_self_bound_arguments(case, report))
+    with subprocess.Popen(
+        command,
+        cwd=_SOURCE_ROOT,
+        env=_environment(tmp_path),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    ) as process:
+        tracee: int | None = None
+        try:
+            tracee = await_stop(process, trace, "The command never staged a record.")
+            (staged,) = case.objects.glob(".emt-object-*")
+            data = staged.read_bytes()
+            with pytest.raises(FileExistsError):
+                os.open(report, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+            assert report.read_bytes() == b"" and not case.request.exists()
+            own = tmp_path / "own-record"
+            own.write_bytes(data)
+            record = case.objects / hashlib.sha256(data).hexdigest()
+            record.hardlink_to(own)
+            os.kill(tracee, signal.SIGCONT)
+            output, errors = process.communicate(timeout=CHILD_SECONDS)
+        finally:
+            stop(process, resume=tracee)
+    assert (process.returncode, errors) == (0, b"")
+    assert report.read_bytes() == output
+    assert json.loads(output)["common_eligibility"] == "eligible"
+    assert not list(case.objects.glob(".emt-object-*"))
+    assert record.samefile(own)
+    first = next(line for line in traced_calls(trace) if b"linkat(" in line)
+    assert b"EEXIST" in first and record.name.encode() in first
 
 
 def test_a_refused_launch_removes_its_reservation(tmp_path: Path) -> None:

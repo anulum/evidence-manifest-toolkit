@@ -17,7 +17,6 @@ import json
 import os
 import signal
 import subprocess
-import time
 from pathlib import Path
 
 import pytest
@@ -29,12 +28,11 @@ from tests.conftest import (
     CHILD_SECONDS,
     SOURCE,
     admission_lease,
-    held_process,
+    advance,
     payload,
     run_guard,
     snapshots,
     source_python,
-    traced_calls,
 )
 from tests.conftest import actual_strace as actual_strace
 
@@ -267,7 +265,7 @@ def test_public_callable_rejects_invalid_options() -> None:
 def test_native_scan_retains_source_and_publication_boundaries(
     root: Path, tmp_path: Path, actual_strace: Path, case: str
 ) -> None:
-    """Use genuine native execution and syscall delays; no clock or producer is substituted."""
+    """Refuse a source that changes during the native scan, and a publication after its limit."""
     program = """
 import json,sys
 sys.path.insert(0,sys.argv[1])
@@ -276,7 +274,7 @@ from local_scaffold.static_security import verify
 from local_scaffold.reports import Fault,Report
 report=Report("static_security")
 try:
-    verify(Path(sys.argv[2]),report,timeout=10 if sys.argv[3]=="publication-deadline" else 120)
+    verify(Path(sys.argv[2]),report,timeout=60 if sys.argv[3]=="publication-deadline" else 120)
 except Fault as error:
     print(json.dumps({"code":error.code,"exit_code":error.exit_code}))
     raise SystemExit(error.exit_code)
@@ -284,14 +282,13 @@ raise SystemExit(report.exit_code)
 """
     trace = tmp_path / "static-native.trace"
     injection = (
-        "inject=fsync:delay_enter=15s:when=1"
+        "inject=fsync:delay_enter=61s:when=1"
         if case == "publication-deadline"
-        else "inject=exit_group:delay_enter=1s"
+        else "inject=execve:signal=SIGSTOP"
     )
     command = [
         str(actual_strace),
         "-f",
-        "-qq",
         "--kill-on-exit",
         "-s",
         "4096",
@@ -304,7 +301,16 @@ raise SystemExit(report.exit_code)
         *source_python("-B", "-c", program, str(SOURCE / "tools"), str(root), case),
     ]
     acted = False
-    started = time.monotonic()
+
+    def meet(lines: list[bytes], stopped: int) -> None:
+        """Change an input of the scan while the scanner stands behind its own start."""
+        nonlocal acted
+        begun = b"%d execve(" % stopped
+        if any(line.startswith(begun) and b'"bandit"' in line for line in lines):
+            target = root / _SIGNATURE
+            target.write_bytes(target.read_bytes() + b"\n")
+            acted = True
+
     with (
         admission_lease(exclusive=True),
         subprocess.Popen(
@@ -316,20 +322,7 @@ raise SystemExit(report.exit_code)
         ) as child,
     ):
         try:
-            while child.poll() is None:
-                assert time.monotonic() - started < CHILD_SECONDS
-                if case == "source-during-native" and not acted and trace.exists():
-                    native = [
-                        line
-                        for line in traced_calls(trace)
-                        if b"execve(" in line and b'"bandit"' in line and b"= 0" in line
-                    ]
-                    if native:
-                        target = root / _SIGNATURE
-                        with held_process(int(native[0].split()[0])):
-                            target.write_bytes(target.read_bytes() + b"\n")
-                        acted = True
-                time.sleep(0.01)
+            advance(child, trace, meet)
             stdout, stderr = child.communicate(timeout=CHILD_SECONDS)
         finally:
             if child.poll() is None:

@@ -23,8 +23,8 @@ from dataclasses import asdict
 from pathlib import Path
 
 import pytest
+from tests.conftest import CHILD_SECONDS, source_python, traced_calls
 from tests.conftest import actual_strace as actual_strace
-from tests.conftest import source_python, traced_calls
 from tests.domain.test_cli_qpu_reference_sources import _materialise_store
 from tests.domain.test_qpu_reference_closure_sources import _canonical, _whole_report_sources
 from tests.domain.test_qpu_registry_sources import _construction_sources
@@ -105,7 +105,12 @@ def _seal(command: list[str], directory: Path) -> subprocess.CompletedProcess[by
         PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(directory), TMP=str(directory), TEMP=str(directory)
     )
     return subprocess.run(
-        command, cwd=_SOURCE_ROOT, env=environment, capture_output=True, timeout=120, check=False
+        command,
+        cwd=_SOURCE_ROOT,
+        env=environment,
+        capture_output=True,
+        timeout=CHILD_SECONDS,
+        check=False,
     )
 
 

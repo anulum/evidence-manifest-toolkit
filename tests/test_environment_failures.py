@@ -110,7 +110,7 @@ def test_actual_required_tool_absence(root: Path, missing_tool_python: Path, gat
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     record = payload(result, 3)
@@ -203,7 +203,7 @@ runpy.run_path(script,run_name='__main__')
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     record = payload(result, 3)
     assert record["reasons"] == [
@@ -372,7 +372,7 @@ def test_actual_complete_producer_graph_refusals(
                     ),
                     cwd=SOURCE,
                     capture_output=True,
-                    timeout=120,
+                    timeout=CHILD_SECONDS,
                 )
             record = payload(result, expected)
             reasons = record["reasons"]
@@ -546,7 +546,7 @@ def test_actual_unsupported_interpreter(root: Path, actual_unsupported_python: P
             ),
             cwd=SOURCE,
             capture_output=True,
-            timeout=120,
+            timeout=CHILD_SECONDS,
         )
     record = payload(result, 2)
     assert record["reasons"] == [
@@ -574,7 +574,7 @@ def test_actual_unsupported_metadata_interpreter(
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     record = payload(result, 2)
     reasons = record["reasons"]
@@ -674,7 +674,7 @@ def test_public_cli_actual_unhandled_stat_fault_is_safe(
     command = source_python(
         str(SOURCE / "tools/check_repository_inventory.py"), "--root", str(root), "--json"
     )
-    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=120)
+    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS)
     payload(result, 0)
     # The path selects the call. Its ordinal among all calls is no stable address: the first run
     # after a checkout also writes the bytecode cache, which costs calls no later run repeats.
@@ -698,7 +698,7 @@ def test_public_cli_actual_unhandled_stat_fault_is_safe(
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     value = payload(result, 2)
     assert value["reasons"] == [

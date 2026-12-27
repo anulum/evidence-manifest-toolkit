@@ -26,7 +26,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests.conftest import source_python
+from tests.conftest import CHILD_SECONDS, source_python
 from tests.domain.ntp_sample_precondition import (
     DEFAULT_DEADLINE_SECONDS,
     await_usable_reply,
@@ -326,7 +326,7 @@ def test_an_unusable_host_sample_ends_the_session_once_with_the_diagnosis(
         cwd=_REPOSITORY,
         env=environment,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     output = (result.stdout + result.stderr).decode("utf-8", errors="replace")
