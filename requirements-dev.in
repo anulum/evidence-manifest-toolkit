@@ -11,7 +11,7 @@
 -r requirements-runtime.in
 bandit==1.9.4
 conventional-pre-commit==4.5.0
-coverage==7.18.0
+coverage==7.18.1
 cyclonedx-bom==9.0.2
 markdown==3.11.5
 mkdocs==1.6.1

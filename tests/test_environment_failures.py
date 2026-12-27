@@ -57,7 +57,7 @@ def missing_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("missing-tool-environment")
     python = directory / "bin/python"
     # The wheelhouse also holds the CPython 3.14 wheel, and a directory lists in any order.
-    (wheel,) = (SOURCE / ".tool-cache/wheelhouse").glob("coverage-7.18.0-cp313-cp313-*.whl")
+    (wheel,) = (SOURCE / ".tool-cache/wheelhouse").glob("coverage-7.18.1-cp313-cp313-*.whl")
     assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
         "c81ae6c62807cca4aa5df15912f77c2c35584ed5f2b0273953f99789a98d6247"
     )

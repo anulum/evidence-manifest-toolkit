@@ -8,7 +8,7 @@
 
 # The versions follow requirements-dev.txt; this lock adds the files for every interpreter.
 -r requirements-runtime.in
-coverage==7.18.0
+coverage==7.18.1
 poetry-core==2.5.0
 pytest==9.2.0
 pytest-xdist==3.9.0
