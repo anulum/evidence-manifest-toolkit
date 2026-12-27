@@ -21,10 +21,10 @@ These declaration checks retain the separate locked graph, installed producer,
 provenance and audit gates; they do not qualify the evidence runtime or load a
 received backend, entrypoint or include path.
 
-The workflow guard checks one retained policy and all seven workflow inputs.
+The workflow guard checks one retained policy and all ten workflow inputs.
 Its optional `--outcomes` file is read once through the bounded JSON reader.
-The closed six-role projection accepts only flat outcome strings and requires
-all six successes in addition to the complete static graph. Earlier graph
+The closed seven-role projection accepts only flat outcome strings and requires
+all seven successes in addition to the complete static graph. Earlier graph
 findings remain in the same report. Neither an omitted projection nor supplied
 success values establish hosted execution.
 

@@ -50,7 +50,7 @@ Inventory inspects every maintained filename, Python declaration and incoming im
 The workflow policy guard first verifies the entire static graph. Its optional
 `--outcomes ROOT_RELATIVE_JSON_FILE` additionally validates one caller-supplied
 local outcome projection. The JSON object must contain exactly `pre-commit`,
-`docs`, `codeql`, `security-audit`, `sbom` and `scorecard`, each with a flat string
+`docs`, `codeql`, `security-audit`, `sbom`, `scorecard` and `interpreters`, each with a flat string
 value from `success`, `failure`, `cancelled`, `skipped`, `not_run`.
 GitHub's nested `result` objects are outside this input format.
 
@@ -58,7 +58,7 @@ GitHub's nested `result` objects are outside this input format.
 .venv/bin/python tools/check_workflow_policy.py --root . --outcomes received-outcomes.json --json
 ```
 
-Passing requires a valid static graph and all six values to be `success`.
+Passing requires a valid static graph and all seven values to be `success`.
 An admitted adverse outcome produces exit 2 with
 `workflow_policy.aggregate-skipped`, once for that input. Invalid shapes,
 statuses, unsafe paths and malformed inputs refuse with exit 2; missing or

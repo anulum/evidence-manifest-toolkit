@@ -559,8 +559,8 @@
     },
     {
       "filename": "_schema_resources.py",
-      "byte_length": "14080",
-      "sha256": "aa43ff39a27e5c5223b9b4ecfddd768c036687d2b2ced7df4f526d17c63c4754"
+      "byte_length": "14864",
+      "sha256": "69dc5886b4c073ca4459d743be8719dcc181c675bc8114328fd36c54ec23ab57"
     },
     {
       "filename": "_schemas/adapter_conformance.json",

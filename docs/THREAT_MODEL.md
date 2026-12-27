@@ -26,7 +26,7 @@ children outside the owned group.
 A supplied workflow outcome file is an untrusted local projection. It cannot
 bypass graph validation, introduce roles or callbacks, or authenticate a hosted
 run. An owner using genuine host receipts must independently establish their
-origin and the construction of the supplied six-role projection.
+origin and the construction of the supplied seven-role projection.
 
 Exclusive output publication denies overwrite and symbolic ancestors. Failure before publication removes only the positively owned temporary file. Failure after full publication preserves complete bytes and returns nonzero. Filesystem faults establish recovery behaviour, not physical storage reliability.
 

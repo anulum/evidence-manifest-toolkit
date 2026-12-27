@@ -43,8 +43,11 @@ _SINGLE_SUBSCHEMAS = (
     "then",
     "else",
 )
-# An escaped character and a character class are kept; what remains of "$" is the assertion.
-_PATTERN_PART = re.compile(r"\\.|\[\^?\]?(?:\\.|[^\]\\])*\]?|\$", re.DOTALL)
+# The dialect also admits both keywords that an earlier one named.
+_NAMED_SUBSCHEMAS = (*_MAP_SUBSCHEMAS, "definitions", "dependencies")
+_CONSTANTS = ("const", "enum")
+# An escaped character, a comment and a character class are kept; what remains of "$" is the assertion.
+_PATTERN_PART = re.compile(r"\\.|\(\?#(?:\\.|[^)\\])*\)|\[\^?\]?(?:\\.|[^\]\\])*\]?|\$", re.DOTALL)
 
 
 def subschemas(schema: Schema) -> Iterator[Schema]:
@@ -101,11 +104,31 @@ def _exact_pattern(pattern: str) -> str:
     return _PATTERN_PART.sub(lambda part: r"(?:$(?!\n))" if part[0] == "$" else part[0], pattern)
 
 
+def _exact_value(value: object) -> object:
+    """Copy one value of a schema document with the patterns inside it.
+
+    Parameters
+    ----------
+    value : object
+        A schema, a list of schemas or a plain value.
+
+    Returns
+    -------
+    object
+        The value for the validator; a plain value is returned unchanged.
+    """
+    if isinstance(value, list):
+        return [_exact_value(child) for child in value]
+    return exact_schema(cast(Schema, value)) if isinstance(value, dict) else value
+
+
 def exact_schema(schema: Schema) -> Schema:
     """Copy a checked schema so that every pattern ends where the text ends.
 
-    Only schema positions change. Constants, enumerations and examples are payload and stay
-    as they are, and so do the source bytes and their digest.
+    A reference may select any object of the document as a schema, so the patterns of all
+    objects change, also below a keyword that the dialect does not know. A constant and an
+    enumeration are compared with the subject and stay as they are, and so do the source bytes
+    and their digest.
 
     Parameters
     ----------
@@ -119,21 +142,19 @@ def exact_schema(schema: Schema) -> Schema:
     """
     if isinstance(schema, bool):
         return schema
-    exact = dict(schema)
-    if "pattern" in exact:
-        exact["pattern"] = _exact_pattern(exact["pattern"])
-    for name in (*_MAP_SUBSCHEMAS, "definitions"):
-        if name in exact:
+    exact: dict[str, object] = {}
+    for name, value in schema.items():
+        if name in _CONSTANTS:
+            exact[name] = value
+        elif name == "pattern" and isinstance(value, str):
+            exact[name] = _exact_pattern(value)
+        elif name in _NAMED_SUBSCHEMAS and isinstance(value, dict):
             exact[name] = {
-                _exact_pattern(key) if name == "patternProperties" else key: exact_schema(child)
-                for key, child in exact[name].items()
+                _exact_pattern(key) if name == "patternProperties" else key: _exact_value(child)
+                for key, child in value.items()
             }
-    for name in _ARRAY_SUBSCHEMAS:
-        if name in exact:
-            exact[name] = [exact_schema(child) for child in exact[name]]
-    for name in _SINGLE_SUBSCHEMAS:
-        if name in exact:
-            exact[name] = exact_schema(exact[name])
+        else:
+            exact[name] = _exact_value(value)
     return exact
 
 

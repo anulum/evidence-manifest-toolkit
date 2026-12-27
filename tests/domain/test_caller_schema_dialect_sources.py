@@ -17,7 +17,8 @@ are refused at the dependencies. An optional unknown vocabulary and a repeated i
 dependency are admitted. A record value that the UTC format check refuses is refused at
 its position with that check's reason. A pattern's ``$`` stands for the end of the text, so a
 final line feed is refused in a value and in a member name; an escaped ``$`` and one inside a
-character class stay plain characters, and constants stay unchanged.
+character class stay plain characters, and constants and the comments of a pattern stay unchanged.
+The same holds for a pattern that only a reference reaches, wherever the schema keeps it.
 """
 
 import json
@@ -306,6 +307,8 @@ _SHAPES = {
         "price": {"pattern": "^[0-9]+ \\$$"},
         "sign": {"pattern": "^[$%]$"},
         "bracket": {"pattern": "^[]$]$"},
+        "remark": {"pattern": "(?#cost in $)^[a-z]+$"},
+        "lines": {"pattern": "(?m)^[a-z]+$"},
     },
     "patternProperties": {"^x-[a-z]+$": {"type": "string"}},
     "additionalProperties": False,
@@ -322,9 +325,22 @@ _SHAPES = {
         ({"price": "5 $\n"}, "/price"),
         ({"sign": "$\n"}, "/sign"),
         ({"bracket": "]\n"}, "/bracket"),
+        ({"remark": "abc\n"}, "/remark"),
+        ({"lines": "abc\n1"}, "/lines"),
         ({"x-a\n": "value"}, ""),
     ),
-    ids=("value", "former-keyword", "choice", "list", "escaped", "class", "bracket", "member-name"),
+    ids=(
+        "value",
+        "former-keyword",
+        "choice",
+        "list",
+        "escaped",
+        "class",
+        "bracket",
+        "comment",
+        "inner-line",
+        "member-name",
+    ),
 )
 def test_a_final_line_feed_is_refused_where_a_pattern_ends(
     fixture: _Fixture, record: dict[str, object], pointer: str
@@ -359,11 +375,76 @@ def test_the_same_patterns_admit_the_text_without_it(fixture: _Fixture) -> None:
         "bracket": "$",
         "choice": "^c$",
         "former": "abc",
+        "lines": "abc",
         "list": ["1", "2"],
         "price": "5 $",
+        "remark": "abc",
         "sign": "$",
         "word": "abc",
         "x-a": "value",
     }
     data = _bytes(record)
+    assert _seal(fixture, _registry(fixture, _bytes(schema)), data) == data
+
+
+_WORD = {"type": "string", "pattern": "^[a-z]+$"}
+_ELSEWHERE = {
+    "x-common": {"word": _WORD, "pattern": _WORD, "list": [_WORD], "patternProperties": [_WORD]},
+    "dependencies": {"const": _WORD, "word": ["other"]},
+    "contentSchema": _WORD,
+    "default": {"word": _WORD},
+}
+
+
+@pytest.mark.parametrize(
+    "target",
+    (
+        "/x-common/word",
+        "/x-common/pattern",
+        "/x-common/list/0",
+        "/x-common/patternProperties/0",
+        "/dependencies/const",
+        "/contentSchema",
+        "/default/word",
+    ),
+)
+def test_a_pattern_that_only_a_reference_reaches_ends_with_the_text(
+    fixture: _Fixture, target: str
+) -> None:
+    """A pattern outside the places where the dialect looks for a schema ends with the text too.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    target : str
+        The place in the caller's schema that the record's member refers to.
+    """
+    members = {"properties": {"at": {"$ref": "#" + target}}}
+    schema = {"$schema": _DIALECT, "$id": "urn:x", "type": "object", **_ELSEWHERE, **members}
+    registry = _registry(fixture, _bytes(schema))
+    data = _bytes({"at": "abc"})
+    assert _seal(fixture, registry, data) == data
+    with pytest.raises(InputRefused) as refused:
+        _seal(fixture, registry, _bytes({"at": "abc\n"}))
+    assert (refused.value.reason.code, refused.value.reason.pointer) == ("invalid_schema", "/at")
+
+
+@pytest.mark.parametrize("keyword", ("const", "enum"))
+def test_a_constant_that_looks_like_a_schema_stays_what_it_is(
+    fixture: _Fixture, keyword: str
+) -> None:
+    """A record that repeats a constant with a member ``pattern`` is admitted.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    keyword : str
+        The keyword that compares the record with the constant.
+    """
+    constant = {"at": {"pattern": "^a$"}}
+    selected = constant if keyword == "const" else [constant]
+    data = _bytes(constant)
+    schema = {"$schema": _DIALECT, "$id": "urn:x", keyword: selected}
     assert _seal(fixture, _registry(fixture, _bytes(schema)), data) == data

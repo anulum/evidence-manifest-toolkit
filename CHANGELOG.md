@@ -93,7 +93,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - Two logo files no longer name in their metadata the program that wrote them.
 - A text that ends with a line feed no longer passes a pattern that ends before it. JSON Schema
   takes `$` as the end of the text, but Python's matcher also accepts it before a last line feed, so
-  `seal` admitted a claim's subject digest with one. This also holds for a caller's own schemas.
+  `seal` admitted a claim's subject digest with one. This also holds for a caller's own schemas,
+  wherever a pattern stands outside `const` and `enum`. There `$` is the end of the text also in a
+  pattern that begins with Python's `(?m)`, which JSON Schema does not know.
   Such a text in a caller's configuration was already refused; the refusal now names the field
   instead of its reference, and a registry's entry instead of the reference in it. The published
   schemas and their digests are unchanged.
@@ -113,6 +115,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - The tests of the runner's own time limits use 4 to 60 seconds instead of 0.2 to 10.
 - The register of coverage exclusions holds the present digest of the source check, which changed
   with the accepted end years.
+- Four further guards are registered there, twenty-five in all. The schema check now refuses the
+  texts that they were reached with, those with a line feed at the end.
 - The tests no longer rely on a software authorisation table that ended on 1 January 2027. Cases
   that compare it with the host's clock would have failed from that day on.
 - The cases with an authorisation window of a few seconds declare a clock radius of two seconds
@@ -127,7 +131,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - A preflight role with less than two seconds of the shared time left does not start and is
   recorded as not run. Before, it was started and killed, and nothing waited for its end.
 - The lint in the preflight accepts the complexity ceiling of the tests. It applied the lower one of
-  the source folders to them and refused five functions.
+  the source folders to them and refused five functions. Its one command now has this ceiling for all
+  folders; `make quality` and the commit hook hold the source folders to theirs.
 - The tests that act while a check runs stop the process first. Before, they had one or two seconds
   for it, or had to be faster than the next step, which a busy machine does not always allow.
 - The copy of the audit records for a test waits until no other test writes to them.
@@ -190,7 +195,7 @@ capability is qualified.
   owns. The published package associates none.
 - Optional bounded outcome file with the six workflow roles for the workflow guard.
 - `docs/coverage-debt.md` and a registered inventory of every coverage exclusion,
-  with a reason and an invariant test for each. Twenty-five guards are registered.
+  with a reason and an invariant test for each. Twenty-one guards are registered.
 - Local repository validation tooling, described in `docs/validation-tooling.md`.
 
 ### Changed
