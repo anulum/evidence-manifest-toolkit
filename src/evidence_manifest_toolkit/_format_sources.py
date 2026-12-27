@@ -146,7 +146,7 @@ def validate_fixed_source(
                             subject=source.reference.digest,
                             pointer=position.pointer,
                         )
-            except InputRefused as error:
+            except InputRefused as error:  # pragma: no cover
                 lexical_failures.append(error.reason)
     failures = failures + tuple(lexical_failures)
     return FixedSource(

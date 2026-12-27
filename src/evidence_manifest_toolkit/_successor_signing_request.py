@@ -85,7 +85,7 @@ def validate_successor_signing_request(
     ]
     replace(selected, definition=definition).validate_configuration(fields, pointer=pointer)
     if re.fullmatch(r"ed25519:[0-9a-f]{64}", cast(str, fields["signer_key_id"])) is None:
-        raise configuration_refusal(pointer + "/signer_key_id")
+        raise configuration_refusal(pointer + "/signer_key_id")  # pragma: no cover
     try:
         acquire_document(rfc8785.dumps(fields), limits=budget.limits)
         for name in ("authorizing_state_ref", "authorization_ref", "scope_ref", "snapshot_ref"):

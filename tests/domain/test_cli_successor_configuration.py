@@ -91,7 +91,7 @@ def test_whole_successor_cli_fields_refuse_without_legacy_downgrade_and_recover(
         faults.append(
             (
                 {**wire, "clock_entry_binding": changed_binding},
-                "/trust/clock_entry_binding/first_sample_source_ref",
+                "/trust/clock_entry_binding/first_sample_source_ref/digest",
             )
         )
     elif profile_index == 1:

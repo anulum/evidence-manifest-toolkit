@@ -94,7 +94,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - A text that ends with a line feed no longer passes a pattern that ends before it. JSON Schema
   takes `$` as the end of the text, but Python's matcher also accepts it before a last line feed, so
   `seal` admitted a claim's subject digest with one. This also holds for a caller's own schemas.
-  The published schemas and their digests are unchanged.
+  Such a text in a caller's configuration was already refused; the refusal now names the field
+  instead of its reference, and a registry's entry instead of the reference in it. The published
+  schemas and their digests are unchanged.
 - A self-bound launch counts a record as present when another writer stored the same bytes under
   its digest while the launch ran. It refused before. Other bytes, a link or a pipe there still
   refuse.
@@ -188,7 +190,7 @@ capability is qualified.
   owns. The published package associates none.
 - Optional bounded outcome file with the six workflow roles for the workflow guard.
 - `docs/coverage-debt.md` and a registered inventory of every coverage exclusion,
-  with a reason and an invariant test for each. Twenty-one guards are registered.
+  with a reason and an invariant test for each. Twenty-five guards are registered.
 - Local repository validation tooling, described in `docs/validation-tooling.md`.
 
 ### Changed

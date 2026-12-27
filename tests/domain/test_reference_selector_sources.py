@@ -58,10 +58,6 @@ _GRAMMAR_REFUSALS: dict[str, tuple[dict[str, Any], str]] = {
         {"steps": ({"kind": "member", "name": "\ud800"},)},
         "/steps/0/name",
     ),
-    "index-with-a-trailing-line-break": (
-        {"steps": ({"kind": "index", "index": "0\n"},)},
-        "/steps/0",
-    ),
 }
 _ENTRY_SCHEMA_REFUSALS: dict[str, dict[str, Any]] = {
     "absent-not-an-allowance": {"absent": "omit"},
@@ -71,6 +67,7 @@ _ENTRY_SCHEMA_REFUSALS: dict[str, dict[str, Any]] = {
         "steps": ({"kind": "member", "name": "payload_ref", "index": "0"},)
     },
     "index-with-a-leading-zero": {"steps": ({"kind": "index", "index": "01"},)},
+    "index-with-a-trailing-line-break": {"steps": ({"kind": "index", "index": "0\n"},)},
     "each-step-with-a-name": {"steps": ({"kind": "each", "name": "items"},)},
     "unknown-step-kind": {"steps": ({"kind": "wildcard"},)},
 }
@@ -123,7 +120,7 @@ def test_declaration_outside_the_path_grammar_is_refused_at_its_field(
     """A declaration the entry schema admits but the closed path grammar does not is refused.
 
     The entry schema admits a reserved path identifier and a member name that is not
-    Unicode, and its index pattern, which is searched, admits a trailing line break.
+    Unicode.
 
     Parameters
     ----------

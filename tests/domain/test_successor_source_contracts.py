@@ -61,13 +61,16 @@ def _caller_value() -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("change", "pointer"),
     (
-        ("digest", "/trust/software_authorization_ref"),
+        ("digest", "/trust/software_authorization_ref/digest"),
+        ("media", "/trust/software_authorization_ref"),
         ("calendar", "/trust/evaluation_time"),
     ),
-    ids=("digest-with-a-line-feed", "leap-second-that-never-occurred"),
+    ids=("digest-with-a-line-feed", "media-type-not-unicode", "leap-second-that-never-occurred"),
 )
-def test_a_caller_value_that_only_the_grammar_admits_is_refused(change: str, pointer: str) -> None:
-    """A digest with a final line feed and an impossible instant are configuration errors.
+def test_an_invalid_reference_or_instant_is_a_configuration_error(
+    change: str, pointer: str
+) -> None:
+    """A digest with a line feed, a media type that is no Unicode and an impossible instant.
 
     Parameters
     ----------
@@ -80,6 +83,8 @@ def test_a_caller_value_that_only_the_grammar_admits_is_refused(change: str, poi
     decode_successor_trust(value)
     if change == "digest":
         value["software_authorization_ref"]["digest"] += "\n"
+    elif change == "media":
+        value["software_authorization_ref"]["media_type"] = "\ud800"
     else:
         value["evaluation_time"] = "2026-10-03T23:59:60Z"
     with pytest.raises(ConfigurationError) as caught:

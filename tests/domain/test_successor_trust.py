@@ -401,7 +401,7 @@ def test_public_constructor_refuses_missing_or_changed_whole_packaged_resource(
 
 
 def test_complete_carriers_reject_noncanonical_reference_and_floor_lexemes() -> None:
-    """Refuse terminal newlines admitted by shape regexes and preserve complete recovery values."""
+    """Refuse terminal newlines and text that is no Unicode; keep complete recovery values."""
     binding, references, originals = _sources()
     unsigned, software, delegated = _callers(binding, references, "current")
     before = [_mapping(value) for value in (unsigned, software, delegated)]
@@ -409,6 +409,8 @@ def test_complete_carriers_reject_noncanonical_reference_and_floor_lexemes() -> 
     first = dict(references[0].to_mapping())
     first["digest"] += "\n"
     bad_binding["first_sample_source_ref"] = first
+    bad_media = dict(binding)
+    bad_media["first_sample_source_ref"] = {**references[0].to_mapping(), "media_type": "\ud800"}
     bad_request = dict(binding)
     bad_request["request_id"] = "\ud800"
     cases: tuple[tuple[object, dict[str, object], str], ...] = (
@@ -416,6 +418,11 @@ def test_complete_carriers_reject_noncanonical_reference_and_floor_lexemes() -> 
         (
             unsigned,
             {"clock_entry_binding": bad_binding},
+            "/trust/clock_entry_binding/first_sample_source_ref/digest",
+        ),
+        (
+            unsigned,
+            {"clock_entry_binding": bad_media},
             "/trust/clock_entry_binding/first_sample_source_ref",
         ),
         (

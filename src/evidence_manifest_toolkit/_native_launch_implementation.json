@@ -219,8 +219,8 @@
     },
     {
       "filename": "_format_sources.py",
-      "byte_length": "10195",
-      "sha256": "c09121c9705af712c1d5208f3be3db16d21d6fb8afbf21c7824ae3fbd8eec440"
+      "byte_length": "10215",
+      "sha256": "3b72a2f61586d43225358e7947a16e772ae6c0b2e63598f6ba94eac55147a0b8"
     },
     {
       "filename": "_immutable.py",
@@ -779,8 +779,8 @@
     },
     {
       "filename": "_successor_envelopes.py",
-      "byte_length": "10134",
-      "sha256": "0818346874f47d719e7c6415c77037f6d1ec2d9c39e2027ef13812d38119d63b"
+      "byte_length": "10154",
+      "sha256": "6b7e09d5a2af43b3778fd3386c322eae7f3b4c365d14b7c0ee07cacb57817f30"
     },
     {
       "filename": "_successor_format_bindings.py",
@@ -799,8 +799,8 @@
     },
     {
       "filename": "_successor_signing_request.py",
-      "byte_length": "7255",
-      "sha256": "bb0253b972e1aa3a5933bbf9a7709014a76f27dad779a3a6d0d80f4a36bb5d2b"
+      "byte_length": "7275",
+      "sha256": "96b630ab9c0126720deaefea4b06b1cef0a32f2af35c9d15ac620898cc39062a"
     },
     {
       "filename": "_successor_source_details.py",
@@ -809,8 +809,8 @@
     },
     {
       "filename": "_successor_trust.py",
-      "byte_length": "13535",
-      "sha256": "7fb3d5810f965e8988e9b0f0e97314070b5803f7f52cd0b0ded5c8919d71d099"
+      "byte_length": "13555",
+      "sha256": "c9814e0a36fbbb2025ed76d42a817591c90e64a5521c4b893fbdbf7f5091184e"
     },
     {
       "filename": "_temporal_semantics.py",

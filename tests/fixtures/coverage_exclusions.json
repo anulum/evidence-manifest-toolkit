@@ -50,6 +50,15 @@
       "invariant_test": "tests/domain/test_directory_publication_races.py::test_a_missing_parent_directory_is_a_storage_refusal"
     },
     {
+      "path": "src/evidence_manifest_toolkit/_format_sources.py",
+      "function": "validate_fixed_source",
+      "pragma": "pragma: no cover",
+      "statement": "except InputRefused",
+      "function_sha256": "8d84ea46feeb26eb5a5170812a098ce59fb9702497a3f25a7d6f206d6009f93c",
+      "justification": "The format states the closed reference form at the end of each of its paths and refuses any other value before.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_every_fixed_reference_path_ends_at_the_closed_reference_form"
+    },
+    {
       "path": "src/evidence_manifest_toolkit/_json.py",
       "function": "_validate_decoded",
       "pragma": "pragma: no cover",
@@ -147,6 +156,33 @@
       "function_sha256": "e80d1b8e4d53c11f05081dc4e5051c9b0157292c6e3a10699929d92c0ff75487",
       "justification": "The caller grammar applies the same UTC check to the field before the value is constructed.",
       "invariant_test": "tests/domain/test_guard_invariants.py::test_the_caller_grammar_refuses_every_instant_that_utc_refuses"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_successor_envelopes.py",
+      "function": "parse_successor_statement",
+      "pragma": "pragma: no cover",
+      "statement": "raise InputRefused( # pragma: no cover Reason( \"invalid_schema\", subject, None, pointer + \"/\" + name, \"Invalid native statement field encoding.\", ) )",
+      "function_sha256": "b4eadb56fc484dc131a756c4920602d20bf0a1f7e6d2f9962130aca9c3d5fa0e",
+      "justification": "The statement grammar states the same three forms and refuses any other text before.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_the_statement_grammar_refuses_every_text_outside_the_identifier_forms"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_successor_signing_request.py",
+      "function": "validate_successor_signing_request",
+      "pragma": "pragma: no cover",
+      "statement": "raise configuration_refusal(pointer + \"/signer_key_id\")",
+      "function_sha256": "eb1ff2877703b97e5dc579695e21d7ab0ed634bce7c0808626a940f729be49f0",
+      "justification": "The statement grammar states the same form of a key identifier and refuses any other text before.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_the_statement_grammar_refuses_every_text_outside_the_identifier_forms"
+    },
+    {
+      "path": "src/evidence_manifest_toolkit/_successor_trust.py",
+      "function": "_validate",
+      "pragma": "pragma: no cover",
+      "statement": "raise configuration_refusal(\"/trust/\" + name)",
+      "function_sha256": "2ce092c735a304ae8f1159206719eecdbc061465ef81893167b6c4d4ee36bc83",
+      "justification": "The caller grammar states the same decimal form and refuses any other text before.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_the_caller_grammar_refuses_every_floor_that_is_no_decimal"
     },
     {
       "path": "src/evidence_manifest_toolkit/_verification_report.py",

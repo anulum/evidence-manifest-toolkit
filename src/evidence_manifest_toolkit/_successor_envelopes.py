@@ -159,7 +159,7 @@ def parse_successor_statement(
         ("signer_key_id", _KEY_ID),
     ):
         if pattern.fullmatch(cast(str, value[name])) is None:
-            raise InputRefused(
+            raise InputRefused(  # pragma: no cover
                 Reason(
                     "invalid_schema",
                     subject,

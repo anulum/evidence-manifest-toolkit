@@ -95,9 +95,17 @@ def _static(fixture: _Fixture, **members: object) -> StaticSchema:
         (replace(_PATH, null=cast(Any, "ignore")), "/null"),
         (replace(_PATH, requirement=cast(Any, "optional")), "/requirement"),
         (replace(_PATH, steps=({"kind": "member"},)), "/steps/0"),
+        (replace(_PATH, steps=({"kind": "index", "index": "0\n"},)), "/steps/0"),
         (replace(_PATH, steps=({"kind": "each"}, {"kind": "last"})), "/steps/1"),
     ),
-    ids=("absent", "null", "requirement", "member-without-name", "unknown-step"),
+    ids=(
+        "absent",
+        "null",
+        "requirement",
+        "member-without-name",
+        "index-line-feed",
+        "unknown-step",
+    ),
 )
 def test_a_selector_outside_the_closed_grammar_is_refused(
     changed: ReferencePath, pointer: str

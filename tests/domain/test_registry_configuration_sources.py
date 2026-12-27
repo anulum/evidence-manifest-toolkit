@@ -299,6 +299,18 @@ def _registry_case(fixture: _Fixture, case: str) -> SchemaRegistry:
                 ),
             ),
         ),
+        "dependency-media-not-unicode": lambda: _extended(
+            registry,
+            _custom(
+                registry,
+                schema_dependencies=(
+                    SchemaDependency(
+                        "urn:fixture-tool:dependency",
+                        dataclasses.replace(manifest.schema_ref, media_type="\ud800"),
+                    ),
+                ),
+            ),
+        ),
         "dependency-digest-line-feed": lambda: _extended(
             registry,
             _custom(
@@ -350,8 +362,9 @@ def _registry_case(fixture: _Fixture, case: str) -> SchemaRegistry:
             "dependency-cached-length-mismatch",
             "/registry/entries/8/schema_dependencies/0/schema_ref",
         ),
-        # A pattern's ``$`` admits a final line feed; the reference decoder does not.
-        ("dependency-digest-line-feed", "/registry/entries/8/schema_dependencies/0/schema_ref"),
+        ("dependency-digest-line-feed", "/registry/entries/8"),
+        # The entry schema admits every text as a media type; the reference decoder does not.
+        ("dependency-media-not-unicode", "/registry/entries/8/schema_dependencies/0/schema_ref"),
         ("dependency-uri-not-the-schema-id", "/registry/entries/8/schema_dependencies/0"),
     ),
 )

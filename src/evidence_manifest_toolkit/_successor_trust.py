@@ -85,7 +85,7 @@ def _validate(
         _wire_reference(binding[name], pointer="/trust/clock_entry_binding/" + name)
     for name in ("accepted_authorization_sequence_floor", "accepted_authority_sequence_floor"):
         if name in value and DECIMAL_PATTERN.fullmatch(cast(str, value[name])) is None:
-            raise configuration_refusal("/trust/" + name)
+            raise configuration_refusal("/trust/" + name)  # pragma: no cover
 
 
 def _binding(value: Mapping[str, FrozenJson]) -> Mapping[str, FrozenJson]:

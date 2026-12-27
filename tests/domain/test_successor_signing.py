@@ -15,7 +15,7 @@ content and check the signer's exact response; they decide nothing about authori
 
 import json
 from collections.abc import Callable
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from functools import partial
 from typing import Any, cast
 
@@ -250,7 +250,7 @@ def test_a_complete_request_is_bound_signed_and_reparsed(fixture: _Fixture) -> N
         ({"signer_key_id": "ed25519:" + "a" * 64 + "\n"}, _FIELDS + "/signer_key_id"),
         (
             {"scope_ref": {**_REFERENCE, "digest": _REFERENCE["digest"] + "\n"}},
-            _FIELDS + "/scope_ref",
+            _FIELDS + "/scope_ref/digest",
         ),
         ({"claimed_signed_at": "2026-06-01T23:59:60Z"}, _FIELDS + "/claimed_signed_at"),
         ({"claim_ids": ["\ud800"]}, _FIELDS),
@@ -286,6 +286,26 @@ def test_an_invalid_request_is_a_configuration_error(
         "configuration_error",
         pointer,
     )
+
+
+def test_a_request_beyond_the_document_limit_is_a_configuration_error(fixture: _Fixture) -> None:
+    """Fields longer than the largest admitted document are refused as a whole.
+
+    Parameters
+    ----------
+    fixture : _Fixture
+        Original library inputs.
+    """
+    limits = replace(fixture.limits, max_json_bytes=40000)
+    for length, admitted in ((30000, True), (40000, False)):
+        request = SigningRequest(_fields(fixture, claim_ids=["c" * length]))
+        budget = ReferenceBudget(limits)
+        if admitted:
+            assert validate_successor_signing_request(request, budget=budget)
+            continue
+        with pytest.raises(ConfigurationError) as refused:
+            validate_successor_signing_request(request, budget=budget)
+        assert refused.value.reason.pointer == _FIELDS
 
 
 @pytest.mark.parametrize(

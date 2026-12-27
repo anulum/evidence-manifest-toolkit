@@ -188,7 +188,7 @@ def test_whole_policy_pairing_refuses_before_authority_and_preserves_full_recove
         "pointer": {
             "budget": "/policy_ref",
             "shape": "/allowed_nonuse_classes/0",
-            "reference": "/identity_rule_ref",
+            "reference": "/identity_rule_ref/byte_length",
             "metadata": "/policy_ref",
             "class": "/trust",
         }[condition],
