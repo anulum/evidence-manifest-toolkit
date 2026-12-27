@@ -144,8 +144,8 @@
     },
     {
       "filename": "_configuration_wire.py",
-      "byte_length": "16881",
-      "sha256": "9b1c2f9c707f139a00e158af6e52a423da356cba543bc36f0c896f5880ebe517"
+      "byte_length": "17076",
+      "sha256": "039c02bf85250ca3273b28a3b44ac9daae148e2aff85c515cd3c952cd688d63c"
     },
     {
       "filename": "_content.py",
@@ -179,8 +179,8 @@
     },
     {
       "filename": "_detached_admission.py",
-      "byte_length": "32306",
-      "sha256": "a84f6e2565b2f83c3a9f68ec79da943e7fa4a56d3ffa4098aa897a8931cd9d98"
+      "byte_length": "32351",
+      "sha256": "7fdec3a3cc3db448f65015f802db8017eb52140d52dccea4d705445b927d698e"
     },
     {
       "filename": "_difference.py",
@@ -204,8 +204,8 @@
     },
     {
       "filename": "_envelopes.py",
-      "byte_length": "5697",
-      "sha256": "690e9280959aa0e9c6267d63d59b0ff8a3f32217017d3951cc7f64984b91dcfb"
+      "byte_length": "5716",
+      "sha256": "71e5e2dda9ec3ba8ef0c1583abac064070cad7035fad6ad8f186ef8d79fc3a97"
     },
     {
       "filename": "_errors.py",
@@ -229,8 +229,8 @@
     },
     {
       "filename": "_inspection.py",
-      "byte_length": "5060",
-      "sha256": "1d81c280230d01501b50a0ef2d892ea8d1862c90a574808c830d59f908f1a3da"
+      "byte_length": "5384",
+      "sha256": "bf1a28529ce21bb41399f64c2d3383f4ba9bcc2eb9133430fa7f7bebe2a83546"
     },
     {
       "filename": "_interfaces.py",
@@ -244,8 +244,8 @@
     },
     {
       "filename": "_json.py",
-      "byte_length": "11444",
-      "sha256": "786ce1b43918ecc2d55a2a6403900335861b07e7a7a8540f55d3c1585f4fc5d9"
+      "byte_length": "12140",
+      "sha256": "2a2ebf3e97079bc774355a463eb3017f73e69a63aa49bdd338a93ca5c0aa35f5"
     },
     {
       "filename": "_leaps.py",
@@ -779,8 +779,8 @@
     },
     {
       "filename": "_successor_envelopes.py",
-      "byte_length": "10154",
-      "sha256": "6b7e09d5a2af43b3778fd3386c322eae7f3b4c365d14b7c0ee07cacb57817f30"
+      "byte_length": "10173",
+      "sha256": "91545f444c8d99c9f6e5e29a0bfccc76481b8a4870b7b0ef200743bb03754aff"
     },
     {
       "filename": "_successor_format_bindings.py",

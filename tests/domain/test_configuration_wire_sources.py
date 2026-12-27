@@ -259,6 +259,40 @@ def test_malformed_signing_configuration_file_is_refused(tmp_path: Path, case: s
     option, change, pointer = _SIGNED_CASES[case]
     arguments = _signed_command(tmp_path)
     _changed(Path(arguments[arguments.index(option) + 1]), change)
+    _refused_seal(tmp_path, arguments, pointer)
+
+
+def test_a_signing_field_too_deep_for_the_interpreter_to_copy_is_refused(tmp_path: Path) -> None:
+    """The caller's depth bound admits the request, and the copy of its field exhausts the recursion.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned command directory.
+    """
+    arguments = _signed_command(tmp_path)
+    _changed(
+        Path(arguments[arguments.index("--limits") + 1]), lambda v: {**v, "max_json_depth": 10000}
+    )
+    _changed(
+        Path(arguments[arguments.index("--signing-request") + 1]),
+        lambda v: b'{"statement_fields":{"scope":' + b"[" * 700 + b"]" * 700 + b"}}",
+    )
+    _refused_seal(tmp_path, arguments, "/signing/statement_fields")
+
+
+def _refused_seal(tmp_path: Path, arguments: list[str], pointer: str) -> None:
+    """Run the command in a process of its own and require the refusal, and no output.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Owned command directory.
+    arguments : list of str
+        The command.
+    pointer : str
+        The configuration field that the refusal names.
+    """
     environment = os.environ.copy()
     for key in ("PYTHONPATH", "MYPYPATH"):
         environment.pop(key, None)

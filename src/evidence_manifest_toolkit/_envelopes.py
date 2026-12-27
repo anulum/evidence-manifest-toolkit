@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator
 
 from ._codecs import decode_bytes
 from ._errors import InputRefused
-from ._json import JsonValue, parse_document
+from ._json import JsonValue, parse_document, write_canonical
 from ._references import reference_bytes
 from ._registry import common_schema
 from ._statements import statement_message, statement_reasons
@@ -79,7 +79,7 @@ def parse_envelope(data: bytes, *, limits: Limits) -> ParsedEnvelope:
         The independently fixed packaged native schema is unavailable.
     """
     value = parse_document(data, limits=limits)
-    canonical = rfc8785.dumps(value)
+    canonical = write_canonical(value)
     envelope_ref = reference_bytes(
         canonical,
         media_type="application/json",

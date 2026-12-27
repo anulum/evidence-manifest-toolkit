@@ -20,7 +20,7 @@ from ._codecs import DECIMAL_PATTERN, DIGEST_PATTERN, decode_bytes, decode_refer
 from ._difference import utf16_key
 from ._errors import InputRefused
 from ._immutable import FrozenJson, freeze_json
-from ._json import AcquiredDocument, JsonValue, acquire_document
+from ._json import AcquiredDocument, JsonValue, acquire_document, write_canonical
 from ._references import reference_bytes
 from ._successor_formats import load_fixed_format
 from ._utc import utc_key
@@ -233,7 +233,7 @@ def parse_successor_envelope(
         raw64 signature encoding or the shared acquisition bounds are invalid.
     """
     document = acquire_document(data, limits=budget.limits)
-    canonical = rfc8785.dumps(document.value)
+    canonical = write_canonical(document.value)
     reference = reference_bytes(
         canonical,
         media_type="application/json",

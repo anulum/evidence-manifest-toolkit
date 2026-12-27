@@ -442,13 +442,17 @@ def decode_signing_request(value: JsonValue) -> SigningRequest:
     Raises
     ------
     ConfigurationError
-        The wrapper is not closed or its statement_fields are not an object.
+        The wrapper is not closed, its statement_fields are not an object, or a field is
+        nested too deeply for the interpreter to copy it.
     """
     fields = _object(value, {"statement_fields"}, pointer="/signing")
     statement = fields["statement_fields"]
     if not isinstance(statement, dict):
         raise configuration_refusal("/signing/statement_fields")
-    return SigningRequest({key: freeze_json(child) for key, child in statement.items()})
+    try:
+        return SigningRequest({key: freeze_json(child) for key, child in statement.items()})
+    except RecursionError as error:
+        raise configuration_refusal("/signing/statement_fields") from error
 
 
 def decode_signer_config(value: JsonValue) -> SignerConfig:

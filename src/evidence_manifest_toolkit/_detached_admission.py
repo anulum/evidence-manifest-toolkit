@@ -23,7 +23,7 @@ from typing import Literal, cast
 
 import rfc8785
 
-from ._codecs import decode_bytes
+from ._codecs import DECIMAL_PATTERN, decode_bytes
 from ._errors import EmtError
 from ._json import JsonValue, parse_document, validate_limits
 from ._signature_provider import initialise_verifier
@@ -481,9 +481,9 @@ def _resolve(document: JsonValue, pointer: str) -> JsonValue:
             node = node[key]
         elif (
             isinstance(node, list)
-            and key.isdigit()
+            and len(key) <= len(str(len(node)))
+            and DECIMAL_PATTERN.fullmatch(key)
             and int(key) < len(node)
-            and str(int(key)) == key
         ):
             node = node[int(key)]
         else:

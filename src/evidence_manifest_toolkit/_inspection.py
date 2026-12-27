@@ -90,7 +90,8 @@ def inspect(content_json: bytes, *, limits: Limits) -> Inspection:
     ConfigurationError
         Invalid operation limits.
     InputRefused
-        Strict source parsing or canonical byte identity cannot be completed.
+        Strict source parsing or canonical byte identity cannot be completed, or a claim
+        is nested too deeply for the interpreter to copy it.
     """
     document = parse_document(content_json, limits=limits)
     label = document.get("schema_id") if isinstance(document, dict) else None
@@ -125,11 +126,16 @@ def inspect(content_json: bytes, *, limits: Limits) -> Inspection:
         if schema_id == "evidence_manifest_toolkit.manifest.v1":
             declared = document.get("claims")
             if isinstance(declared, list):
-                claims = tuple(
-                    cast(Mapping[str, FrozenJson], freeze_json(claim))
-                    for claim in declared
-                    if isinstance(claim, dict)
-                )
+                try:
+                    claims = tuple(
+                        cast(Mapping[str, FrozenJson], freeze_json(claim))
+                        for claim in declared
+                        if isinstance(claim, dict)
+                    )
+                except RecursionError as error:
+                    raise InputRefused(
+                        Reason("limit_exceeded", None, None, None, "JSON input refused.")
+                    ) from error
         for steps in DECLARED_PATHS[cast(str, schema_id)]:
             for pointer, value in _positions(document, steps):
                 reference = _declared_reference(value)

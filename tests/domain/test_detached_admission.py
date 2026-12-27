@@ -789,9 +789,18 @@ def test_a_principal_read_through_a_list_index_admits() -> None:
     assert decision.outcome == "admitted"
 
 
-@pytest.mark.parametrize("pointer", ["/issuers/1", "/issuers/01", "/issuer_id/x"])
+@pytest.mark.parametrize(
+    "pointer",
+    [
+        "/issuers/1",
+        "/issuers/01",
+        "/issuer_id/x",
+        "/issuers/\N{SUPERSCRIPT TWO}",
+        pytest.param("/issuers/" + "9" * 5000, id="an index of 5000 digits"),
+    ],
+)
 def test_an_extractor_path_that_does_not_resolve_refuses_kind_unresolved(pointer: str) -> None:
-    """An index past the end, a non-canonical index or a step into a string does not resolve."""
+    """An index past the end, no canonical decimal index or a step into a string does not resolve."""
     content = rfc8785.dumps(
         {"kind": "proposal", "issuers": ["planner-1"], "issuer_id": "planner-1"}
     )

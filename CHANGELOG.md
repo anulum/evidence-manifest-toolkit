@@ -92,6 +92,14 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ### Fixed
 
+- `admit_detached_assertion` refuses with `kind_unresolved` when a policy's pointer steps into a list
+  with a superscript digit or with a number of more than 4300 digits. It ended with a `ValueError`
+  before.
+- `inspect` refuses with `limit_exceeded` when a claim is nested too deeply for the interpreter to
+  copy it, `verify` when an envelope is nested too deeply to write its canonical form, and `seal`
+  refuses such a field of a signing request at `/signing/statement_fields`. All three ended with a
+  `RecursionError` before. Only a caller whose `max_json_depth` admits several hundred levels meets
+  this.
 - Two logo files no longer name in their metadata the program that wrote them.
 - A text that ends with a line feed no longer passes a pattern that ends before it. JSON Schema
   takes `$` as the end of the text, but Python's matcher also accepts it before a last line feed, so

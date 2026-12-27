@@ -27,7 +27,7 @@
       "function": "_resolve",
       "pragma": "pragma: no cover",
       "statement": "raise _Refusal( # pragma: no cover \"kind_unresolved\", pointer, \"Extractor pointer is not absolute.\" )",
-      "function_sha256": "1e03a9c74706219f70f2630be01b9f9901d7d714edc6fb9560d8e274f17f9225",
+      "function_sha256": "36c126085711a866154fa41ed69abb3387bfdc0d558c9e133df220f03d380425",
       "justification": "The admission refuses a policy whose extractor pointers are not absolute before it reads any content.",
       "invariant_test": "tests/domain/test_detached_admission.py::test_each_policy_defect_refuses_policy_invalid"
     },
@@ -78,10 +78,10 @@
     },
     {
       "path": "src/evidence_manifest_toolkit/_json.py",
-      "function": "canonicalize_json",
+      "function": "write_canonical",
       "pragma": "pragma: no cover",
       "statement": "except rfc8785.CanonicalizationError",
-      "function_sha256": "ba48e4438b3fe51636069baf02e161ae710ee32b456eefd90d00754abbe53ce6",
+      "function_sha256": "2027b975e2c823216f8b7edf10e9986908fa0e4a3944c2e1c5ca5856326a7c02",
       "justification": "The strict parser already refuses each number and string that has no RFC 8785 form.",
       "invariant_test": "tests/domain/test_guard_invariants.py::test_a_value_without_a_canonical_form_is_refused_by_the_parser"
     },

@@ -346,6 +346,36 @@ def parse_document(data: bytes, *, limits: Limits) -> JsonValue:
     return acquire_document(data, limits=limits).value
 
 
+def write_canonical(value: JsonValue) -> bytes:
+    """Return RFC8785 canonical bytes of one strictly acquired value.
+
+    The canonical writer needs more calls than the parser for the same nesting, so a
+    document that the parser admits can still exhaust the interpreter's recursion here.
+
+    Parameters
+    ----------
+    value : object
+        Complete common value of parse_document or acquire_document.
+
+    Returns
+    -------
+    bytes
+        Canonical UTF-8 without BOM or trailing newline.
+
+    Raises
+    ------
+    InputRefused
+        Canonical representation refuses the value, including exhaustion of the
+        canonical writer's recursion capacity.
+    """
+    try:
+        return rfc8785.dumps(value)
+    except rfc8785.CanonicalizationError as error:  # pragma: no cover
+        raise _refuse("unsupported_canonical_number") from error
+    except RecursionError as error:
+        raise _refuse("limit_exceeded") from error
+
+
 def canonicalize_json(data: bytes, *, limits: Limits) -> bytes:
     """Return RFC8785 canonical bytes of a complete admitted JSON document.
 
@@ -369,10 +399,4 @@ def canonicalize_json(data: bytes, *, limits: Limits) -> bytes:
         Strict parsing or canonical representation refuses the source, including
         exhaustion of the native parser or canonical writer's recursion capacity.
     """
-    value = parse_document(data, limits=limits)
-    try:
-        return rfc8785.dumps(value)
-    except rfc8785.CanonicalizationError as error:  # pragma: no cover
-        raise _refuse("unsupported_canonical_number") from error
-    except RecursionError as error:
-        raise _refuse("limit_exceeded") from error
+    return write_canonical(parse_document(data, limits=limits))

@@ -11,28 +11,42 @@
 An escaped string needs one more call in the canonical writer than in the parser. At one
 exact depth the parser therefore still succeeds while the writer runs out of recursion.
 Coverage's own tracing uses up that one call, so the test of the exact depth runs in a
-process without it. A second test lowers the interpreter's limit between the two steps, as
-a host program may do at any time.
+process without it. The two readers of a detached envelope write its canonical form before
+they look at its members, so they meet the same depth. A second test lowers the
+interpreter's limit between the two steps, as a host program may do at any time.
 """
 
 import os
 import subprocess
 import sys
 
+import pytest
 from tests.conftest import CHILD_SECONDS, SOURCE, source_python
 
 _ENVIRONMENT = {**os.environ, "PYTHONPATH": str(SOURCE / "src")}
 _PROGRAM = """
+import sys
+
 from evidence_manifest_toolkit import InputRefused, Limits, canonicalize_json
+from evidence_manifest_toolkit._budget import ReferenceBudget
+from evidence_manifest_toolkit._envelopes import parse_envelope
+from evidence_manifest_toolkit._successor_envelopes import parse_successor_envelope
 
 LIMITS = Limits(4194304, 4194304, 67108864, 2048, 32, 100000)
+READERS = {
+    "canonical": lambda data: canonicalize_json(data, limits=LIMITS),
+    "envelope": lambda data: parse_envelope(data, limits=LIMITS),
+    "successor-envelope": lambda data: parse_successor_envelope(
+        data, context="ordinary_statement", budget=ReferenceBudget(LIMITS)
+    ),
+}
 
 
 def refusal(depth):
     try:
-        canonicalize_json(b"[" * depth + b'"\\\\u0001"' + b"]" * depth, limits=LIMITS)
+        READERS[sys.argv[1]](b"[" * depth + b'"\\\\u0001"' + b"]" * depth)
     except InputRefused as error:
-        return error
+        return error if error.reason.code == "limit_exceeded" else None
     return None
 
 
@@ -43,6 +57,8 @@ while refused - admitted > 1:
         admitted = middle
     else:
         refused = middle
+for depth in range(refused, refused + 16):
+    assert refusal(depth) is not None, depth
 error = refusal(refused)
 place = error.__traceback__
 while place.tb_next is not None:
@@ -79,17 +95,26 @@ except InputRefused as error:
 """
 
 
-def test_exhaustion_of_the_canonical_writer_is_a_limit_refusal() -> None:
-    """The first refused depth passes the parser and is refused by the canonical writer."""
+@pytest.mark.parametrize("reader", ["canonical", "envelope", "successor-envelope"])
+def test_exhaustion_of_the_canonical_writer_is_a_limit_refusal(reader: str) -> None:
+    """The first refused depth passes the parser and is refused by the canonical writer.
+
+    Every one of the next depths is refused in the same way.
+
+    Parameters
+    ----------
+    reader : str
+        The reader that writes the canonical form of the whole document.
+    """
     result = subprocess.run(
-        [sys.executable, "-B", "-c", _PROGRAM],
+        [sys.executable, "-B", "-c", _PROGRAM, reader],
         env=_ENVIRONMENT,
         capture_output=True,
         timeout=CHILD_SECONDS,
         check=False,
     )
     assert (result.returncode, result.stderr) == (0, b"")
-    assert result.stdout == b"canonicalize_json limit_exceeded RecursionError\n"
+    assert result.stdout == b"write_canonical limit_exceeded RecursionError\n"
 
 
 def test_a_limit_lowered_after_parsing_is_a_limit_refusal() -> None:

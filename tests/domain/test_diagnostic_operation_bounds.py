@@ -19,6 +19,7 @@ from evidence_manifest_toolkit import (
     InputRefused,
     Inspection,
     Limits,
+    canonicalize_json,
     diff,
     inspect,
 )
@@ -139,6 +140,17 @@ def test_inspection_refuses_at_each_bound_and_completes_exactly_on_it(bound: str
         inspect(document, limits=replace(_LIMITS, **exhausted))
     assert asdict(caught.value.reason) == reason
     assert inspect(document, limits=replace(_LIMITS, **exact)) == _inspected(canonical)
+
+
+def test_inspection_refuses_a_claim_that_is_too_deep_for_the_interpreter_to_copy() -> None:
+    """The manifest has a canonical form, and the copy of its claim exhausts the recursion."""
+    limits = replace(_LIMITS, max_json_depth=100000)
+    claim = b'{"x":' + b"[" * 700 + b"]" * 700 + b"}"
+    document = b'{"claims":[' + claim + b'],"schema_id":"evidence_manifest_toolkit.manifest.v1"}'
+    assert canonicalize_json(document, limits=limits) == document
+    with pytest.raises(InputRefused) as caught:
+        inspect(document, limits=limits)
+    assert asdict(caught.value.reason) == _DOCUMENT_REFUSED
 
 
 @pytest.mark.parametrize("side", ("left", "right"))
