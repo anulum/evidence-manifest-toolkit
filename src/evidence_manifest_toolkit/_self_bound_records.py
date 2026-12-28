@@ -373,7 +373,7 @@ def sample_terms(
     -------
     dict
         The terms ``source_encoding``, ``elapsed_holdover``, ``post_exchange_adjustment``,
-        ``acquisition``, ``mapping`` and ``quantisation``.
+        ``acquisition``, ``mapping`` and ``quantization``.
     """
     bounds = declaration.sample_bounds
     source = wire(declaration.rule_references["term_source_ref"])
