@@ -145,6 +145,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   folders; `make quality` and the commit hook hold the source folders to theirs.
 - The tests that act while a check runs stop the process first. Before, they had one or two seconds
   for it, or had to be faster than the next step, which a busy machine does not always allow.
+- `make fetch-environment-inputs` keeps one connection for all artefacts and repeats a request that
+  loses it, twice at most and after a wait. Before, it opened a new connection for each of more than a
+  hundred artefacts, and a single refused one ended the command.
 - The copy of the audit records for a test waits until no other test writes to them.
 
 ### Removed

@@ -210,8 +210,9 @@ dependency-provenance.json, including the maintained RFC wheel, or let the
 first command below create it. It is the one networked step: registry
 artefacts come only over verified HTTPS from files.pythonhosted.org, any status
 other than 200 is unavailable, the declared length and the bytes must equal
-the pins, the maintained wheel is copied from its tracked path, and a failure
-leaves no directory. Then run:
+the pins, a request that loses its connection is repeated twice at most, the
+maintained wheel is copied from its tracked path, and a failure leaves no
+directory. Then run:
 
 ~~~sh
 make fetch-environment-inputs BASE_PYTHON=/path/to/python3.13 ENVIRONMENT_INPUTS=/path/to/artefacts
