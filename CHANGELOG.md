@@ -101,6 +101,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   a storage error. Before, `seal` wrote its output under the part of the name before that character
   and reported success; the other operations named a missing implementation as the reason. A command
   line cannot carry the character, so only programs that call the package were concerned.
+- The self-bound launch writes its new records into the directory that verification read. Before, it
+  opened the store's path a second time, so a directory or link put there during the launch received
+  the records.
 - `admit_detached_assertion` refuses with `kind_unresolved` when a policy's pointer steps into a list
   with a superscript digit or with a number of more than 4300 digits. It ended with a `ValueError`
   before.

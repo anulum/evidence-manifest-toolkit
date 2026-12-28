@@ -33,6 +33,32 @@ def _storage_refusal() -> StorageError:
     )
 
 
+def pinned_directory(store: "OfflineStore") -> int:
+    """Return the directory descriptor of an open store, which stays the store's own.
+
+    What is written through it lands where the store reads, even when another directory stands
+    under the store's path by then.
+
+    Parameters
+    ----------
+    store : OfflineStore
+        The open store.
+
+    Returns
+    -------
+    int
+        The descriptor, valid until the store is closed.
+
+    Raises
+    ------
+    StorageError
+        The store is closed.
+    """
+    if store._directory_fd < 0:
+        raise _storage_refusal()
+    return store._directory_fd
+
+
 class OfflineStore:
     """Implement the existing Resolver using one caller-selected local directory.
 

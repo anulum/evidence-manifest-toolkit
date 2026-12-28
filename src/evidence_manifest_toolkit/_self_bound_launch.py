@@ -521,6 +521,7 @@ def verify_self_bound(
             policy=policy,
             trust=trust,
         )
+        publish_objects(store, absent)
     records = {
         "environment": sources.environment,
         "boot_domain": sources.boot,
@@ -540,7 +541,6 @@ def verify_self_bound(
         "final_policy": final,
         "policy": policy_ref,
     }
-    publish_objects(objects, absent)
     publish_directory(
         request,
         {

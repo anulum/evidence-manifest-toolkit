@@ -22,9 +22,16 @@ import pytest
 
 from evidence_manifest_toolkit import StorageError
 from evidence_manifest_toolkit._object_publication import publish_objects
+from evidence_manifest_toolkit.offline import OfflineStore
 
 _RECORDS = {hashlib.sha256(data).hexdigest(): data for data in (b"first", b"second", b"third")}
 _FIRST, _SECOND, _THIRD = _RECORDS
+
+
+def _publish(objects: Path) -> None:
+    """Publish the records into a store that is opened for them alone."""
+    with OfflineStore(objects) as store:
+        publish_objects(store, _RECORDS)
 
 
 def _listing(objects: Path) -> dict[str, bytes]:
@@ -34,7 +41,7 @@ def _listing(objects: Path) -> dict[str, bytes]:
 
 def test_each_record_is_stored_whole_under_its_digest(tmp_path: Path) -> None:
     """Every record is one file of its own, and no private name remains."""
-    publish_objects(tmp_path, _RECORDS)
+    _publish(tmp_path)
     assert _listing(tmp_path) == _RECORDS
     assert [(tmp_path / name).stat().st_nlink for name in _RECORDS] == [1, 1, 1]
 
@@ -43,7 +50,7 @@ def test_equal_bytes_of_another_writer_are_the_record_itself(tmp_path: Path) -> 
     """The other writer's file stays, and the records after it are stored."""
     (tmp_path / _SECOND).write_bytes(_RECORDS[_SECOND])
     identity = (tmp_path / _SECOND).stat().st_ino
-    publish_objects(tmp_path, _RECORDS)
+    _publish(tmp_path)
     assert _listing(tmp_path) == _RECORDS
     assert (tmp_path / _SECOND).stat().st_ino == identity
 
@@ -53,7 +60,7 @@ def test_other_bytes_under_a_record_digest_refuse_and_stay(tmp_path: Path, held:
     """A shorter, different or longer file refuses; the record stored before it remains."""
     (tmp_path / _SECOND).write_bytes(held)
     with pytest.raises(StorageError) as caught:
-        publish_objects(tmp_path, _RECORDS)
+        _publish(tmp_path)
     assert (caught.value.reason.pointer, caught.value.reason.detail) == (
         "/objects/" + _SECOND,
         "Another writer stored different bytes under a record's digest.",
@@ -68,7 +75,7 @@ def test_an_entry_that_is_no_file_refuses_without_waiting(
     """A pipe without a writer or a directory under a record's digest is not the record."""
     make(tmp_path / _FIRST)
     with pytest.raises(StorageError) as caught:
-        publish_objects(tmp_path, _RECORDS)
+        _publish(tmp_path)
     assert caught.value.reason.pointer == "/objects/" + _FIRST
     assert _listing(tmp_path) == {}
 
@@ -81,10 +88,41 @@ def test_a_link_under_a_record_digest_is_never_followed(tmp_path: Path) -> None:
     elsewhere.write_bytes(_RECORDS[_FIRST])
     (objects / _FIRST).symlink_to(elsewhere)
     with pytest.raises(StorageError) as caught:
-        publish_objects(objects, _RECORDS)
+        _publish(objects)
     assert (caught.value.reason.pointer, caught.value.reason.detail) == (
         "/objects",
         "The object store could not be written.",
     )
     assert [path.name for path in objects.iterdir()] == [_FIRST]
     assert (objects / _FIRST).is_symlink()
+
+
+@pytest.mark.parametrize("replacement", ["directory", "link"])
+def test_the_records_go_where_the_open_store_reads(tmp_path: Path, replacement: str) -> None:
+    """Another directory under the store's path after its opening receives nothing."""
+    objects, moved, other = tmp_path / "objects", tmp_path / "moved", tmp_path / "other"
+    objects.mkdir()
+    other.mkdir()
+    with OfflineStore(objects) as store:
+        objects.rename(moved)
+        if replacement == "directory":
+            other.rename(objects)
+        else:
+            objects.symlink_to(other)
+        publish_objects(store, _RECORDS)
+        assert all(
+            store.resolve_digest("sha256:" + name, max_bytes=16) == data
+            for name, data in _RECORDS.items()
+        )
+    assert _listing(moved) == _RECORDS
+    assert _listing(objects) == {}
+
+
+def test_a_closed_store_takes_no_record(tmp_path: Path) -> None:
+    """A closed store has no directory any more, and its former path is not opened again."""
+    with OfflineStore(tmp_path) as store:
+        pass
+    with pytest.raises(StorageError) as caught:
+        publish_objects(store, _RECORDS)
+    assert caught.value.reason.code == "storage_error"
+    assert _listing(tmp_path) == {}

@@ -128,7 +128,7 @@ Each name is the identical object from its private module, so behaviour, refusal
 The module `evidence_manifest_toolkit.self_bound` holds `verify_self_bound` and its result `SelfBoundRequest`. The package root does not export them. **This is not one of the seven pure operations above.** Those take bytes and a resolver; this route reads the host and writes files:
 
 - **It reads the host:** the boot identifier, this process's `/proc/self/stat`, the runtime environment through the native entry method, the installed native entry method record, the realtime and raw monotonic clocks, and timesyncd's NTP reply through one fixed `/usr/bin/busctl` call.
-- **It writes,** only after verification returns: the request's new records into the object store, linked under their digests and never replacing a file; and a fresh request directory with `policy.json`, `trust.json` and `request.json`.
+- **It writes,** only after verification returns: the request's new records into the store directory that verification read, linked under their digests and never replacing a file; and a fresh request directory with `policy.json`, `trust.json` and `request.json`.
 
 | Keyword | Content |
 |---|---|

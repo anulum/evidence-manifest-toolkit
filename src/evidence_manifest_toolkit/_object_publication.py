@@ -18,10 +18,9 @@ import os
 import secrets
 import stat
 from collections.abc import Mapping
-from pathlib import Path
 
 from ._errors import InputRefused, ReferenceUnavailable, StorageError
-from ._offline_store import OfflineStore
+from ._offline_store import OfflineStore, pinned_directory
 from ._values import Reason
 
 
@@ -120,7 +119,7 @@ def _held_bytes(directory: int, name: str, size: int) -> bytes | None:
         os.close(descriptor)
 
 
-def publish_objects(objects: Path, records: Mapping[str, bytes]) -> None:
+def publish_objects(store: OfflineStore, records: Mapping[str, bytes]) -> None:
     """Publish each record into the store under its digest, never replacing a file.
 
     Each record is written whole to a private name, synchronised, and linked to its digest
@@ -128,50 +127,51 @@ def publish_objects(objects: Path, records: Mapping[str, bytes]) -> None:
     writer created the digest name after :func:`absent_objects` read the store, the record
     counts as present if that file holds exactly its bytes, and is refused otherwise.
 
+    The records go into the directory that the store opened. Its path is not opened again, so a
+    directory or link put there in the meantime receives nothing.
+
     Parameters
     ----------
-    objects : Path
-        The caller's store directory.
+    store : OfflineStore
+        The caller's open store.
     records : Mapping of str to bytes
         The records to write, by digest.
 
     Raises
     ------
     StorageError
-        A write or link fails, or another writer put different bytes under a record's digest.
-        Records linked before that one stay in the store under their own digests.
+        The store is closed, a write or link fails, or another writer put different bytes under
+        a record's digest. Records linked before that one stay in the store under their own
+        digests.
     """
+    directory = pinned_directory(store)
     try:
-        directory = os.open(objects, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-        try:
-            for name, data in records.items():
-                private = ".emt-object-" + secrets.token_hex(8)
-                descriptor = os.open(
-                    private,
-                    os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
-                    0o644,
-                    dir_fd=directory,
-                )
+        for name, data in records.items():
+            private = ".emt-object-" + secrets.token_hex(8)
+            descriptor = os.open(
+                private,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o644,
+                dir_fd=directory,
+            )
+            try:
                 try:
-                    try:
-                        view = memoryview(data)
-                        while view:
-                            view = view[os.write(descriptor, view) :]
-                        os.fsync(descriptor)
-                    finally:
-                        os.close(descriptor)
-                    try:
-                        os.link(private, name, src_dir_fd=directory, dst_dir_fd=directory)
-                    except FileExistsError:
-                        if _held_bytes(directory, name, len(data)) != data:
-                            raise _storage_refusal(
-                                "/objects/" + name,
-                                "Another writer stored different bytes under a record's digest.",
-                            ) from None
+                    view = memoryview(data)
+                    while view:
+                        view = view[os.write(descriptor, view) :]
+                    os.fsync(descriptor)
                 finally:
-                    os.unlink(private, dir_fd=directory)
-            os.fsync(directory)
-        finally:
-            os.close(directory)
+                    os.close(descriptor)
+                try:
+                    os.link(private, name, src_dir_fd=directory, dst_dir_fd=directory)
+                except FileExistsError:
+                    if _held_bytes(directory, name, len(data)) != data:
+                        raise _storage_refusal(
+                            "/objects/" + name,
+                            "Another writer stored different bytes under a record's digest.",
+                        ) from None
+            finally:
+                os.unlink(private, dir_fd=directory)
+        os.fsync(directory)
     except OSError:
         raise _storage_refusal("/objects", "The object store could not be written.") from None
