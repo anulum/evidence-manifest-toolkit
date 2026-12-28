@@ -126,6 +126,14 @@ def test_a_reservation_in_a_missing_directory_is_a_storage_refusal(tmp_path: Pat
     assert _names(tmp_path) == []
 
 
+@pytest.mark.parametrize("name", ["absent\0/report.json", "report\0.json"])
+def test_a_name_with_a_nul_character_is_a_storage_refusal(tmp_path: Path, name: str) -> None:
+    """No file appears, neither under the given name nor under its part before the character."""
+    with pytest.raises(StorageError):
+        reserve_report(tmp_path / name)
+    assert _names(tmp_path) == []
+
+
 def test_the_report_replaces_its_reservation_and_leaves_nothing_else(tmp_path: Path) -> None:
     """The whole report takes the name in one exchange; no staged or reserved file remains."""
     report = tmp_path / "report.json"

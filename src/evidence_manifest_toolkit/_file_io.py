@@ -20,6 +20,13 @@ from ._reference_paths import configuration_refusal
 from ._values import Limits, Reason
 
 
+def _open_input(path: Path) -> int:
+    """Open the selected input without waiting on a special file."""
+    if "\0" in os.fspath(path):
+        raise OSError("A path with a NUL character names no file.")
+    return os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+
+
 def _read_open_file(descriptor: int, metadata: os.stat_result, maximum: int) -> bytes:
     """Read the same inspected regular handle within its finite acquisition boundary.
 
@@ -86,7 +93,7 @@ def read_file(path: Path, *, max_bytes: int) -> bytes:
     """
     try:
         with ExitStack() as cleanup:
-            descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+            descriptor = _open_input(path)
             cleanup.callback(os.close, descriptor)
             metadata = os.fstat(descriptor)
             return _read_open_file(descriptor, metadata, max_bytes)
@@ -125,7 +132,7 @@ def read_limits(path: Path) -> Limits:
     """
     try:
         with ExitStack() as cleanup:
-            descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+            descriptor = _open_input(path)
             cleanup.callback(os.close, descriptor)
             metadata = os.fstat(descriptor)
             size = max(1, metadata.st_size)

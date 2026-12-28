@@ -168,6 +168,8 @@ def reserve_report(destination: Path) -> ReportReservation:
     StorageError
         The parent directory cannot be opened, or a file cannot be created or exchanged.
     """
+    if "\0" in os.fspath(destination):
+        raise storage_refusal()
     try:
         directory = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
     except OSError:

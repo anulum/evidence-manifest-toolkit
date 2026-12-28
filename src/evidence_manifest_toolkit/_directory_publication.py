@@ -168,6 +168,8 @@ def publish_directory(destination: Path, files: Mapping[str, bytes]) -> None:
         Actual staging, write, exclusion, cleanup or durability fails. A complete published
         directory stays immutable on subsequent failure; cleanup never deletes the final name.
     """
+    if "\0" in os.fspath(destination):
+        raise storage_refusal()
     parent = -1
     directory = -1
     stage = ".emt-seal-" + uuid.uuid4().hex

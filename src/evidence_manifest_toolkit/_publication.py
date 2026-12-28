@@ -44,6 +44,8 @@ def publish_report(destination: Path, data: bytes) -> None:
         Parent/stage/write/sync/publication fails or any file, directory or symlink already
         occupies the destination. Only this operation's exact private stage is removed.
     """
+    if "\0" in os.fspath(destination):
+        raise storage_refusal()
     stage = ".emt-report-" + uuid.uuid4().hex
     try:
         with ExitStack() as cleanup:

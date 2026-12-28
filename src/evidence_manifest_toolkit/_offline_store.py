@@ -61,6 +61,8 @@ class OfflineStore:
         StorageError
             The directory cannot be opened as a real nonsymlink directory.
         """
+        if "\0" in os.fspath(directory):
+            raise _storage_refusal()
         try:
             self._directory_fd = os.open(
                 directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
