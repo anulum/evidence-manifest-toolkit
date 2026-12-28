@@ -12,6 +12,11 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ## [Unreleased]
 
+### Security
+
+- The development lock moves `pymdown-extensions` from 14.0.1 to 14.1, which repairs four advisories
+  on denial of service through crafted Markdown. Only the documentation build uses the package.
+
 ### Added
 
 - The README shows the DOI of the archived 0.1.0 release, 10.5281/zenodo.25539421
