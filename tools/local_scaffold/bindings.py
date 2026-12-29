@@ -55,10 +55,10 @@ SCHEMA_SHA256: Final = "d2bb021e790ea95db433da60ed96ead22865340b4e02d46710bb9789
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "31a0eb43f621a054999b2a5796f7280fa03e8a8b23961a89d28c696456634bdb"
+PROVENANCE_SHA256: Final = "26727054cf683ce127b025d40ee8f46e7d04375e30931fb6f57a52770717f1a9"
 
 
-LOCK_SHA256: Final = "75c22a2e0c2fefa3fbef8fb87fa24c22d6e45276a4c4ebef1a097a48216c53b2"
+LOCK_SHA256: Final = "1fafc2d652308ec129631932e2b3f2a7dc5140c3a568583a8580e49205c2a1c3"
 
 
 EXPECTED_GRAPH: Final = {
@@ -160,8 +160,8 @@ EXPECTED_GRAPH: Final = {
     "tomli-w": "1.2.0",
     "tomlkit": "0.15.3",
     "types-jsonschema": "4.26.0.20261224",
-    "types-markdown": "3.11.4.20261223",
-    "types-pyyaml": "6.0.12.20261226",
+    "types-markdown": "3.11.5.20261229",
+    "types-pyyaml": "6.0.12.20261229",
     "typing-extensions": "4.16.0",
     "typos": "1.53.0",
     "tzdata": "2026.6",
