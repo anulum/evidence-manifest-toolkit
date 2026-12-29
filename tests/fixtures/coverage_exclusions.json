@@ -45,7 +45,7 @@
       "function": "publish_directory",
       "pragma": "pragma: no branch",
       "statement": "parent >= 0",
-      "function_sha256": "9a0892a15c9815c101089ceeb412308d864eda63a167f96a2930936c5639d55b",
+      "function_sha256": "35f3c655e02b08c81fe191b93ccaab3473079eb9b3e7529c5dd0ad96eb299414",
       "justification": "Only a failed open of the parent leaves the descriptor negative. That failure leaves the block as an exception, which coverage does not count as an exit of this branch.",
       "invariant_test": "tests/domain/test_directory_publication_races.py::test_a_missing_parent_directory_is_a_storage_refusal"
     },
