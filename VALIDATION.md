@@ -83,9 +83,9 @@ ignored, unchanged while they run. The session and each launch wait for one,
 120 seconds at most unless `EMT_NTP_SAMPLE_DEADLINE_SECONDS` states another
 limit; without one they fail and are not skipped.
 The hosted tests job installs systemd-timesyncd, sets its poll interval to
-2048 seconds, longer than the job's 20-minute bound, waits for a sample that is
-not ignored, and runs the suite with `TEST_WORKERS=4`, one worker per processor
-of the hosted runner.
+2048 seconds, longer than the job's 20-minute bound, waits for a sample of one of
+three time servers that is not ignored, and runs the suite with `TEST_WORKERS=4`,
+one worker per processor of the hosted runner.
 
 The first command acquires every artefact that `dependency-provenance.json`
 selects into a new `ENVIRONMENT_INPUTS` directory, and it needs the network.

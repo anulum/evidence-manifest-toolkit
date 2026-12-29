@@ -57,7 +57,8 @@ def test_hosted_tests_hold_one_clock_sample_and_use_every_processor(
     The whole-workflow Clock tests read the host's live systemd-timesyncd sample and
     fail without one that is not ignored. Every hosted test job installs the daemon,
     keeps its next exchange further away than the job's own bound and waits for such
-    a sample before its tests, which run one worker per hosted processor.
+    a sample before its tests, which run one worker per hosted processor. A time server
+    that stays silent is followed by another one, so it cannot end the job.
     """
     document = _mapping(yaml.safe_load((SOURCE / ".github/workflows" / workflow).read_bytes()))
     job = _mapping(_mapping(document["jobs"])[job_id])
@@ -71,6 +72,10 @@ def test_hosted_tests_hold_one_clock_sample_and_use_every_processor(
     assert set(poll) == {"Min", "Max"} and poll["Min"] == poll["Max"]
     assert int(poll["Min"]) > 60 * cast(int, job["timeout-minutes"])
     assert '[ "${sample[17]}" = false ]' in runs[clock]
+    asked = re.search(r"for server in (.+); do\n(.+)\n(.+)\n", runs[clock])
+    assert asked is not None and len(set(asked[1].split())) == 3
+    assert "NTP=%s" in asked[2] and '"$server"' in asked[2]
+    assert asked[3].split() == ["sudo", "systemctl", "restart", "systemd-timesyncd"]
     assert steps[suite].get("env") == {"TEST_WORKERS": "4", **variables}
 
 

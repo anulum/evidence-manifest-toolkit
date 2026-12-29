@@ -124,6 +124,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - A self-bound launch counts a record as present when another writer stored the same bytes under
   its digest while the launch ran. It refused before. Other bytes, a link or a pipe there still
   refuse.
+- The hosted test jobs ask up to three time servers for the host's clock sample, a minute each. Before,
+  one server that stayed silent for two minutes ended the job.
 - Each test that launches the toolkit on the host's clock first waits for a usable reply of
   `systemd-timesyncd`, so a reply that the host ignored in between no longer fails it. The
   check at the start of a session also covers the modules that use the self-bound launch.

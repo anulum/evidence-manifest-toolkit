@@ -293,7 +293,8 @@ modules in the same way, `tests/domain/test_native_possession_sources.py` and it
 Each shard job provides the host clock sample that the whole-workflow Clock tests
 read: it installs systemd-timesyncd, sets its poll interval to 2048 seconds so no
 exchange replaces the sample during the job, and waits for a sample that is not
-ignored. It then runs `make test-shard` with `TEST_WORKERS=4`, which verifies the
+ignored. It asks three public time servers in turn, a minute each, because one of
+them can stay silent. It then runs `make test-shard` with `TEST_WORKERS=4`, which verifies the
 plan, runs the shard's modules with coverage and records each executed module's
 duration through the `ci_shard_timings` pytest plugin. The `Infrastructure tests`
 job requires every shard to have run exactly its planned modules, combines all
