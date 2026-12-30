@@ -244,7 +244,7 @@ module whose recorded duration lies below 120 seconds or that has no record yet.
 the versions of the development lock and adds the files of each package for other
 interpreters. `make interpreter-environment INTERPRETER=PATH` and
 `make interpreter-tests INTERPRETER=PATH` do the same in a checkout. The package
-declares Python 3.13 alone, and these runs do not widen that declaration.
+declares Python 3.13.18 up to 3.15; the development environment stays at 3.13.18.
 
 The `dependency-review` workflow runs on pull requests alone. It compares their
 dependencies with those of the base and fails at an advisory of any severity.
