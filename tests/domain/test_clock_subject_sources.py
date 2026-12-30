@@ -328,6 +328,83 @@ def test_the_parts_run_every_condition_exactly_once() -> None:
     assert set(selected.values()) == {1}
 
 
+def test_clock_refusal_reports_a_possible_missed_window(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """Age the real capture before the command that should reach the second claim.
+
+    Check the elapsed interval in the message against the same strict threshold.
+    The raw clock need not advance at the rate of the clock used for sleeping.
+    """
+    with pytest.raises(
+        pytest.fail.Exception, match=r"the five-second window may have passed"
+    ) as caught:
+        assert_whole_clock_source_workflow(
+            "cli_reproduction_run_request_subject", tmp_path, capfd, expire_before_command=True
+        )
+    message = str(caught.value)
+    assert "policy_unavailable" in message and "clock_qualification_ref" in message
+    assert "invalid_claim" in message and "/subject_ref" in message
+    assert "1000002000 ns sample radius and 100003000 ns entry terms" in message
+    elapsed = message.split("the host needed ")[1].split(" s")[0]
+    seconds, fraction = elapsed.split(".")
+    assert len(fraction) == 9
+    elapsed_ns = int(seconds) * 1_000_000_000 + int(fraction)
+    assert elapsed_ns + 1_000_002_000 + 100_003_000 > 5_000_000_000
+
+
+_COMMAND_WINDOW_NS: Final = 5_000_000_000
+
+
+def _command_origin(before: Mapping[str, object], *, expire: bool) -> int:
+    """Keep the first raw tick. Only the diagnostic case waits before the real command."""
+    origin = int(_text(before["monotonic_ticks"]))
+    if expire:
+        time.sleep(_COMMAND_WINDOW_NS / 1_000_000_000)
+    return origin
+
+
+def _explain_clock_refusal(
+    stdout: str,
+    expected: Mapping[str, object],
+    refusal: Mapping[str, object],
+    *,
+    exit_code: int,
+    stderr: str,
+    report_path: Path,
+    elapsed_ns: int,
+    after: Mapping[str, object],
+    method: Mapping[str, object],
+) -> None:
+    """Report a possible overrun only for an unexpected refusal at clock qualification.
+
+    The return tick bounds entry from above. It cannot establish when verification started
+    or which check failed. The ordinary assertions still apply to all other results.
+    """
+    if expected == refusal or stdout.encode() != _transport(
+        {"operation": "verify", "reasons": [refusal]}
+    ):
+        return
+    terms = method.get("entry_terms")
+    if not isinstance(terms, dict):
+        return
+    radius_ns = sum(
+        int(_text(after[field]))
+        for field in ("accuracy_radius_ns", "mapping_error_bound_ns", "quantization_error_bound_ns")
+    )
+    entry_ns = sum(int(_text(_object(term)["bound_ns"])) for term in terms.values())
+    if elapsed_ns + radius_ns + entry_ns > _COMMAND_WINDOW_NS:
+        assert exit_code == 2
+        assert stderr == "" and not report_path.exists()
+        seconds, fraction = divmod(elapsed_ns, 1_000_000_000)
+        pytest.fail(
+            f"After capture the host needed {seconds}.{fraction:09d} s "
+            f"until command return. With {radius_ns} ns sample radius and "
+            f"{entry_ns} ns entry terms, the five-second window may have passed. "
+            f"Expected {expected!r}, received {refusal!r}."
+        )
+
+
 def assert_whole_clock_source_workflow(
     condition: str,
     tmp_path: Path,
@@ -341,6 +418,7 @@ def assert_whole_clock_source_workflow(
     contradicted_check: str | None = None,
     qualified_rate: Fraction | None = None,
     qualified_time: bool = False,
+    expire_before_command: bool = False,
 ) -> None:
     """Traverse complete source bodies and reject whole joins before unavailable V2 state.
 
@@ -376,6 +454,8 @@ def assert_whole_clock_source_workflow(
     qualified_time : bool
         The case expects an accepted Clock verdict: the unsigned report replaces the qualification
         refusal with the consistency-only statement and its common mode is eligible.
+    expire_before_command : bool
+        Wait one real window before the single command invocation in the diagnostic test.
 
     Notes
     -----
@@ -1408,6 +1488,7 @@ def assert_whole_clock_source_workflow(
         "current_eligibility": "refused",
         "evaluation_mode": caller.evaluation_mode,
     }
+    clock_refusal = unsigned_reasons[0]
     if qualified_time:
         unsigned_reasons[0] = {
             "code": "time_consistency_only",
@@ -1444,6 +1525,7 @@ def assert_whole_clock_source_workflow(
         )
         return
     if condition.startswith("cli_"):
+        origin = _command_origin(before, expire=expire_before_command)
         exit_code, report_path = invoke_rule_cli(
             tmp_path,
             population=population,
@@ -1459,7 +1541,19 @@ def assert_whole_clock_source_workflow(
             trust=context,
             envelopes=ordinary_envelopes,
         )
+        elapsed_ns = time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW) - origin
         captured = capfd.readouterr()
+        _explain_clock_refusal(
+            captured.out,
+            expected,
+            clock_refusal,
+            exit_code=exit_code,
+            stderr=captured.err,
+            report_path=report_path,
+            elapsed_ns=elapsed_ns,
+            after=after,
+            method=use_method_value,
+        )
         if unsigned_report:
             published = _object(json.loads(captured.out))
             assert captured.err == "" and report_path.read_bytes() == captured.out.encode()
