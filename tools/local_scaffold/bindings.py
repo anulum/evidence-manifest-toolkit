@@ -55,10 +55,10 @@ SCHEMA_SHA256: Final = "d2bb021e790ea95db433da60ed96ead22865340b4e02d46710bb9789
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "26727054cf683ce127b025d40ee8f46e7d04375e30931fb6f57a52770717f1a9"
+PROVENANCE_SHA256: Final = "c063cd27ac1f60783374d807fe6d99f9482cad65972b4890436513af975f4796"
 
 
-LOCK_SHA256: Final = "1fafc2d652308ec129631932e2b3f2a7dc5140c3a568583a8580e49205c2a1c3"
+LOCK_SHA256: Final = "5128d6397a3a3e54fe97b36a2f3ab7351e7cb67909dd9f27ca95ac1f5abad209"
 
 
 EXPECTED_GRAPH: Final = {
@@ -136,7 +136,7 @@ EXPECTED_GRAPH: Final = {
     "pytest-cov": "7.1.0",
     "pytest-xdist": "3.9.0",
     "python-dateutil": "4.0.0",
-    "python-debian": "1.1.1",
+    "python-debian": "1.2.0",
     "python-discovery": "1.9.16",
     "python-magic": "0.4.27",
     "pyyaml": "6.0.5",
@@ -151,7 +151,7 @@ EXPECTED_GRAPH: Final = {
     "rich": "15.0.0",
     "rpds-py": "2026.12.2",
     "ruff": "0.17.8",
-    "rumdl": "0.4.4",
+    "rumdl": "0.4.5",
     "six": "1.17.0",
     "sortedcontainers": "2.4.0",
     "stevedore": "5.10.0",
@@ -159,9 +159,9 @@ EXPECTED_GRAPH: Final = {
     "tomli": "2.5.0",
     "tomli-w": "1.2.0",
     "tomlkit": "0.15.3",
-    "types-jsonschema": "4.26.0.20261224",
+    "types-jsonschema": "4.26.0.20261230",
     "types-markdown": "3.11.5.20261229",
-    "types-pyyaml": "6.0.12.20261229",
+    "types-pyyaml": "6.0.12.20261230",
     "typing-extensions": "4.16.0",
     "typos": "1.53.0",
     "tzdata": "2026.6",
@@ -172,7 +172,7 @@ EXPECTED_GRAPH: Final = {
     "watchdog": "7.1.1",
     "webcolors": "26.12.1",
     "yamllint": "1.38.0",
-    "zizmor": "1.33.1",
+    "zizmor": "1.34.0",
 }
 
 

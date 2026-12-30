@@ -66,9 +66,10 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 - The development and interpreter locks move `coverage`, which measures the tests, from 7.18.0 to 7.18.1.
 - The development lock moves `webcolors`, which jsonschema loads for its colour formats, from 25.10.0
   to 26.12.1.
-- The development lock moves `jsonpointer` from 3.12 to 3.13, the type stubs of jsonschema to
-  their release of 24 December 2026, and those of Markdown and PyYAML to 29 December.
-- The development lock adds conventional-pre-commit 4.5.0, rumdl 0.4.4, taplo 0.9.3, typos 1.53.0
+- The development lock moves `jsonpointer` from 3.12 to 3.13, `python-debian` from 1.1.1 to 1.2.0,
+  `zizmor` from 1.33.1 to 1.34.0, the type stubs of jsonschema and PyYAML to their release of
+  30 December 2026, and those of Markdown to 29 December.
+- The development lock adds conventional-pre-commit 4.5.0, rumdl 0.4.5, taplo 0.9.3, typos 1.53.0
   and yamllint 1.38.0. None is a runtime dependency.
 - The readiness check of the environment inputs reads at most 192 MiB instead of 128 MiB, because the
   selected development wheels alone take 125 MiB.

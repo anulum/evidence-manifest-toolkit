@@ -238,7 +238,7 @@ def test_public_context_reads_actual_source_and_producer_transitions(
     prefix = genuine_graph_python.parents[1]
     with genuine_graph_lock(prefix.parent):
         qualify_complete_graph(genuine_graph_python)
-        release = "1.33.1"
+        release = "1.34.0"
         packages = prefix / "lib/python3.13/site-packages"
         metadata = packages / f"zizmor-{release}.dist-info/METADATA"
         original = metadata.read_bytes()
