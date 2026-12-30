@@ -93,6 +93,7 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   until the finished report replaces it in one step. No other writer can take the name in
   between, and a file that another writer put in its place is left unchanged. A file system
   that cannot exchange two names is refused at the start; reports there worked before.
+- `REUSE.toml` says why a path has another licence than the repository, and cites the recorded decision of the rights holder for the marks, the emblem and the logos.
 
 ### Fixed
 
