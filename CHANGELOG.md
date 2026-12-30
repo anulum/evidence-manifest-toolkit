@@ -74,8 +74,9 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
   selected development wheels alone take 125 MiB.
 - The development lock moves `chardet` from 7.7.0 to 7.8.0 and `python-discovery` from
   1.9.15 to 1.9.16.
-- The downloads of the Makefile repeat a request up to four times within two minutes after a time-out
-  or an answer of 408, 429, 500, 502, 503 or 504. A missing file still fails at once.
+- The downloads of the Makefile repeat a request up to four times within two minutes after a time-out,
+  a refused connection or an answer of 408, 429, 500, 502, 503 or 504. A missing file still fails at
+  once.
 - The coverage role of the preflight reports the data of the last `make test` run instead of
   starting the whole test suite, which could not end within the 120 seconds of a role. It
   refuses missing data and data older than a source, tool or test file.
