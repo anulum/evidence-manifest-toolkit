@@ -20,8 +20,8 @@ from tests.conftest import SOURCE, payload, run_guard, snapshots
 
 _CHANGES = (
     ("name", 'name = "evidence-manifest-toolkit"', 'name = "other-package"'),
-    ("version", 'version = "0.1.0"', 'version = "1.0.0"'),
-    ("missing-version", 'version = "0.1.0"\n', ""),
+    ("version", 'version = "0.2.0"', 'version = "1.0.0"'),
+    ("missing-version", 'version = "0.2.0"\n', ""),
     ("python", 'requires-python = ">=3.13.18,<3.16"', 'requires-python = ">=3.9"'),
     ("builder", 'requires = ["poetry-core==2.5.0"]', 'requires = ["poetry-core"]'),
     ("backend", 'build-backend = "poetry.core.masonry.api"', 'build-backend = "other.api"'),

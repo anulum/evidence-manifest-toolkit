@@ -44,7 +44,7 @@ suite with `make test`; the hosted workflow runs it in sixteen parts.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the locked development environment, [VALIDATION.md](VALIDATION.md) for result semantics and [ARCHITECTURE.md](ARCHITECTURE.md) for the boundary. What qualification still needs is in [ROADMAP.md](ROADMAP.md).
 
-Version 0.1.0 is the first source release, archived under [10.5281/zenodo.25539422](https://doi.org/10.5281/zenodo.25539422). No package is published to a package index, and no service is hosted.
+The current version is 0.2.0. [10.5281/zenodo.25539421](https://doi.org/10.5281/zenodo.25539421) leads to the newest archived release; the first one, 0.1.0, is [10.5281/zenodo.25539422](https://doi.org/10.5281/zenodo.25539422). No package is published to a package index, and no service is hosted.
 
 The licence is [AGPL-3.0-or-later](LICENSE). Commercial licensing enquiries use <protoscience@anulum.li>. Security reports use the private route in [SECURITY.md](SECURITY.md). No donor roster has been supplied; no sponsorship identities are claimed.
 

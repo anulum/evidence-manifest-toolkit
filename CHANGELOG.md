@@ -12,6 +12,8 @@ EVIDENCE-MANIFEST-TOOLKIT — source and configuration provenance
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Security
 
 - The development lock moves `pymdown-extensions` from 14.0.1 to 14.1, which repairs four advisories
